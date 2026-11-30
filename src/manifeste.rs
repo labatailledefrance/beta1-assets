@@ -15,7 +15,7 @@ use serde::Deserialize;
 pub const MANIFESTE: &str = include_str!("../manifeste.toml");
 
 /// Licences acceptées : le jeu déployé sert les assets aux joueurs.
-pub const LICENCES: [&str; 3] = ["CC0-1.0", "CC-BY-4.0", "OFL-1.1"];
+pub const LICENCES: [&str; 4] = ["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "OFL-1.1"];
 
 /// Hôtes de téléchargement autorisés (HTTPS seul).
 pub const HOTES: [&str; 4] = ["static.poly.pizza", "dl.polyhaven.org", "opengameart.org", "raw.githubusercontent.com"];
@@ -294,7 +294,7 @@ extraire = ["dossier/a.wav"]
     fn refus() {
         let cas = [
             ("CC0-1.0", "CC-BY-SA-4.0"),
-            ("CC0-1.0", "CC-BY-3.0"),
+            ("CC0-1.0", "CC-BY-NC-4.0"),
             ("https://opengameart.org/sites", "http://opengameart.org/sites"),
             ("https://opengameart.org/sites", "https://opengameart.org.exemple.fr/sites"),
             ("files/exemple.zip", "files/exemple.zip?x=1"),
