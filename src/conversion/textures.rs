@@ -1,5 +1,6 @@
-//! Tableau de textures du sol et des bâtiments (`textures.p24t`), porté de
-//! `p26-france/outils/textures.py`.
+//! Tableaux de textures : sol et bâtiments de P-24 (`textures.p24t`, porté de
+//! `p26-france/outils/textures.py`), et grain des matériaux des bâtiments de la
+//! beta 1 (`batiments.p24t`, B-02, E-01 : 256 px, la teinte vient du style).
 //!
 //! Chaque texture Poly Haven est réduite à 512 px (Lanczos, comme PIL), puis
 //! ramenée à un détail autour de sa moyenne (× 0,4) : la teinte vient du jeu.
@@ -31,6 +32,25 @@ pub const COUCHES: [(&str, &str, f64); 12] = [
     ("polyhaven-cobblestone-floor-04", "cobblestone_floor_04.jpg", 0.5),
     ("polyhaven-old-stone-wall-02", "old_stone_wall_02.jpg", 0.5),
     ("polyhaven-leafy-grass", "leafy_grass.jpg", 0.5),
+];
+
+/// Côté des couches de `batiments.p24t` : peu de détail, la passe pixel art fait le reste.
+pub const COTE_BATIMENTS: usize = 256;
+
+/// Couches de `batiments.p24t`, dans l'ordre attendu par le client (`beta1-client`,
+/// module `batiments`) : 0 pierre, 1 meulière, 2 enduit (béton, aggloméré),
+/// 3 briques, 4 bois, 5 tuiles, 6 ardoises, 7 tôle et zinc, 8 béton (toit-terrasse).
+/// Saturation faible : seul le grain compte.
+pub const BATIMENTS: [(&str, &str, f64); 9] = [
+    ("polyhaven-castle-wall-slates", "castle_wall_slates.jpg", 0.2),
+    ("polyhaven-old-stone-wall-02", "old_stone_wall_02.jpg", 0.2),
+    ("polyhaven-plastered-wall-02", "plastered_wall_02.jpg", 0.1),
+    ("polyhaven-brick-wall-001", "brick_wall_001.jpg", 0.3),
+    ("polyhaven-old-planks-02", "old_planks_02.jpg", 0.2),
+    ("polyhaven-roof-tiles-14", "roof_tiles_14.jpg", 0.3),
+    ("polyhaven-roof-slates-02", "roof_slates_02.jpg", 0.2),
+    ("polyhaven-corrugated-iron", "corrugated_iron.jpg", 0.1),
+    ("polyhaven-concrete", "concrete.jpg", 0.1),
 ];
 
 /// RGB 8 bits, (largeur, hauteur, pixels).
@@ -110,9 +130,9 @@ fn redimensionner(l: usize, h: usize, px: &[u8], cote: usize) -> Vec<u8> {
     o
 }
 
-/// Une couche et ses mipmaps, RGBA.
-fn couche(px: &[u8], sat: f64, o: &mut Vec<u8>) {
-    let n = COTE * COTE;
+/// Une couche de côté `cote` et ses mipmaps, RGBA.
+fn couche(px: &[u8], sat: f64, cote: usize, o: &mut Vec<u8>) {
+    let n = cote * cote;
     let lin: Vec<f64> = (0..256).map(|i| (f64::from(i) / 255.0).powf(2.2)).collect();
     let mut l: [Vec<f64>; 3] = std::array::from_fn(|k| (0..n).map(|i| lin[px[i * 3 + k] as usize]).collect());
     let m: [f64; 3] = std::array::from_fn(|k| l[k].iter().sum::<f64>() / n as f64);
@@ -123,7 +143,7 @@ fn couche(px: &[u8], sat: f64, o: &mut Vec<u8>) {
             l[k][i] = ((g + (x - g) * sat) * 0.4).clamp(0.0, 1.0);
         }
     }
-    let mut w = COTE;
+    let mut w = cote;
     loop {
         let debut = o.len();
         o.resize(debut + w * w * 4, 0xff);
@@ -153,16 +173,26 @@ fn couche(px: &[u8], sat: f64, o: &mut Vec<u8>) {
     }
 }
 
-/// Produit `textures.p24t` (contenu du fichier).
-pub fn convertir(racine: &Path) -> Result<Vec<u8>, String> {
+/// Tableau au format P24T : couches de côté `cote` (contenu du fichier).
+fn tableau(racine: &Path, couches: &[(&str, &str, f64)], cote: usize) -> Result<Vec<u8>, String> {
     let mut o = b"P24T".to_vec();
-    o.extend((COTE as u32).to_le_bytes());
-    o.extend((COUCHES.len() as u32).to_le_bytes());
-    for (id, nom, sat) in COUCHES {
+    o.extend((cote as u32).to_le_bytes());
+    o.extend((couches.len() as u32).to_le_bytes());
+    for (id, nom, sat) in couches {
         let (l, h, px) = decoder(&racine.join(id).join(nom))?;
-        couche(&redimensionner(l, h, &px, COTE), sat, &mut o);
+        couche(&redimensionner(l, h, &px, cote), *sat, cote, &mut o);
     }
     Ok(o)
+}
+
+/// Produit `textures.p24t` (contenu du fichier).
+pub fn convertir(racine: &Path) -> Result<Vec<u8>, String> {
+    tableau(racine, &COUCHES, COTE)
+}
+
+/// Produit `batiments.p24t` (contenu du fichier).
+pub fn convertir_batiments(racine: &Path) -> Result<Vec<u8>, String> {
+    tableau(racine, &BATIMENTS, COTE_BATIMENTS)
 }
 
 #[cfg(test)]

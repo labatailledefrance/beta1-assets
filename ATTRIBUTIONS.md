@@ -30,6 +30,11 @@ Fichier généré depuis `manifeste.toml` (`cargo run -- attributions --ecrire`)
 | [Cobblestone Floor 04](https://polyhaven.com/a/cobblestone_floor_04) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
 | [Old Stone Wall 02](https://polyhaven.com/a/old_stone_wall_02) | Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
 | [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
+| [Brick Wall 001](https://polyhaven.com/a/brick_wall_001) | Rob Tuytel, Dimitrios Savva | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
+| [Plastered Wall 02](https://polyhaven.com/a/plastered_wall_02) | Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
+| [Old Planks 02](https://polyhaven.com/a/old_planks_02) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
+| [Corrugated Iron](https://polyhaven.com/a/corrugated_iron) | Jenelle van Heerden, Dimitrios Savva | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
+| [Concrete](https://polyhaven.com/a/concrete) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
 | [DotGothic16](https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/dotgothic16) | The DotGothic16 Project Authors (Fontworks) | [OFL-1.1](https://openfontlicense.org/) | aucune |
 | [Gunshot Sounds](https://opengameart.org/content/gunshot-sounds) | Tabasco (Vincent Sevedge) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | coups isolés (SKS, Mosin-Nagant), mono, hauteur changée (remarque : l'archive de 2009 porte une mention CC-BY 3.0 ; publiée par l'auteur en CC0 en 2010) |
 | [Explosion](https://opengameart.org/content/explosion-0) | TinyWorlds | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | ralentie, mélangée |
