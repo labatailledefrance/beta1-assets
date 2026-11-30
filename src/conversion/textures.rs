@@ -53,6 +53,21 @@ pub const BATIMENTS: [(&str, &str, f64); 9] = [
     ("polyhaven-concrete", "concrete.jpg", 0.1),
 ];
 
+/// Couches de `sol.p24t` (E-01), dans l'ordre attendu par le client
+/// (`beta1-client`, module `sol`) : 0 herbe, 1 terre, 2 sous-bois, 3 lande,
+/// 4 sable, 5 roche, 6 asphalte, 7 pavés. Même côté et même saturation faible
+/// que les bâtiments : la teinte vient du jeu.
+pub const SOL: [(&str, &str, f64); 8] = [
+    ("polyhaven-leafy-grass", "leafy_grass.jpg", 0.2),
+    ("polyhaven-brown-mud", "brown_mud.jpg", 0.2),
+    ("polyhaven-forest-ground-04", "forest_ground_04.jpg", 0.2),
+    ("polyhaven-aerial-grass-rock", "aerial_grass_rock.jpg", 0.2),
+    ("polyhaven-aerial-sand", "aerial_sand.jpg", 0.2),
+    ("polyhaven-cliff-side", "cliff_side.jpg", 0.2),
+    ("polyhaven-asphalt-02", "asphalt_02.jpg", 0.1),
+    ("polyhaven-cobblestone-floor-04", "cobblestone_floor_04.jpg", 0.2),
+];
+
 /// RGB 8 bits, (largeur, hauteur, pixels).
 fn decoder(chemin: &Path) -> Result<(usize, usize, Vec<u8>), String> {
     let d = fs::read(chemin).map_err(|e| format!("{}: {e}", chemin.display()))?;
@@ -188,6 +203,11 @@ fn tableau(racine: &Path, couches: &[(&str, &str, f64)], cote: usize) -> Result<
 /// Produit `textures.p24t` (contenu du fichier).
 pub fn convertir(racine: &Path) -> Result<Vec<u8>, String> {
     tableau(racine, &COUCHES, COTE)
+}
+
+/// Produit `sol.p24t` (contenu du fichier).
+pub fn convertir_sol(racine: &Path) -> Result<Vec<u8>, String> {
+    tableau(racine, &SOL, COTE_BATIMENTS)
 }
 
 /// Produit `batiments.p24t` (contenu du fichier).
