@@ -8,7 +8,7 @@ Assets tiers de la beta 1 de **La Bataille de France** : modèles 3D, textures, 
 
 ## Règles
 
-- Licences acceptées : **CC0-1.0, CC-BY-4.0, OFL-1.1**. Les auteurs sont cités dans l'écran de crédits, généré depuis le manifeste.
+- Licences acceptées : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, OFL-1.1** (CC-BY-3.0 pour les arbres de « Poly by Google », décision du 2026-11-30). Les auteurs sont cités dans l'écran de crédits, généré depuis le manifeste.
 - **Pas de modèles 3D générés par IA.**
 - Direction artistique low-poly, textures peu détaillées : la passe pixel art du client unifie le reste.
 - Téléchargement en HTTPS seul, depuis une liste fermée d'hôtes (Poly Pizza, Poly Haven, OpenGameArt, GitHub par SHA de commit) ; Sketchfab par son API, avec un jeton personnel (`SKETCHFAB_TOKEN`).
@@ -46,6 +46,7 @@ Sortie, servie aux clients :
 | Dossier | Contenu | Produit par |
 |---|---|---|
 | `modeles/` | véhicules et arbre (`.glb`, +X avant, +Z haut, échelle réelle), personnages animés (`.vat`) | [blender/vehicules.py](blender/vehicules.py), [blender/personnages.py](blender/personnages.py), Blender sans fenêtre |
+| `modeles/arbres.p24a` | arbres des forêts (B-04) : 14 modèles d'essences de France (chêne, hêtres, frêne, orme, sycomore, bouleau, peuplier, sapin, épicéa, pin, poirier, pommier, arbuste), hauteur 1, pied à l'origine, couleur par face tirée de la texture ; trois niveaux de détail (modèle réduit à 600 triangles au plus, puis enveloppes convexes de chaque morceau, ~120 et ~45 triangles) ; 380 Ko | [blender/arbres.py](blender/arbres.py), Blender sans fenêtre |
 | `modeles/textures.p24t` | 12 couches de 512 px avec mipmaps, ramenées à un détail autour de la moyenne | Rust (`src/conversion/textures.rs`) |
 | `modeles/sol.p24t` | grain du sol (E-01) : 8 couches de 256 px avec mipmaps (herbe, terre, sous-bois, lande, sable, roche, asphalte, pavés), peu saturées ; 2,8 Mo | Rust (`src/conversion/textures.rs`) |
 | `modeles/batiments.p24t` | grain des matériaux des bâtiments (B-02, E-01) : 9 couches de 256 px avec mipmaps (pierre, meulière, enduit, briques, bois, tuiles, ardoises, tôle, béton), peu saturées, détail autour de la moyenne (la teinte vient du style) ; 3 Mo | Rust (`src/conversion/textures.rs`) |
@@ -57,7 +58,7 @@ Blender ne sert qu'aux maillages et aux animations ; tout le reste est en Rust, 
 
 ## Ajouter un asset
 
-1. Vérifier la licence sur la page de l'œuvre (CC0-1.0, CC-BY-4.0 ou OFL-1.1) et noter l'auteur.
+1. Vérifier la licence sur la page de l'œuvre (CC0-1.0, CC-BY-3.0, CC-BY-4.0 ou OFL-1.1) et noter l'auteur.
 2. Ajouter un `[[asset]]` au manifeste (voir l'en-tête du fichier), avec `cargo run -- empreinte` pour la taille et le SHA-256.
 3. `cargo run -- attributions --ecrire`, `cargo test`, puis PR.
 

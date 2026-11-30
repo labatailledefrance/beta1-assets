@@ -1,8 +1,8 @@
 //! Conversion des fichiers téléchargés en assets du jeu.
 //!
 //! Sortie (celle de P-26, servie aux clients) :
-//! - `modeles/` : véhicules en GLB, personnages en `.vat` (Blender, scripts de
-//!   `blender/`), `textures.p24t` ;
+//! - `modeles/` : véhicules en GLB, personnages en `.vat`, arbres en
+//!   `arbres.p24a` (Blender, scripts de `blender/`), `textures.p24t` ;
 //! - `sons/` : WAV mono 16 bits et deux OGG ;
 //! - `polices/` : DotGothic16 et sa licence ;
 //! - `ATTRIBUTIONS.md`, pour l'écran de crédits.
@@ -22,7 +22,7 @@ use crate::attributions;
 use crate::manifeste::Asset;
 
 /// Modèles lus par les scripts Blender (id du manifeste, fichier).
-pub const ENTREES_BLENDER: [(&str, &str); 12] = [
+pub const ENTREES_BLENDER: [(&str, &str); 26] = [
     ("leclerc", "char_leclerc.glb"),
     ("vbci", "vbci_low_poly.glb"),
     ("rafale", "dassault_rafale.glb"),
@@ -35,6 +35,20 @@ pub const ENTREES_BLENDER: [(&str, &str); 12] = [
     ("quaternius-adventurer", "adv.glb"),
     ("quaternius-swat", "swat.glb"),
     ("quaternius-assault-rifle", "rifle.glb"),
+    ("google-chene", "oak.glb"),
+    ("google-hetre", "beech.glb"),
+    ("google-hetre-large", "beech_wide.glb"),
+    ("google-frene", "ash.glb"),
+    ("google-orme", "elm.glb"),
+    ("google-sycomore", "sycamore.glb"),
+    ("google-bouleau", "birch.glb"),
+    ("google-peuplier", "poplar.glb"),
+    ("google-sapin", "fir.glb"),
+    ("google-epicea", "spruce.glb"),
+    ("google-pin", "pine.glb"),
+    ("google-poirier", "pear.glb"),
+    ("google-pommier", "apple.glb"),
+    ("google-arbuste", "shrub.glb"),
 ];
 
 /// Police : (fichier téléchargé, nom servi).
@@ -64,7 +78,7 @@ pub fn entrees_sans_blender() -> Vec<(&'static str, &'static str)> {
 #[derive(Debug, Clone)]
 pub struct Blender {
     pub executable: PathBuf,
-    /// Dossier de `vehicules.py` et `personnages.py`.
+    /// Dossier de `vehicules.py`, `personnages.py` et `arbres.py`.
     pub scripts: PathBuf,
 }
 
@@ -100,7 +114,7 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     }
     ecrire(&sortie.join("ATTRIBUTIONS.md"), attributions::generer(assets).as_bytes())?;
     if let Some(b) = blender {
-        for script in ["vehicules.py", "personnages.py"] {
+        for script in ["vehicules.py", "personnages.py", "arbres.py"] {
             let etat = Command::new(&b.executable)
                 .args(["-b", "--factory-startup", "--python-exit-code", "1", "-P"])
                 .arg(b.scripts.join(script))

@@ -10,6 +10,7 @@ pub const FICHIER: &str = include_str!("../ATTRIBUTIONS.md");
 fn lien_licence(spdx: &str) -> &'static str {
     match spdx {
         "CC0-1.0" => "https://creativecommons.org/publicdomain/zero/1.0/",
+        "CC-BY-3.0" => "https://creativecommons.org/licenses/by/3.0/",
         "CC-BY-4.0" => "https://creativecommons.org/licenses/by/4.0/",
         "OFL-1.1" => "https://openfontlicense.org/",
         _ => "",
