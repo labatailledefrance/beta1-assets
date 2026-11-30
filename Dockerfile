@@ -14,7 +14,7 @@ RUN --mount=type=cache,target=/root/.cargo/registry \
  && install -D target/release/assets /opt/assets/assets
 
 # Blender officiel (sorties identiques à P-26 avec la 5.3.0), vérifié par le
-# SHA-256 publié sur download.blender.org. Même sans fenêtre (`-b`), il charge
+# SHA-256 publié sur download.blender.org (miroirs officiels en repli). Même sans fenêtre (`-b`), il charge
 # X11, xkbcommon, Vulkan et GL : paquets du dépôt de DHI, versions exactes
 # (init-system-helpers : `update-rc.d`, appelé par x11-common).
 FROM dhi.io/debian-base:trixie-dev@sha256:120051dda16c2611454d2c54a0959f23f80c32493d0e528a5d1348bca82dfbc8 AS blender
@@ -43,8 +43,14 @@ RUN apt-get update \
       libuuid1=2.41.5-0+deb13u1+dhi3 \
       libstdc++6=14.2.0-19+deb13u0+dhi9 \
  && rm -rf /var/lib/apt/lists/*
-RUN curl -fsSL --proto '=https' -o /tmp/blender.tar.xz \
-      "https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+# download.blender.org refuse parfois les machines de GitHub (403) : repli sur
+# des miroirs de la liste officielle. Le SHA-256 fixé plus haut garantit
+# l'archive, quel que soit le miroir qui l'a servie.
+RUN chemin="release/Blender${BLENDER_VERSION%.*}/blender-${BLENDER_VERSION}-linux-x64.tar.xz" \
+ && for hote in download.blender.org/ mirrors.ocf.berkeley.edu/blender/ ftp.halifax.rwth-aachen.de/blender/; do \
+      curl -fsSL --proto '=https' --retry 2 -o /tmp/blender.tar.xz "https://${hote}${chemin}" && break; \
+      rm -f /tmp/blender.tar.xz; \
+    done \
  && echo "${BLENDER_SHA256}  /tmp/blender.tar.xz" | sha256sum -c - \
  && mkdir -p /opt/blender \
  && tar -xJf /tmp/blender.tar.xz --strip-components=1 -C /opt/blender \
