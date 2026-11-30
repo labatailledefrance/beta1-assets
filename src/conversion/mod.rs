@@ -91,6 +91,8 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     println!("textures : {} couches", textures::COUCHES.len());
     ecrire(&modeles.join("batiments.p24t"), &textures::convertir_batiments(racine)?)?;
     println!("grain des bâtiments : {} couches", textures::BATIMENTS.len());
+    ecrire(&modeles.join("sol.p24t"), &textures::convertir_sol(racine)?)?;
+    println!("grain du sol : {} couches", textures::SOL.len());
     let s = sons::convertir(racine, &sortie.join("sons"))?;
     println!("sons : {} fichiers", s.len());
     for (nom, but) in POLICE {

@@ -47,6 +47,7 @@ Sortie, servie aux clients :
 |---|---|---|
 | `modeles/` | véhicules et arbre (`.glb`, +X avant, +Z haut, échelle réelle), personnages animés (`.vat`) | [blender/vehicules.py](blender/vehicules.py), [blender/personnages.py](blender/personnages.py), Blender sans fenêtre |
 | `modeles/textures.p24t` | 12 couches de 512 px avec mipmaps, ramenées à un détail autour de la moyenne | Rust (`src/conversion/textures.rs`) |
+| `modeles/sol.p24t` | grain du sol (E-01) : 8 couches de 256 px avec mipmaps (herbe, terre, sous-bois, lande, sable, roche, asphalte, pavés), peu saturées ; 2,8 Mo | Rust (`src/conversion/textures.rs`) |
 | `modeles/batiments.p24t` | grain des matériaux des bâtiments (B-02, E-01) : 9 couches de 256 px avec mipmaps (pierre, meulière, enduit, briques, bois, tuiles, ardoises, tôle, béton), peu saturées, détail autour de la moyenne (la teinte vient du style) ; 3 Mo | Rust (`src/conversion/textures.rs`) |
 | `sons/` | coups de feu, explosions, zombies, moteur, réacteur synthétisé (WAV mono 16 bits), vent et vagues (OGG) | Rust (`src/conversion/sons.rs`) |
 | `polices/` | DotGothic16 et sa licence OFL | copie |
