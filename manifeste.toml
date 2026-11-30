@@ -283,6 +283,190 @@ nom = "shrub.glb"
 octets = 4571680
 sha256 = "979701ced8ff034f5b8266f1b664e841fe6ec88cb53495fb8240749157d8bf28"
 
+# Outre-mer (forêt tropicale, palmiers, bananier) et arbres brûlés (feu, A-06).
+
+[[asset]]
+id = "google-hevea"
+titre = "Rubber tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/2PolZJUAMmk"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/c6078bd5-94f5-4aee-b1cb-7ffe3ccb19db.glb"
+nom = "rubber.glb"
+octets = 3118020
+sha256 = "625ca9e50c58fb4bde0ec8613df18ac3acb02a11441fa5cef7e0ffa475039ac1"
+
+[[asset]]
+id = "google-noyer-bresil"
+titre = "Brazil nut tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/0CDi5mHR26U"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/bcf2cbe9-fad2-464f-88e3-0d47d6451645.glb"
+nom = "brazil_nut.glb"
+octets = 2897656
+sha256 = "4e8c6d53b978724c68d1656f9da4b171643b613c2f5b63a9a13eee12b8620a99"
+
+[[asset]]
+id = "google-macassar"
+titre = "Macassar tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/2EW209K0xBw"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/c4a3c1c0-cc7f-4aaf-9342-78f1d4d0fcfe.glb"
+nom = "macassar.glb"
+octets = 3852336
+sha256 = "275b603304ffc5f543b3214e12dbe0d491a6bdffd66f3fc5ac6dff312aec6f05"
+
+[[asset]]
+id = "google-balsa"
+titre = "Balsa tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/ekCgu7iLrz2"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/4c740e67-5607-4dae-889f-cbd747ca5b1b.glb"
+nom = "balsa.glb"
+octets = 3261188
+sha256 = "67aeb3eb2673f5d35a06667d73e30a843bf65e9dd37f4360c26504d19f006d68"
+
+[[asset]]
+id = "google-corymbia"
+titre = "Bloodwood tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/5MenXQd3qRA"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/efdf23ad-abf0-40e0-a99a-3a42438e886a.glb"
+nom = "bloodwood.glb"
+octets = 3370920
+sha256 = "c7cc95a25c286acbcdd2731f201d4f17a581ada21c2569dc72632423fd8648af"
+
+[[asset]]
+id = "google-arbre-tropical"
+titre = "Tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/1obMY9C3om_"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/40525d35-59ea-4a72-94c4-817261458466.glb"
+nom = "tropical.glb"
+octets = 359912
+sha256 = "e155deb341427aff760ccab48f648350df58fe5dbd6ae9aef0c183bb30dddfb6"
+
+[[asset]]
+id = "google-cocotier"
+titre = "Coconut palm tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/bXUTyfiwqBb"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/8f6cf878-c10b-4d28-b38c-45e09d079031.glb"
+nom = "coconut_palm.glb"
+octets = 2384288
+sha256 = "f50af8bc611004fffd2f7e66004680e92037fa403a54debd150750fc48cacc24"
+
+[[asset]]
+id = "google-palmier-royal"
+titre = "Royal palm tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/8jBgu5ydkS_"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/22b34f75-411f-4fc3-95da-342a0f10ead2.glb"
+nom = "royal_palm.glb"
+octets = 2806228
+sha256 = "d093d0622cf8fcd4b263467a57c66beebfd1ffdf35a1ce6536dab0e5ccc88fd0"
+
+[[asset]]
+id = "google-bananier"
+titre = "Banana Tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/d0WJSiuOz6o"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/9beeeccc-55e3-46d8-8d9a-0933dc49194f.glb"
+nom = "banana.glb"
+octets = 1916228
+sha256 = "079aacf92f715e79a92affdcec62089a4f49e82713decc588cc23fbccb82bc54"
+
+[[asset]]
+id = "google-palmier-eventail"
+titre = "Thatch palm tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/74GpKCkUqcn"
+modifications = "hauteur unité, couleurs de la texture par face, réduction, enveloppes convexes pour les niveaux de détail"
+[[asset.fichier]]
+url = "https://static.poly.pizza/4c50be91-2d18-46c2-bfcf-a28660778464.glb"
+nom = "thatch_palm.glb"
+octets = 1462620
+sha256 = "1e58b7431e3eb66135aacafd2a13e023b4bb0be717cb2a94a321e034b1041566"
+
+[[asset]]
+id = "google-mort"
+titre = "Dead tree"
+auteur = "Poly by Google"
+licence = "CC-BY-3.0"
+page = "https://poly.pizza/m/aPFov1IaCWu"
+modifications = "hauteur unité, couleurs de la texture par face, réduction"
+[[asset.fichier]]
+url = "https://static.poly.pizza/5f69cb68-e648-4b51-b3ea-5e9763eb2327.glb"
+nom = "dead.glb"
+octets = 262256
+sha256 = "5b97b6a7de68e9eee066f93a7eac272a05badb88da148425a2281c5882d2ee2a"
+
+[[asset]]
+id = "quaternius-mort-1"
+titre = "Dead Tree"
+auteur = "Quaternius"
+licence = "CC0-1.0"
+page = "https://poly.pizza/m/Mcd2zYqyww"
+modifications = "hauteur unité, couleurs de la texture par face, réduction"
+[[asset.fichier]]
+url = "https://static.poly.pizza/d12c21bd-a5d1-41c9-b370-28e3708e61cc.glb"
+nom = "dead_1.glb"
+octets = 2623500
+sha256 = "7650b888de1b85a3310aeec3f2ff16c2f7f0f4244f807f45655ec564a80c415d"
+
+[[asset]]
+id = "quaternius-mort-2"
+titre = "Dead Tree"
+auteur = "Quaternius"
+licence = "CC0-1.0"
+page = "https://poly.pizza/m/CD4edbPSGm"
+modifications = "hauteur unité, couleurs de la texture par face, réduction"
+[[asset.fichier]]
+url = "https://static.poly.pizza/4db29f97-8e10-413d-be54-39ecda1a7c8d.glb"
+nom = "dead_2.glb"
+octets = 2597644
+sha256 = "c6a2b34de53ea610d4dcf20785340b12b023bd3b648a8f3db3dcdb962008b9d3"
+
+[[asset]]
+id = "quaternius-mort-3"
+titre = "Dead Tree"
+auteur = "Quaternius"
+licence = "CC0-1.0"
+page = "https://poly.pizza/m/n8FhMgMldD"
+modifications = "hauteur unité, couleurs de la texture par face, réduction"
+[[asset.fichier]]
+url = "https://static.poly.pizza/c02771ac-10db-420b-9426-86f26ae0869a.glb"
+nom = "dead_3.glb"
+octets = 2600420
+sha256 = "df3d6af947238439fe8cf954546ce0eff53a8902674221757a79ae253cf3ab12"
+
 [[asset]]
 id = "quaternius-casual"
 titre = "Casual"

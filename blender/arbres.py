@@ -5,7 +5,7 @@
 # niveaux de détail, en triangles à faces plates et couleur par face (la
 # texture d'origine est échantillonnée sur chaque face : le client n'a ni
 # texture ni UV à gérer) :
-#   0 : le modèle, réduit au besoin (près de la caméra) ;
+#   0 : le modèle, réduit au besoin morceau par morceau (près de la caméra) ;
 #   1 : enveloppe convexe de chaque morceau (boules de la houppe, tronc),
 #       une centaine de triangles en tout (distance moyenne) ;
 #   2 : la même, une quarantaine de triangles (loin).
@@ -24,8 +24,9 @@ from mathutils.bvhtree import BVHTree
 RACINE, SORTIE = sys.argv[sys.argv.index('--') + 1:][:2]
 os.makedirs(SORTIE, exist_ok=True)
 
-# Essences, dans l'ordre de `Essence` du client (beta1-client, arbres.rs).
-FEUILLU, CONIFERE, PEUPLIER, FRUITIER, BUISSON = range(5)
+# Codes des modèles (beta1-client, modeles_arbres.rs) : les cinq essences du
+# semis (ordre de `Essence`), puis arbre de forêt tropicale, palmier, arbre brûlé.
+FEUILLU, CONIFERE, PEUPLIER, FRUITIER, BUISSON, TROPICAL, PALMIER, BRULE = range(8)
 
 # (id du manifeste, fichier, essence, triangles au niveau 0).
 MODELES = [
@@ -43,6 +44,23 @@ MODELES = [
     ('google-poirier', 'pear.glb', FRUITIER, 600),
     ('google-pommier', 'apple.glb', FRUITIER, 600),
     ('google-arbuste', 'shrub.glb', BUISSON, 400),
+    # Outre-mer.
+    ('google-hevea', 'rubber.glb', TROPICAL, 600),
+    ('google-noyer-bresil', 'brazil_nut.glb', TROPICAL, 600),
+    ('google-macassar', 'macassar.glb', TROPICAL, 600),
+    ('google-balsa', 'balsa.glb', TROPICAL, 600),
+    ('google-corymbia', 'bloodwood.glb', TROPICAL, 600),
+    ('google-arbre-tropical', 'tropical.glb', TROPICAL, 600),
+    ('google-cocotier', 'coconut_palm.glb', PALMIER, 600),
+    ('google-palmier-royal', 'royal_palm.glb', PALMIER, 600),
+    ('google-bananier', 'banana.glb', FRUITIER, 600),
+    ('google-palmier-eventail', 'thatch_palm.glb', BUISSON, 600),
+    # Arbres brûlés (feu, A-06) : branches nues, réduites plutôt qu'enveloppées
+    # (l'enveloppe convexe d'un squelette de branches serait une boule pleine).
+    ('google-mort', 'dead.glb', BRULE, 600),
+    ('quaternius-mort-1', 'dead_1.glb', BRULE, 600),
+    ('quaternius-mort-2', 'dead_2.glb', BRULE, 600),
+    ('quaternius-mort-3', 'dead_3.glb', BRULE, 600),
 ]
 # Triangles aux niveaux 1 et 2.
 MOYEN, LOIN = 120, 40
@@ -163,6 +181,36 @@ def morceaux(o):
     return sortie
 
 
+def reduire_par_morceau(o, cible):
+    """Niveau 0 : chaque morceau (tronc, houppes…) réduit à la même proportion,
+    sans descendre sous 16 triangles : réduit d'un bloc, le modèle perdait ses
+    troncs fins (cocotier, noyer du Brésil)."""
+    n = len(o.data.polygons)
+    if n <= cible:
+        return o
+    bm = bmesh.new(); bm.from_mesh(o.data)
+    bmesh.ops.remove_doubles(bm, verts=bm.verts, dist=1e-4)
+    bm.to_mesh(o.data); bm.free()
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True); bpy.context.view_layer.objects.active = o
+    bpy.ops.object.mode_set(mode='EDIT')
+    bpy.ops.mesh.select_all(action='SELECT')
+    bpy.ops.mesh.separate(type='LOOSE')
+    bpy.ops.object.mode_set(mode='OBJECT')
+    parts = list(bpy.context.selected_objects)
+    ratio = cible / n
+    for p in parts:
+        k = len(p.data.polygons)
+        reduire(p, max(16, int(k * ratio)))
+    bpy.ops.object.select_all(action='DESELECT')
+    for p in parts:
+        p.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1:
+        bpy.ops.object.join()
+    return bpy.context.view_layer.objects.active
+
+
 def sans_petits_morceaux(o, seuil):
     """Copie sans les morceaux plus petits que `seuil` (fruits) : la couleur des
     enveloppes vient du feuillage, pas d'une pomme voisine."""
@@ -260,15 +308,19 @@ for ident, fichier, essence, fin in MODELES:
     cols = couleurs_faces(o)
     bm = bmesh.new(); bm.from_mesh(o.data)
     bvh = BVHTree.FromBMesh(bm)
-    t0 = triangles(reduire(copie(o, 'fin'), fin))
-    t1 = enveloppes(o, MOYEN, 0.04)
-    t2 = enveloppes(o, LOIN, 0.1)
+    t0 = triangles(reduire_par_morceau(copie(o, 'fin'), fin))
+    if essence == BRULE:
+        t1 = triangles(reduire(copie(o, 'moyen'), 2 * MOYEN))
+        t2 = triangles(reduire(copie(o, 'loin'), 2 * LOIN))
+    else:
+        t1 = enveloppes(o, MOYEN, 0.04)
+        t2 = enveloppes(o, LOIN, 0.1)
     f = sans_petits_morceaux(o, 0.04)
     bmf = bmesh.new(); bmf.from_mesh(f.data)
     bvhf, colsf = BVHTree.FromBMesh(bmf), couleurs_faces(f)
     bmf.free()
     corps = niveau(t0, bvh, cols) + niveau(t1, bvhf, colsf) + niveau(t2, bvhf, colsf)
-    nom = ident.removeprefix('google-').encode()
+    nom = ident.split('-', 1)[1].encode()
     sortie += struct.pack('<BB', essence, len(nom)) + nom + corps
     bm.free()
     rmax = max(math.hypot(v.co.x, v.co.y) for v in o.data.vertices)
