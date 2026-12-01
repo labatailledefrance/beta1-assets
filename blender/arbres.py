@@ -108,7 +108,14 @@ def couleurs_faces(o):
             w, h = img.size
             px = np.empty(w * h * 4, dtype=np.float32)
             img.pixels.foreach_get(px)
-            images[img.name] = (px.reshape(h, w, 4), img.colorspace_settings.name)
+            px = px.reshape(h, w, 4)
+            # Blender rend les pixels d'une image 8 bits tels qu'encodés (sRGB),
+            # quel que soit l'espace déclaré : linéarisés ici, avant la moyenne
+            # (srgb() les réencode à l'écriture).
+            if not img.is_float and img.colorspace_settings.name == 'sRGB':
+                c = px[:, :, :3]
+                px[:, :, :3] = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
+            images[img.name] = (px, img.colorspace_settings.name)
         mats.append((base, img.name if img else None))
     uv = me.uv_layers.active.data if me.uv_layers.active else None
     sortie = []
@@ -125,7 +132,6 @@ def couleurs_faces(o):
                 x = int((q.x % 1.0) * w) % w
                 y = int((q.y % 1.0) * h) % h
                 acc += px[y, x, :3]
-            # Les pixels d'une image sRGB sont déjà linéaires dans Blender.
             c = c * acc / len(pts)
         sortie.append(c)
     return sortie

@@ -10,10 +10,12 @@
 # licences (CC0-1.0, CC-BY-3.0, CC-BY-4.0, OFL-1.1), les hôtes et que ATTRIBUTIONS.md
 # est à jour (`cargo run -- attributions --ecrire`).
 #
-# Champs d'un fichier : `url` (HTTPS, hôtes connus) ou `sketchfab` (uid du
+# Champs d'un fichier : `url` (HTTPS, hôtes connus), `sketchfab` (uid du
 # modèle, téléchargé par l'API avec le jeton SKETCHFAB_TOKEN, licence
-# revérifiée sur Sketchfab avant chaque téléchargement) ; `extraire` : entrées
-# d'une archive zip à extraire à côté d'elle (sous leur seul nom de fichier).
+# revérifiée sur Sketchfab avant chaque téléchargement) ou `fourni = true`
+# (fichier copié à la main dans les sources, vérifié par sa taille et son
+# SHA-256, jamais téléchargé ni supprimé) ; `extraire` : entrées d'une archive
+# zip à extraire à côté d'elle (sous leur seul nom de fichier).
 
 # --- Modèles 3D : véhicules (Sketchfab, CC-BY-4.0) ---
 
@@ -68,6 +70,533 @@ sketchfab = "4ed9674d1adf406bb1b358dd4a8c93a1"
 nom = "charles_de_gaulle_aircraft_carrier.glb"
 octets = 2192276
 sha256 = "faad7fbaae2bd6c2ebd2416b064a5ebde2498ab5ce64a2ae09b49dbd94ae649d"
+
+# --- Modèles 3D : forces armées (rran81, Sketchfab, autorisation de l'auteur) ---
+# Modèles faits pour un mod de WARNO, publiés sous la licence Standard de
+# Sketchfab. Fichiers fournis à la main (réexportés en GLB par le mainteneur) :
+# blender/militaires.py les convertit en modeles/vehicules.p24v.
+
+[[asset]]
+id = "rran81-caesar"
+titre = "CAESAR 155mm SPH – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/caesar-155mm-sph-french-army-warno-mod-28cf19ac13e24720a7187b532ba62b9c"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "caesar.glb"
+octets = 8639240
+sha256 = "758bec72556fda1202ca953c535363548e645d3f1d419460137a7dd28bb8cb4e"
+
+[[asset]]
+id = "rran81-crotale-ng"
+titre = "Crotale NG SAM – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/crotale-ng-sam-french-army-warno-mod-c656347ad30e411bb59dd065869ad20a"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "crotale-ng.glb"
+octets = 27225892
+sha256 = "3ec51b91315af97e8f359e9a8666460b3edb81b86331b87bbce3a675eff0728f"
+
+[[asset]]
+id = "rran81-ebrc-jaguar"
+titre = "EBRC Jaguar – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/ebrc-jaguar-french-army-warno-mod-9a20bc4a3fb04eea84cbb26b9e15c7f4"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "ebrc-jaguar.glb"
+octets = 23959140
+sha256 = "3dc824856563a09bedbc5818efcd8208bde2beaa29c5119942b133ef247705e6"
+
+[[asset]]
+id = "rran81-gbc-180"
+titre = "GBC 180 Truck – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/gbc-180-truck-french-army-warno-mod-70342aef47a04ee8b0c14a967c3e47e4"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "gbc-180.glb"
+octets = 38563884
+sha256 = "37473f350b40f4edc6e553699b5f415bc842d1bc6931434e807ec7a3e94cef47"
+
+[[asset]]
+id = "rran81-leclerc"
+titre = "Leclerc MBT – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/leclerc-mbt-french-army-warno-mod-36d567e3789a4621a38a3c618810c463"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "leclerc.glb"
+octets = 22808012
+sha256 = "bfa498b3d2b209f8d45dd3a943f840889110c400040ccdff5c53060aade54cac"
+
+[[asset]]
+id = "rran81-leclerc-xlr"
+titre = "Leclerc XLR MBT – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/leclerc-xlr-mbt-french-army-warno-mod-f035738227b54640ad046b4f8c85af33"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "leclerc-xlr.glb"
+octets = 25982964
+sha256 = "461feefc7f723fdf1f0818182e7716155f7029f73b6445176453905d4689eb27"
+
+[[asset]]
+id = "rran81-mirage-2000d-multirole"
+titre = "Mirage 2000D Multirole – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/mirage-2000d-multirole-french-af-warno-mod-99c8ee01dec3458586aa7c729377f971"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "mirage-2000d-multirole.glb"
+octets = 26414544
+sha256 = "3438ce363f575075d5e7ff76c20e45829e1957ef5a80aab1243287b854619174"
+
+[[asset]]
+id = "rran81-mirage-2000d-strike"
+titre = "Mirage 2000D Strike – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/mirage-2000d-strike-french-af-warno-mod-d44a2035b39a494992ef7a66ac0acb5e"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "mirage-2000d-strike.glb"
+octets = 27730816
+sha256 = "f209212559e07d8ec1e98b5e402a5cf99bf3c70f0df85d0829634f5143e0127b"
+
+[[asset]]
+id = "rran81-mirage-2000d-strike-2"
+titre = "Mirage 2000D Strike 2 – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/mirage-2000d-strike-2-french-af-warno-mod-a8c8f771089643aaa53e487e3b359758"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "mirage-2000d-strike-2.glb"
+octets = 27686976
+sha256 = "5b76ea79b49b7da85dae7a42bf26d79a2bdb780450d710512346a34a153f3f66"
+
+[[asset]]
+id = "rran81-mirage-2000d-strike-3"
+titre = "Mirage 2000D Strike 3 – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/mirage-2000d-strike-3-french-af-warno-mod-428e8f6d57254468bede855d28d64489"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "mirage-2000d-strike-3.glb"
+octets = 27699584
+sha256 = "75698bad4262e8f95dc3b339c91803a2db1dc2f9e9172d2a166f601d1cfe6e9b"
+
+[[asset]]
+id = "rran81-mirage-2000d-strike-4"
+titre = "Mirage 2000D Strike 4 – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/mirage-2000d-strike-4-french-af-warno-mod-7b71e8563b6e41e699c4a9d6f6fd1220"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "mirage-2000d-strike-4.glb"
+octets = 27655552
+sha256 = "e67bf9ce983a4c633b4e866203daf3cd4eebe5992d61735110e746e4f3f99be0"
+
+[[asset]]
+id = "rran81-mirage-2000-5f"
+titre = "Mirage 5F – French Air Force (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/mirage-5f-french-air-force-warno-mod-27a45c47b10f41719171e7b2089f014c"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+remarque = "un Mirage 2000-5F ; publié aussi sous le titre « Mirage 2000 5F »"
+[[asset.fichier]]
+fourni = true
+nom = "mirage-5f.glb"
+octets = 12921704
+sha256 = "2d03033b704970b940d4f1d8bee9537ffde449f6d5fd45398c88af1a37599bc2"
+
+[[asset]]
+id = "rran81-mmp"
+titre = "MMP ATGM Launcher – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/mmp-atgm-launcher-french-army-warno-mod-aa6fb6ac15724ea0aa36e44b1a1d3f77"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "mmp.glb"
+octets = 2875808
+sha256 = "e3a55054d66879ac7ca9ada87a56c7d1157b435601a14c5aa0ea40c3257c93ff"
+
+[[asset]]
+id = "rran81-nh90-caiman"
+titre = "NH90 Caïman – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/nh90-caiman-french-army-warno-mod-75245d681ea4418b8a7a44c5c1a18784"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "nh90-caiman.glb"
+octets = 15834844
+sha256 = "ea31b9b3651588288505411d59f0c0c86607f69e9a96e1b6ea0b7e3d34552bfc"
+
+[[asset]]
+id = "rran81-pvp"
+titre = "PVP Light Vehicle – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/pvp-light-vehicle-french-army-warno-mod-55e4d197ba864e288ff34d69b0f00dd4"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "pvp.glb"
+octets = 3145308
+sha256 = "5350882f1a53cfdfed0ea5cfbc127fe2e8cc47a9c66827898c0ad2b2143cc211"
+
+[[asset]]
+id = "rran81-rafale-c-air-air"
+titre = "Rafale C Air-to-Air – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/rafale-c-air-to-air-french-af-warno-mod-0e8ba0b803134b4693149bdd1efea636"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "rafale-c-air-to-air.glb"
+octets = 9171716
+sha256 = "8ab5759db1ec5768803d53a3ab22909d1c04a9c633571cc622b7eccb8029971b"
+
+[[asset]]
+id = "rran81-rafale-c-air-air-2"
+titre = "Rafale C Air-to-Air 2 – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/rafale-c-air-to-air-2-french-af-warno-mod-e0e018015dbd40b98a4945488004009f"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "rafale-c-air-to-air-2.glb"
+octets = 9139400
+sha256 = "2c94f658c9ea4cbdc64ad723fa6ab6d8cb1f625228abd615dfa345499290db6d"
+
+[[asset]]
+id = "rran81-rafale-c-cas-2"
+titre = "Rafale C CAS 2 – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/rafale-c-cas-2-french-af-warno-mod-244ef9fc4ab440a4857876db3cbc5f84"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "rafale-c-cas-2.glb"
+octets = 12491748
+sha256 = "9ef6cc4032a56cf4a890087fb8fc137e27f874d99a3b5fa7afcd30ae62cdfad5"
+
+[[asset]]
+id = "rran81-rafale-c-cas-3"
+titre = "Rafale C CAS 3 – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/rafale-c-cas-3-french-af-warno-mod-e3efc71ba5f5444191f281be43bbb11e"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "rafale-c-cas-3.glb"
+octets = 9139364
+sha256 = "1775c1beba4aa32215d4c3552f4304ecb9ca1c0ae66383005e4f9b675ebe5d26"
+
+[[asset]]
+id = "rran81-rafale-c-cas-aasm"
+titre = "Rafale C CAS AASM – French AF (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/rafale-c-cas-aasm-french-af-warno-mod-84ac2d48971049a0b9cac46fa5126e62"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "rafale-c-cas-aasm.glb"
+octets = 13756188
+sha256 = "0f534727d83bc2373aa710fb89e6e254367273598af29fb47a1aea8e19176355"
+
+[[asset]]
+id = "rran81-samp-t-mamba"
+titre = "SAMP/T Mamba SAM – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/sampt-mamba-sam-french-army-warno-mod-c261b0c9b9ca4a5f9e8df569f9e294a4"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "samp-t-mamba.glb"
+octets = 15957908
+sha256 = "e0202581b29aa3023193ebf71f9c4e93a2bfe325380eae869c5ab234b5ade9eb"
+
+[[asset]]
+id = "rran81-spyranger"
+titre = "Spy'Ranger Drone – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/spyranger-drone-french-army-warno-mod-c3cc86963cf640f1bdb9f8005bd07e36"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "spyranger.glb"
+octets = 1806552
+sha256 = "cef1229bdaa4a633c2bb5af7aa07095d4df583d75b29eae2a12d0c6ad2f3f552"
+
+[[asset]]
+id = "rran81-tigre-had-aa"
+titre = "Tiger HAD AA – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/tiger-had-aa-french-army-warno-mod-3532451a867343a2973b902ae12a5e3e"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "tigre-had-aa.glb"
+octets = 21094844
+sha256 = "23f1c6280592b75c3dd297e477687089e37550e4a9d59619385df622583c5371"
+
+[[asset]]
+id = "rran81-tigre-had-atgm"
+titre = "Tiger HAD ATGM – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/tiger-had-atgm-french-army-warno-mod-e0256d66591e478f8926c1d514831816"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "tigre-had-atgm.glb"
+octets = 20665412
+sha256 = "fa0bb42a4336b6b8bd776264b6fbe586d34e56c43373127eb2916c48e2adbc60"
+
+[[asset]]
+id = "rran81-tigre-hap-aa"
+titre = "Tiger HAP AA – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/tiger-hap-aa-french-army-warno-mod-8724337ba7634395b7afacd758519eb3"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "tigre-hap-aa.glb"
+octets = 20614180
+sha256 = "8a855a64545a0223f3f3bdce97997997e6419e4e7b1c138181a1082c64a15749"
+
+[[asset]]
+id = "rran81-vbci"
+titre = "VBCI IFV – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/vbci-ifv-french-army-warno-mod-6c58a0a859eb450193795cdc4b3b4f3b"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "vbci.glb"
+octets = 10083160
+sha256 = "7bd9a8020f4692c2d239883a42f5ec3957c778a5197cae4d31336b0a6e003db9"
+
+[[asset]]
+id = "rran81-vbmr-griffon"
+titre = "VBMR Griffon APC – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/vbmr-griffon-apc-french-army-warno-mod-509d5378fa0149879f99492c5a7515a2"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "vbmr-griffon.glb"
+octets = 11246492
+sha256 = "f9c42eb9925e04551b6d25b45837570f61e5defe5c27e88c1a1386735cf93908"
+
+[[asset]]
+id = "rran81-vbmr-griffon-command"
+titre = "VBMR Griffon Command – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/vbmr-griffon-command-french-army-warno-mod-200a7bd974d841c88a1cc7b5704f88db"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "vbmr-griffon-command.glb"
+octets = 11238696
+sha256 = "fe85cefc4a602dfa8751e766467eae4db1583cf079bbc4140ceb14d0bf47b3ec"
+
+[[asset]]
+id = "rran81-vbmr-griffon-mepac"
+titre = "VBMR Griffon MEPAC – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/vbmr-griffon-mepac-french-army-warno-mod-35b647c5abd4431ca8cf477403531d78"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "vbmr-griffon-mepac.glb"
+octets = 11531340
+sha256 = "6101171f7f18cc3a9c2552e884ad2fc04d5922962b3c6514e70ff6918b641105"
+
+[[asset]]
+id = "rran81-vbmr-griffon-voa"
+titre = "VBMR Griffon VOA – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/vbmr-griffon-voa-french-army-warno-mod-7efd61c81374495bab5df2ef8c09be4e"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "vbmr-griffon-voa.glb"
+octets = 12779016
+sha256 = "39d7566fb2734903f5a5225dbc153a1940b58eeaf54e861733a33a8ac64a445c"
+
+[[asset]]
+id = "rran81-vcp"
+titre = "VCP Command Vehicle – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/vcp-command-vehicle-french-army-warno-mod-68496c94c66a4565bbcc878d5943c79e"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "vcp.glb"
+octets = 11087372
+sha256 = "66eee745d432116d43d021c068ce1054bc067207de63e186a311b699568e0a2b"
+
+[[asset]]
+id = "rran81-vps"
+titre = "VPS Special Forces 4x4 – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/vps-special-forces-4x4-french-army-warno-mod-62e7f5e1ce6e40a5ab702402e63c93da"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "vps.glb"
+octets = 9336904
+sha256 = "f03af307816826e78a04563b28e802debac2fa848349d3587429442ffb3b60c5"
+
+[[asset]]
+id = "rran81-vt4"
+titre = "VT4 Light Vehicle – French Army (WARNO mod)"
+auteur = "rran81"
+licence = "LicenseRef-autorisation-auteur"
+licence_origine = "Sketchfab Standard"
+autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
+page = "https://sketchfab.com/3d-models/vt4-light-vehicle-french-army-warno-mod-c038b07678384012b2a5d1fdc6943ebe"
+modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+[[asset.fichier]]
+fourni = true
+nom = "vt4.glb"
+octets = 36003764
+sha256 = "24a34c7d229b2486e2eb5b5fcff8cdde86193a8d9d3251f0a12a3799c92b866b"
+
+[[asset]]
+id = "lafayette50-sna-suffren"
+titre = "SNA Suffren"
+auteur = "lafayette50"
+licence = "CC-BY-4.0"
+page = "https://sketchfab.com/3d-models/sna-suffren-0fe4affdebbe49d5b7ff3a3a5e4a33c9"
+modifications = "coque seule, remaillée en voxels, noire, à l'échelle (99,5 m), deux niveaux de détail"
+[[asset.fichier]]
+sketchfab = "0fe4affdebbe49d5b7ff3a3a5e4a33c9"
+nom = "sna-suffren.glb"
+octets = 41870912
+sha256 = "920effa1a182d43c2d0d89778105f78f8b280b06dce6c28430d23a1bf35e4d0e"
+
+[[asset]]
+id = "matte0-snle-le-triomphant"
+titre = "Submarine : Le Triomphant"
+auteur = "MaTte0"
+licence = "CC-BY-4.0"
+page = "https://sketchfab.com/3d-models/submarine-le-triomphant-16c5df26f1634177bbdb7d672f1e1ce2"
+modifications = "à l'échelle (138 m), deux niveaux de détail, couleur par face"
+[[asset.fichier]]
+sketchfab = "16c5df26f1634177bbdb7d672f1e1ce2"
+nom = "snle-le-triomphant.glb"
+octets = 845024
+sha256 = "e2d6240f083b9d1dfccbd54bff23b99b3545f50427e6a20ee8022e17d1e9a842"
 
 # --- Modèles 3D : Quaternius (Poly Pizza, CC0-1.0) ---
 

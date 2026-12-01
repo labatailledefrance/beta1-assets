@@ -129,8 +129,11 @@ fn main() -> ExitCode {
             for a in &assets {
                 for f in &a.fichier {
                     let c = f.chemin(&racine, a);
-                    let r =
-                        if c.exists() { verification::verifier(f, &a.licence, &c) } else { Err("absent".to_owned()) };
+                    let r = if c.exists() {
+                        verification::verifier(f, a.licence_glb(), &c)
+                    } else {
+                        Err("absent".to_owned())
+                    };
                     let r = r.and_then(|()| {
                         let manquants: Vec<&str> =
                             f.extraits().map(|(_, nom)| nom).filter(|nom| !c.with_file_name(nom).exists()).collect();
@@ -189,8 +192,8 @@ fn main() -> ExitCode {
                     let liste: Vec<String> =
                         bilan.echecs.iter().map(|(c, e)| format!("{} ({e})", c.display())).collect();
                     return Err(format!(
-                        "{} fichiers manquants : {} ; Poly Pizza refuse les IP de datacenter : copier ces fichiers \
-                         sous {} depuis une machine personnelle",
+                        "{} fichiers manquants : {} ; Poly Pizza refuse les IP de datacenter, et les fichiers \
+                         fournis ne se téléchargent pas : copier ces fichiers sous {} depuis une machine personnelle",
                         liste.len(),
                         liste.join(", "),
                         sources.display()

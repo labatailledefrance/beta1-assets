@@ -3,7 +3,7 @@
 //! Le test `attributions_a_jour` échoue si le fichier du dépôt n'est pas celui
 //! qu'on génère : impossible d'ajouter un asset sans son attribution.
 
-use crate::manifeste::Asset;
+use crate::manifeste::{AUTORISATION, Asset};
 
 pub const FICHIER: &str = include_str!("../ATTRIBUTIONS.md");
 
@@ -44,13 +44,19 @@ pub fn generer(assets: &[Asset]) -> String {
         if let Some(r) = &a.remarque {
             modifs.push_str(&format!(" (remarque : {})", cellule(r)));
         }
+        // Œuvre utilisée par autorisation : pas de lien, sa licence publique ne le permettant pas seule.
+        let licence = match &a.licence_origine {
+            Some(origine) if a.licence == AUTORISATION => {
+                format!("autorisation de l'auteur (licence publique : {})", cellule(origine))
+            }
+            _ => format!("[{}]({})", a.licence, lien_licence(&a.licence)),
+        };
         o.push_str(&format!(
-            "| [{}]({}) | {} | [{}]({}) | {} |\n",
+            "| [{}]({}) | {} | {} | {} |\n",
             cellule(&a.titre),
             a.page,
             cellule(&a.auteur),
-            a.licence,
-            lien_licence(&a.licence),
+            licence,
             modifs
         ));
     }

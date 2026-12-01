@@ -17,6 +17,10 @@ pub const MANIFESTE: &str = include_str!("../manifeste.toml");
 /// Licences acceptées : le jeu déployé sert les assets aux joueurs.
 pub const LICENCES: [&str; 4] = ["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "OFL-1.1"];
 
+/// Œuvre hors liste dont l'auteur a autorisé le projet (identifiant SPDX
+/// `LicenseRef-`) : `autorisation` et `licence_origine` sont alors obligatoires.
+pub const AUTORISATION: &str = "LicenseRef-autorisation-auteur";
+
 /// Hôtes de téléchargement autorisés (HTTPS seul).
 pub const HOTES: [&str; 4] = ["static.poly.pizza", "dl.polyhaven.org", "opengameart.org", "raw.githubusercontent.com"];
 
@@ -41,8 +45,15 @@ pub struct Asset {
     pub id: String,
     pub titre: String,
     pub auteur: String,
-    /// Identifiant SPDX, dans [`LICENCES`].
+    /// Identifiant SPDX, dans [`LICENCES`], ou [`AUTORISATION`].
     pub licence: String,
+    /// Licence publique de l'œuvre, quand le projet l'utilise par autorisation
+    /// de l'auteur (« Sketchfab Standard ») : celle qu'inscrit l'en-tête du GLB.
+    #[serde(default)]
+    pub licence_origine: Option<String>,
+    /// Ce que l'auteur a autorisé au projet.
+    #[serde(default)]
+    pub autorisation: Option<String>,
     /// Page de présentation de l'œuvre.
     pub page: String,
     /// Ce que le projet en fait (CC-BY demande de l'indiquer).
@@ -61,6 +72,9 @@ pub struct Fichier {
     /// Uid d'un modèle Sketchfab (lien de téléchargement donné par l'API).
     #[serde(default)]
     pub sketchfab: Option<String>,
+    /// Fichier copié à la main dans les sources : vérifié, jamais téléchargé.
+    #[serde(default)]
+    pub fourni: bool,
     /// Nom local.
     pub nom: String,
     pub octets: u64,
@@ -75,11 +89,23 @@ pub struct Fichier {
 pub enum Origine<'a> {
     Url(&'a str),
     Sketchfab(&'a str),
+    Fourni,
+}
+
+impl Asset {
+    /// Licence que l'en-tête d'un GLB doit porter, s'il en porte une.
+    pub fn licence_glb(&self) -> &str {
+        match &self.licence_origine {
+            Some(l) if self.licence == AUTORISATION => l,
+            _ => &self.licence,
+        }
+    }
 }
 
 impl Fichier {
     pub fn origine(&self) -> Origine<'_> {
         match (&self.url, &self.sketchfab) {
+            _ if self.fourni => Origine::Fourni,
             (_, Some(uid)) => Origine::Sketchfab(uid),
             (Some(url), None) => Origine::Url(url),
             // Impossible après validation ; une URL vide échouera au téléchargement.
@@ -138,8 +164,25 @@ fn valider(a: &Asset) -> Vec<String> {
     {
         e.push(format!("remarque {m}"));
     }
-    if !LICENCES.contains(&a.licence.as_str()) {
-        e.push(format!("licence refusée : {} (acceptées : {})", a.licence, LICENCES.join(", ")));
+    if a.licence == AUTORISATION {
+        for (champ, v) in [("autorisation", &a.autorisation), ("licence_origine", &a.licence_origine)] {
+            match v {
+                None => e.push(format!("{champ} obligatoire avec {AUTORISATION}")),
+                Some(t) => {
+                    if let Err(m) = texte(t) {
+                        e.push(format!("{champ} {m}"));
+                    }
+                }
+            }
+        }
+    } else if !LICENCES.contains(&a.licence.as_str()) {
+        e.push(format!(
+            "licence refusée : {} (acceptées : {}, ou {AUTORISATION} avec une autorisation)",
+            a.licence,
+            LICENCES.join(", ")
+        ));
+    } else if a.autorisation.is_some() || a.licence_origine.is_some() {
+        e.push(format!("autorisation et licence_origine réservées à {AUTORISATION}"));
     }
     if let Err(m) = url(&a.page, &HOTES_PAGES) {
         e.push(format!("page {m}"));
@@ -171,7 +214,9 @@ fn fichier(f: &Fichier, licence: &str) -> Vec<String> {
         e.push("nom réservé (.partiel)".to_owned());
     }
     match (&f.url, &f.sketchfab) {
-        (Some(_), Some(_)) | (None, None) => e.push("il faut soit `url`, soit `sketchfab`".to_owned()),
+        (None, None) if f.fourni => {}
+        _ if f.fourni => e.push("`fourni` exclut `url` et `sketchfab`".to_owned()),
+        (Some(_), Some(_)) | (None, None) => e.push("il faut `url`, `sketchfab` ou `fourni`".to_owned()),
         (Some(u), None) => {
             if let Err(m) = url(u, &HOTES) {
                 e.push(format!("url {m}"));
@@ -333,6 +378,34 @@ extraire = ["dossier/a.wav"]
         let gh = |r: &str| format!("url = \"https://raw.githubusercontent.com/google/fonts/{r}/ofl/x/exemple.zip\"");
         assert!(erreurs(url, &gh("9a6cc6b8ce992aff77b69c857c46af0b42cdff76")).is_empty());
         assert!(!erreurs(url, &gh("main")).is_empty());
+    }
+
+    #[test]
+    fn autorisation_et_fourni() {
+        let url = "url = \"https://opengameart.org/sites/default/files/exemple.zip\"";
+        let licence = "licence = \"CC0-1.0\"";
+        let autorise = format!(
+            "licence = \"{AUTORISATION}\"\nlicence_origine = \"Sketchfab Standard\"\nautorisation = \"accordée\""
+        );
+        // Autorisation complète, fichier fourni : accepté.
+        let bon = BON.replacen(licence, &autorise, 1).replacen(url, "fourni = true", 1).replacen(
+            "extraire = [\"dossier/a.wav\"]",
+            "",
+            1,
+        );
+        let a = lire(&bon).unwrap_or_else(|e| panic!("{e:?}"));
+        assert_eq!(a[0].fichier[0].origine(), Origine::Fourni);
+        assert_eq!(a[0].licence_glb(), "Sketchfab Standard");
+        // Sans l'autorisation, ou sans la licence d'origine : refusé.
+        for retirer in ["\nautorisation = \"accordée\"", "\nlicence_origine = \"Sketchfab Standard\""] {
+            assert!(lire(&bon.replacen(retirer, "", 1)).is_err(), "accepté sans {retirer}");
+        }
+        // Une autorisation avec une licence de la liste : refusée (ambiguë).
+        assert!(!erreurs(licence, &format!("{licence}\nautorisation = \"x\"")).is_empty());
+        // Un autre LicenseRef : refusé.
+        assert!(!erreurs(licence, "licence = \"LicenseRef-autre\"").is_empty());
+        // `fourni` avec une URL : refusé.
+        assert!(!erreurs(url, &format!("{url}\nfourni = true")).is_empty());
     }
 
     #[test]

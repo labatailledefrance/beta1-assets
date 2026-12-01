@@ -2,7 +2,8 @@
 //!
 //! Sortie (celle de P-26, servie aux clients) :
 //! - `modeles/` : véhicules en GLB, personnages en `.vat`, arbres en
-//!   `arbres.p24a` (Blender, scripts de `blender/`), `textures.p24t` ;
+//!   `arbres.p24a`, véhicules, aéronefs et navires militaires en
+//!   `vehicules.p24v` (Blender, scripts de `blender/`), `textures.p24t` ;
 //! - `sons/` : WAV mono 16 bits et deux OGG ;
 //! - `polices/` : DotGothic16 et sa licence ;
 //! - `ATTRIBUTIONS.md`, pour l'écran de crédits.
@@ -22,7 +23,7 @@ use crate::attributions;
 use crate::manifeste::Asset;
 
 /// Modèles lus par les scripts Blender (id du manifeste, fichier).
-pub const ENTREES_BLENDER: [(&str, &str); 40] = [
+pub const ENTREES_BLENDER: [(&str, &str); 75] = [
     ("leclerc", "char_leclerc.glb"),
     ("vbci", "vbci_low_poly.glb"),
     ("rafale", "dassault_rafale.glb"),
@@ -63,6 +64,42 @@ pub const ENTREES_BLENDER: [(&str, &str); 40] = [
     ("quaternius-mort-1", "dead_1.glb"),
     ("quaternius-mort-2", "dead_2.glb"),
     ("quaternius-mort-3", "dead_3.glb"),
+    // Forces armées (blender/militaires.py).
+    ("rran81-caesar", "caesar.glb"),
+    ("rran81-crotale-ng", "crotale-ng.glb"),
+    ("rran81-ebrc-jaguar", "ebrc-jaguar.glb"),
+    ("rran81-gbc-180", "gbc-180.glb"),
+    ("rran81-leclerc", "leclerc.glb"),
+    ("rran81-leclerc-xlr", "leclerc-xlr.glb"),
+    ("rran81-mirage-2000d-multirole", "mirage-2000d-multirole.glb"),
+    ("rran81-mirage-2000d-strike", "mirage-2000d-strike.glb"),
+    ("rran81-mirage-2000d-strike-2", "mirage-2000d-strike-2.glb"),
+    ("rran81-mirage-2000d-strike-3", "mirage-2000d-strike-3.glb"),
+    ("rran81-mirage-2000d-strike-4", "mirage-2000d-strike-4.glb"),
+    ("rran81-mirage-2000-5f", "mirage-5f.glb"),
+    ("rran81-mmp", "mmp.glb"),
+    ("rran81-nh90-caiman", "nh90-caiman.glb"),
+    ("rran81-pvp", "pvp.glb"),
+    ("rran81-rafale-c-air-air", "rafale-c-air-to-air.glb"),
+    ("rran81-rafale-c-air-air-2", "rafale-c-air-to-air-2.glb"),
+    ("rran81-rafale-c-cas-2", "rafale-c-cas-2.glb"),
+    ("rran81-rafale-c-cas-3", "rafale-c-cas-3.glb"),
+    ("rran81-rafale-c-cas-aasm", "rafale-c-cas-aasm.glb"),
+    ("rran81-samp-t-mamba", "samp-t-mamba.glb"),
+    ("rran81-spyranger", "spyranger.glb"),
+    ("rran81-tigre-had-aa", "tigre-had-aa.glb"),
+    ("rran81-tigre-had-atgm", "tigre-had-atgm.glb"),
+    ("rran81-tigre-hap-aa", "tigre-hap-aa.glb"),
+    ("rran81-vbci", "vbci.glb"),
+    ("rran81-vbmr-griffon", "vbmr-griffon.glb"),
+    ("rran81-vbmr-griffon-command", "vbmr-griffon-command.glb"),
+    ("rran81-vbmr-griffon-mepac", "vbmr-griffon-mepac.glb"),
+    ("rran81-vbmr-griffon-voa", "vbmr-griffon-voa.glb"),
+    ("rran81-vcp", "vcp.glb"),
+    ("rran81-vps", "vps.glb"),
+    ("rran81-vt4", "vt4.glb"),
+    ("lafayette50-sna-suffren", "sna-suffren.glb"),
+    ("matte0-snle-le-triomphant", "snle-le-triomphant.glb"),
 ];
 
 /// Police : (fichier téléchargé, nom servi).
@@ -92,7 +129,7 @@ pub fn entrees_sans_blender() -> Vec<(&'static str, &'static str)> {
 #[derive(Debug, Clone)]
 pub struct Blender {
     pub executable: PathBuf,
-    /// Dossier de `vehicules.py`, `personnages.py` et `arbres.py`.
+    /// Dossier de `vehicules.py`, `personnages.py`, `arbres.py` et `militaires.py`.
     pub scripts: PathBuf,
 }
 
@@ -128,7 +165,7 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     }
     ecrire(&sortie.join("ATTRIBUTIONS.md"), attributions::generer(assets).as_bytes())?;
     if let Some(b) = blender {
-        for script in ["vehicules.py", "personnages.py", "arbres.py"] {
+        for script in ["vehicules.py", "personnages.py", "arbres.py", "militaires.py"] {
             let etat = Command::new(&b.executable)
                 .args(["-b", "--factory-startup", "--python-exit-code", "1", "-P"])
                 .arg(b.scripts.join(script))
