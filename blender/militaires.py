@@ -1,5 +1,6 @@
 # Véhicules, aéronefs et navires militaires (E-01) -> modeles/vehicules.p24v,
-# lu par le client.
+# et constructions (HESCO, mur Bremer, conteneurs) -> modeles/constructions.p24v,
+# même format, lus par le client.
 #
 # Comme les arbres (arbres.py) : triangles à faces plates et couleur par face,
 # la texture d'origine étant échantillonnée sur chaque face ; le client n'a ni
@@ -41,7 +42,7 @@ os.makedirs(SORTIE, exist_ok=True)
 
 VERSION = 1
 # Genres (beta1-client, modeles_vehicules.rs).
-TERRESTRE, HELICOPTERE, AVION, DRONE, NAVIRE = range(5)
+TERRESTRE, HELICOPTERE, AVION, DRONE, NAVIRE, CONSTRUCTION = range(6)
 # Rôles des pièces.
 CAISSE, TOURELLE, CANON, ROTOR = range(4)
 AUCUN = 255
@@ -87,6 +88,18 @@ MODELES = [
     # Navires.
     ('lafayette50-sna-suffren', 'sna-suffren.glb', NAVIRE, 3000, 400),
     ('matte0-snle-le-triomphant', 'snle-le-triomphant.glb', NAVIRE, 3000, 400),
+]
+
+# Constructions : (nom servi, id du manifeste, fichier, objets gardés ou None,
+# triangles près, triangles loin, éclaircissement de la couleur). Le pack de
+# conteneurs en compte 37 : on garde un 20 pieds et un 40 pieds fermés. La
+# texture du mur Bremer est presque noire (moyenne 52/255), un vrai Bremer est
+# en béton clair.
+CONSTRUCTIONS = [
+    ('hesco', 'kidosn-hesco', 'hesco.glb', None, 900, 150, 1.0),
+    ('bremer', 'endbored-bremer', 'bremer.glb', None, 300, 60, 2.6),
+    ('conteneur-20', 'drcrazzie-conteneurs', 'container_pack.glb', ['Object_92'], 1500, 200, 1.0),
+    ('conteneur-40', 'drcrazzie-conteneurs', 'container_pack.glb', ['Object_82'], 1500, 200, 1.0),
 ]
 
 # Navires venus d'autres auteurs, à remettre à l'échelle : longueur hors tout
@@ -419,60 +432,83 @@ def repere(ident, genre, objs, caisse):
         m = (Matrix.Rotation(math.radians(0 if avant > 0 else 180), 4, 'Z') @ Matrix.Scale(s, 4)
              @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
         return Matrix.Translation((0, 0, -tirant)) @ m, rot
+    if genre == CONSTRUCTION:
+        # Grand côté sur X, centre de l'emprise, au sol.
+        lo, hi = bornes_de(objs)
+        rot = Matrix.Identity(4) if hi.x - lo.x >= hi.y - lo.y else Matrix.Rotation(math.radians(90), 4, 'Z')
+        for o in objs:
+            o.data.transform(rot)
+        lo, hi = bornes_de(objs)
+        return Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)), rot
     lo, hi = bornes_de(objs)
     lc, hc = bornes_de([caisse]) if caisse else (lo, hi)
     z = (lo.z + hi.z) / 2 if genre in (AVION, DRONE) else lo.z
     return Matrix.Translation((-(lc.x + hc.x) / 2, -(lc.y + hc.y) / 2, -z)), Matrix.Identity(4)
 
 
-if SEULS:
-    MODELES = [m for m in MODELES if m[0] in SEULS]
-sortie = bytearray(b'P24V' + struct.pack('<2I', VERSION, len(MODELES)))
-for ident, fichier, genre, pres, loin in MODELES:
-    importer(os.path.join(ident, fichier))
-    liste = pieces()
-    images = {}
-    objs = [cuire(objets) for _, _, _, objets in liste]
-    liste, objs = elaguer(liste, objs)
-    presents = [o for o in objs if o is not None]
-    m, rot = repere(ident, genre, presents, objs[0])
-    for o in presents:
-        o.data.transform(m)
-    voxel, unie = NAVIRES.get(ident, (0, 0, None, None))[2:]
-    if voxel:
-        coque(objs[0], voxel)
-    total = sum(len(o.data.polygons) for o in presents)
-    lo, hi = bornes_de(presents)
-    voxel_loin = max(hi - lo) / VOXELS
-    corps = bytearray()
-    for (r, parent, pivot, _), o in zip(liste, objs):
-        pivot = m @ (rot @ pivot)
-        axe = 2
-        if r == CANON:
-            axe = 1
-        elif r == ROTOR and o is not None:
-            lo, hi = bornes(o)
-            axe = min(range(3), key=lambda i: hi[i] - lo[i])
-        entete = struct.pack('<BBB3f', r, axe, parent, pivot.x, pivot.y, pivot.z)
-        if o is None:
-            corps += entete + struct.pack('<I', 0) * 2
-            continue
-        cols = [np.array(unie)] * len(o.data.polygons) if unie else couleurs_faces(o, images)
-        bm = bmesh.new(); bm.from_mesh(o.data)
-        bvh = BVHTree.FromBMesh(bm)
-        n = len(o.data.polygons)
-        plancher = PLANCHER_ROTOR if r == ROTOR else PLANCHER
-        k0, k1 = (max(min(n, plancher), int(n * c / total)) for c in (pres, loin))
-        niveaux = niveau(triangles(reduire(copie(o), k0)), bvh, cols)
-        niveaux += niveau(triangles(lointain(o, k1, voxel_loin)), bvh, cols)
-        bm.free()
-        corps += entete + niveaux
-    nom = ident.split('-', 1)[1].encode()
-    sortie += struct.pack('<B', len(nom)) + nom + struct.pack('<BB', genre, len(liste)) + bytes(corps)
-    lo, hi = bornes_de(presents)
-    print('MODELE', ident, 'pieces', len(liste), 'triangles', total,
-          'dimensions', [round(hi[i] - lo[i], 2) for i in range(3)])
+def ecrire(entrees, fichier):
+    """Convertit les modèles [(nom, id, fichier, genre, près, loin, gardés, éclat)]."""
+    sortie = bytearray(b'P24V' + struct.pack('<2I', VERSION, len(entrees)))
+    for nom, ident, fichier_glb, genre, pres, loin, garder, eclat in entrees:
+        importer(os.path.join(ident, fichier_glb))
+        if garder:
+            for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in garder]:
+                bpy.data.objects.remove(o, do_unlink=True)
+        liste = pieces()
+        images = {}
+        objs = [cuire(objets) for _, _, _, objets in liste]
+        liste, objs = elaguer(liste, objs)
+        presents = [o for o in objs if o is not None]
+        m, rot = repere(ident, genre, presents, objs[0])
+        for o in presents:
+            o.data.transform(m)
+        voxel, unie = NAVIRES.get(ident, (0, 0, None, None))[2:]
+        if voxel:
+            coque(objs[0], voxel)
+        total = sum(len(o.data.polygons) for o in presents)
+        lo, hi = bornes_de(presents)
+        voxel_loin = max(hi - lo) / VOXELS
+        corps = bytearray()
+        for (r, parent, pivot, _), o in zip(liste, objs):
+            pivot = m @ (rot @ pivot)
+            axe = 2
+            if r == CANON:
+                axe = 1
+            elif r == ROTOR and o is not None:
+                lo, hi = bornes(o)
+                axe = min(range(3), key=lambda i: hi[i] - lo[i])
+            entete = struct.pack('<BBB3f', r, axe, parent, pivot.x, pivot.y, pivot.z)
+            if o is None:
+                corps += entete + struct.pack('<I', 0) * 2
+                continue
+            cols = [np.array(unie)] * len(o.data.polygons) if unie else couleurs_faces(o, images)
+            if eclat != 1.0:
+                cols = [np.minimum(np.array(c) * eclat, 1.0) for c in cols]
+            bm = bmesh.new(); bm.from_mesh(o.data)
+            bvh = BVHTree.FromBMesh(bm)
+            n = len(o.data.polygons)
+            plancher = PLANCHER_ROTOR if r == ROTOR else PLANCHER
+            k0, k1 = (max(min(n, plancher), int(n * c / total)) for c in (pres, loin))
+            niveaux = niveau(triangles(reduire(copie(o), k0)), bvh, cols)
+            niveaux += niveau(triangles(lointain(o, k1, voxel_loin)), bvh, cols)
+            bm.free()
+            corps += entete + niveaux
+        b = nom.encode()
+        sortie += struct.pack('<B', len(b)) + b + struct.pack('<BB', genre, len(liste)) + bytes(corps)
+        lo, hi = bornes_de(presents)
+        print('MODELE', nom, 'pieces', len(liste), 'triangles', total,
+              'dimensions', [round(hi[i] - lo[i], 2) for i in range(3)])
+    with open(os.path.join(SORTIE, fichier), 'wb') as f:
+        f.write(sortie)
+    print(fichier, len(sortie), 'octets')
 
-with open(os.path.join(SORTIE, 'vehicules.p24v'), 'wb') as f:
-    f.write(sortie)
-print('vehicules.p24v', len(sortie), 'octets')
+
+vehicules = [(i.split('-', 1)[1], i, f, g, p, l, None, 1.0) for i, f, g, p, l in MODELES]
+constructions = [(n, i, f, CONSTRUCTION, p, l, g, e) for n, i, f, g, p, l, e in CONSTRUCTIONS]
+if SEULS:
+    vehicules = [m for m in vehicules if m[1] in SEULS]
+    constructions = [m for m in constructions if m[1] in SEULS]
+if vehicules or not SEULS:
+    ecrire(vehicules, 'vehicules.p24v')
+if constructions or not SEULS:
+    ecrire(constructions, 'constructions.p24v')
