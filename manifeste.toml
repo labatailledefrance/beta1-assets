@@ -71,6 +71,48 @@ nom = "charles_de_gaulle_aircraft_carrier.glb"
 octets = 2192276
 sha256 = "faad7fbaae2bd6c2ebd2416b064a5ebde2498ab5ce64a2ae09b49dbd94ae649d"
 
+# --- Modèles 3D : constructions (Sketchfab) ---
+# blender/militaires.py les convertit en modeles/constructions.p24v.
+
+[[asset]]
+id = "kidosn-hesco"
+titre = "HESCO Bastion"
+auteur = "KIDosn"
+licence = "CC-BY-NC-4.0"
+page = "https://sketchfab.com/3d-models/hesco-bastion-28b77c3b9ba14ec39a47ec7e39c73997"
+modifications = "une cellule, repère du jeu, couleur par face tirée de la texture, lointain réduit"
+[[asset.fichier]]
+sketchfab = "28b77c3b9ba14ec39a47ec7e39c73997"
+nom = "hesco.glb"
+octets = 2717260
+sha256 = "a0c0ea177a23fce326c6e63e5375cb1a6e13888e4d3bff18a898afd1099ae4b7"
+
+[[asset]]
+id = "endbored-bremer"
+titre = "T Wall Big Section [Low Poly]"
+auteur = "endbored"
+licence = "CC-BY-4.0"
+page = "https://sketchfab.com/3d-models/t-wall-big-section-low-poly-3069bc827b2547b1823f2965a8ac672a"
+modifications = "repère du jeu, couleur par face tirée de la texture, éclaircie (béton clair)"
+[[asset.fichier]]
+sketchfab = "3069bc827b2547b1823f2965a8ac672a"
+nom = "bremer.glb"
+octets = 2965708
+sha256 = "294c068c2ef0278019a9a9d76498bdc5d5af7e7a3cfd7b66170f9a83f307f097"
+
+[[asset]]
+id = "drcrazzie-conteneurs"
+titre = "Container Pack"
+auteur = "drcrazzie"
+licence = "CC-BY-4.0"
+page = "https://sketchfab.com/3d-models/container-pack-0d416a9bcfc14978aa50e80281dfe9a5"
+modifications = "deux conteneurs fermés (20 et 40 pieds) sur 37, 12 000 → 1 500 triangles, repère du jeu, couleur par face tirée de la texture"
+[[asset.fichier]]
+sketchfab = "0d416a9bcfc14978aa50e80281dfe9a5"
+nom = "container_pack.glb"
+octets = 66808500
+sha256 = "ec57bd759c4710fe6d2b4bd0c71c54699d531eb4be7121200dc0e27ad8fb842b"
+
 # --- Modèles 3D : forces armées (rran81, Sketchfab, autorisation de l'auteur) ---
 # Modèles faits pour un mod de WARNO, publiés sous la licence Standard de
 # Sketchfab. Fichiers fournis à la main (réexportés en GLB par le mainteneur) :
@@ -1319,6 +1361,42 @@ url = "https://raw.githubusercontent.com/google/fonts/9a6cc6b8ce992aff77b69c857c
 nom = "OFL.txt"
 octets = 4492
 sha256 = "b6630c61ea078cacd7fabe37d14ffe557a0b45b06683374a9aa9e24262993e33"
+
+[[asset]]
+id = "vt323"
+titre = "VT323"
+auteur = "The VT323 Project Authors"
+licence = "OFL-1.1"
+page = "https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/vt323"
+modifications = "aucune"
+[[asset.fichier]]
+url = "https://raw.githubusercontent.com/google/fonts/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/vt323/VT323-Regular.ttf"
+nom = "VT323-Regular.ttf"
+octets = 153116
+sha256 = "cf4de751ada78ceac033dbe16a687742939995b77bc2a052ae17a4957958594d"
+[[asset.fichier]]
+url = "https://raw.githubusercontent.com/google/fonts/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/vt323/OFL.txt"
+nom = "OFL.txt"
+octets = 4367
+sha256 = "27d9af34210253e7ca1251fbace86c6f65b40031d6ce1a75493a1b2093631298"
+
+[[asset]]
+id = "jersey10"
+titre = "Jersey 10"
+auteur = "The Soft Type Project Authors"
+licence = "OFL-1.1"
+page = "https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/jersey10"
+modifications = "aucune"
+[[asset.fichier]]
+url = "https://raw.githubusercontent.com/google/fonts/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/jersey10/Jersey10-Regular.ttf"
+nom = "Jersey10-Regular.ttf"
+octets = 77732
+sha256 = "db9cbd091617048a145d249daa2b815fe7083be6ab66ac26626e21a4e01c3e82"
+[[asset.fichier]]
+url = "https://raw.githubusercontent.com/google/fonts/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/jersey10/OFL.txt"
+nom = "OFL.txt"
+octets = 4395
+sha256 = "436d5836064cec796c7ddde6fb4faeabdb6f2f17443a24a30d0c38b75d13f922"
 
 # --- Sons : OpenGameArt (CC0-1.0) ---
 
