@@ -1,0 +1,154 @@
+//! Cache des rendus Blender, adressé par leurs entrées (F-03, 2026-12-01).
+//!
+//! Un script Blender (planches d'effets, modèles convertis) est long à rendre :
+//! les planches du feu prennent environ 13 minutes. Le Job `assets` tourne à
+//! chaque installation du chart et produit une nouvelle publication dès que
+//! l'image change ; sans cache, tout serait rendu à nouveau pour une ligne du
+//! manifeste.
+//!
+//! Chaque rendu a une **clé** : le hash de ses seules entrées (le script, la
+//! version de Blender et, s'il lit des sources, leurs empreintes au manifeste).
+//! Il est rangé sous `<cache>/<clé>/` ; un rendu dont la clé existe est repris
+//! (lien physique, copie à défaut) au lieu d'être refait. Comme un cache de
+//! build : on ne recompile que ce dont une entrée a changé. Le rendu n'a pas à
+//! être identique octet pour octet d'une fois sur l'autre : la clé porte sur ce
+//! qui entre, pas sur ce qui sort.
+
+use std::fs;
+use std::path::Path;
+
+use sha2::{Digest, Sha256};
+
+use crate::manifeste::Asset;
+
+/// Version du format de la clé : la changer refait tous les rendus.
+const VERSION: &str = "rendus 1";
+/// Marqueur d'un rendu terminé.
+const FAIT: &str = "FAIT";
+
+/// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
+pub const SANS_SOURCES: [&str; 1] = ["effets.py"];
+
+/// Clé d'un rendu : script, version de Blender, et empreintes des sources s'il en lit.
+pub fn cle(script: &str, contenu: &[u8], blender: &str, assets: &[Asset]) -> String {
+    let mut h = Sha256::new();
+    h.update(VERSION.as_bytes());
+    h.update([0]);
+    h.update(script.as_bytes());
+    h.update([0]);
+    h.update(contenu);
+    h.update([0]);
+    h.update(blender.as_bytes());
+    if !SANS_SOURCES.contains(&script) {
+        for a in assets {
+            for f in &a.fichier {
+                h.update(format!("\n{}/{} {}", a.id, f.nom, f.sha256).as_bytes());
+            }
+        }
+    }
+    h.finalize().iter().take(16).map(|o| format!("{o:02x}")).collect()
+}
+
+/// Lien physique de chaque fichier de `de` dans `vers` (copie si le lien échoue).
+fn lier(de: &Path, vers: &Path) -> Result<usize, String> {
+    let mut n = 0;
+    for e in fs::read_dir(de).map_err(|e| format!("{}: {e}", de.display()))? {
+        let e = e.map_err(|e| format!("{}: {e}", de.display()))?;
+        let nom = e.file_name();
+        if nom == FAIT {
+            continue;
+        }
+        let (src, dst) = (e.path(), vers.join(&nom));
+        if e.file_type().map_err(|e| e.to_string())?.is_dir() {
+            fs::create_dir_all(&dst).map_err(|e| format!("{}: {e}", dst.display()))?;
+            n += lier(&src, &dst)?;
+            continue;
+        }
+        let _ = fs::remove_file(&dst);
+        if fs::hard_link(&src, &dst).is_err() {
+            fs::copy(&src, &dst).map_err(|e| format!("{} → {}: {e}", src.display(), dst.display()))?;
+        }
+        n += 1;
+    }
+    Ok(n)
+}
+
+/// Pose dans `sortie` le rendu de clé `cle` : repris du cache s'il y est, sinon
+/// produit par `rendre` (qui écrit dans le dossier donné), rangé, puis posé.
+/// Rend `true` s'il a été repris.
+pub fn poser(
+    cache: &Path,
+    cle: &str,
+    sortie: &Path,
+    rendre: impl FnOnce(&Path) -> Result<(), String>,
+) -> Result<bool, String> {
+    let fini = cache.join(cle);
+    if fini.join(FAIT).exists() {
+        lier(&fini, sortie)?;
+        return Ok(true);
+    }
+    let travail = cache.join(format!("{cle}.partiel"));
+    for d in [&travail, &fini] {
+        if d.exists() {
+            fs::remove_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
+        }
+    }
+    fs::create_dir_all(&travail).map_err(|e| format!("{}: {e}", travail.display()))?;
+    rendre(&travail)?;
+    fs::write(travail.join(FAIT), "").map_err(|e| format!("{FAIT} : {e}"))?;
+    fs::rename(&travail, &fini).map_err(|e| format!("{}: {e}", fini.display()))?;
+    lier(&fini, sortie)?;
+    Ok(false)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn dossier(nom: &str) -> std::path::PathBuf {
+        let d = std::env::temp_dir().join(format!("rendus-{nom}-{}", std::process::id()));
+        let _ = fs::remove_dir_all(&d);
+        fs::create_dir_all(&d).unwrap();
+        d
+    }
+
+    #[test]
+    fn cles() {
+        let a = cle("effets.py", b"x", "Blender 5.3.0", &[]);
+        assert_eq!(a.len(), 32);
+        assert_eq!(a, cle("effets.py", b"x", "Blender 5.3.0", &[]));
+        assert_ne!(a, cle("effets.py", b"y", "Blender 5.3.0", &[]), "script changé");
+        assert_ne!(a, cle("effets.py", b"x", "Blender 5.4.0", &[]), "Blender changé");
+        // Les effets ne lisent aucune source : le manifeste n'y entre pas.
+        let assets = crate::manifeste::charger().unwrap_or_default();
+        assert_eq!(a, cle("effets.py", b"x", "Blender 5.3.0", &assets));
+        if !assets.is_empty() {
+            assert_ne!(cle("arbres.py", b"x", "B", &[]), cle("arbres.py", b"x", "B", &assets));
+        }
+    }
+
+    #[test]
+    fn repris_du_cache() {
+        let (cache, s1, s2) = (dossier("cache"), dossier("s1"), dossier("s2"));
+        let mut rendus = 0;
+        for s in [&s1, &s2] {
+            let repris = poser(&cache, "abc", s, |d| {
+                rendus += 1;
+                fs::create_dir_all(d.join("modeles")).unwrap();
+                fs::write(d.join("modeles/effets.p24t"), b"planches").map_err(|e| e.to_string())
+            })
+            .unwrap();
+            assert_eq!(repris, rendus == 1 && s == &s2);
+            assert_eq!(fs::read(s.join("modeles/effets.p24t")).unwrap(), b"planches");
+            assert!(!s.join(FAIT).exists());
+        }
+        assert_eq!(rendus, 1, "rendu une seule fois");
+        // Un rendu interrompu (sans FAIT) est refait.
+        fs::create_dir_all(cache.join("def")).unwrap();
+        let repris = poser(&cache, "def", &s1, |d| fs::write(d.join("x"), b"1").map_err(|e| e.to_string())).unwrap();
+        assert!(!repris);
+        for d in [cache, s1, s2] {
+            let _ = fs::remove_dir_all(d);
+        }
+    }
+}

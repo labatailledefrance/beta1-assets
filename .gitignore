@@ -1,2 +1,4 @@
 /target/
 /essai/
+# Tuile de bruit que Blender écrit dans le dossier courant (rendu des effets).
+/waveletNoiseTile.bin

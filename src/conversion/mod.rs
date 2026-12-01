@@ -12,6 +12,7 @@
 //! Blender ne sert qu'aux maillages et aux animations ; le reste est en Rust.
 
 pub mod mt;
+pub mod rendus;
 pub mod sons;
 pub mod textures;
 pub mod wav;
@@ -142,9 +143,14 @@ pub fn entrees_sans_blender() -> Vec<(&'static str, &'static str)> {
 #[derive(Debug, Clone)]
 pub struct Blender {
     pub executable: PathBuf,
-    /// Dossier de `vehicules.py`, `personnages.py`, `arbres.py` et `militaires.py`.
+    /// Dossier de `vehicules.py`, `personnages.py`, `arbres.py`, `militaires.py` et `effets.py`.
     pub scripts: PathBuf,
+    /// Cache des rendus, adressé par leurs entrées ([`rendus`]) ; aucun : tout est rendu.
+    pub cache: Option<PathBuf>,
 }
+
+/// Scripts Blender, dans l'ordre de la conversion.
+pub const SCRIPTS: [&str; 5] = ["vehicules.py", "personnages.py", "arbres.py", "militaires.py", "effets.py"];
 
 fn ecrire(chemin: &Path, contenu: &[u8]) -> Result<(), String> {
     fs::write(chemin, contenu).map_err(|e| format!("{}: {e}", chemin.display()))
@@ -178,17 +184,37 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     }
     ecrire(&sortie.join("ATTRIBUTIONS.md"), attributions::generer(assets).as_bytes())?;
     if let Some(b) = blender {
-        for script in ["vehicules.py", "personnages.py", "arbres.py", "militaires.py"] {
-            let etat = Command::new(&b.executable)
-                .args(["-b", "--factory-startup", "--python-exit-code", "1", "-P"])
-                .arg(b.scripts.join(script))
-                .arg("--")
-                .arg(racine)
-                .arg(&modeles)
-                .status()
-                .map_err(|e| format!("{} : {e}", b.executable.display()))?;
-            if !etat.success() {
-                return Err(format!("Blender, {script} : {etat}"));
+        // Version de Blender : une entrée de chaque rendu.
+        let version = Command::new(&b.executable)
+            .arg("--version")
+            .output()
+            .map_err(|e| format!("{} : {e}", b.executable.display()))?;
+        let version = String::from_utf8_lossy(&version.stdout).lines().next().unwrap_or_default().to_owned();
+        for script in SCRIPTS {
+            let chemin = b.scripts.join(script);
+            let rendre = |dossier: &Path| -> Result<(), String> {
+                let etat = Command::new(&b.executable)
+                    .args(["-b", "--factory-startup", "--python-exit-code", "1", "-P"])
+                    .arg(&chemin)
+                    .arg("--")
+                    .arg(racine)
+                    .arg(dossier)
+                    .status()
+                    .map_err(|e| format!("{} : {e}", b.executable.display()))?;
+                if etat.success() { Ok(()) } else { Err(format!("Blender, {script} : {etat}")) }
+            };
+            match &b.cache {
+                None => rendre(&modeles)?,
+                Some(cache) => {
+                    let contenu = fs::read(&chemin).map_err(|e| format!("{}: {e}", chemin.display()))?;
+                    let cle = rendus::cle(script, &contenu, &version, assets);
+                    fs::create_dir_all(cache).map_err(|e| format!("{}: {e}", cache.display()))?;
+                    if rendus::poser(cache, &cle, &modeles, rendre)? {
+                        println!("{script} : rendu {cle} repris du cache");
+                    } else {
+                        println!("{script} : rendu {cle} fait et rangé");
+                    }
+                }
             }
         }
     }
