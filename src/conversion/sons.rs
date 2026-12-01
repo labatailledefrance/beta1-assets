@@ -1,5 +1,5 @@
 //! Sons du jeu, portés de `p25-manche/outils/sons.py` : coups isolés dans les
-//! enregistrements CC0, mono 16 bits 44,1 kHz ; réacteur synthétisé.
+//! enregistrements CC0, mono 16 bits 44,1 kHz ; réacteur et rotor synthétisés.
 //!
 //! Mêmes calculs, dans le même ordre, que le script Python (flottants 64 bits,
 //! troncatures de `int()`) : les fichiers produits sont identiques octet pour
@@ -128,6 +128,43 @@ fn reacteur() -> Vec<f64> {
     o
 }
 
+/// Fréquence de passage des pales d'un rotor principal (Hz) : quatre pales à
+/// environ 4,4 tours par seconde (NH90, Tigre). 44 100 / 17,5 = 2 520
+/// échantillons, une période entière.
+const PALES: f64 = 17.5;
+
+/// Rotor d'hélicoptère, en boucle de 4 s : le claquement de chaque pale (un
+/// souffle grave, filtré, qui retombe vite après le passage), le bourdonnement
+/// du rotor de queue et le sifflement des turbines ; même bouclage que le réacteur.
+fn rotor() -> Vec<f64> {
+    let mut rng = Mt::python(2);
+    let (mut a, mut b) = (0.0f64, 0.0f64);
+    let periode = f64::from(R) / PALES;
+    let mut v = Vec::with_capacity(4 * R as usize);
+    for i in 0..4 * R as usize {
+        let t = i as f64 / f64::from(R);
+        let x = rng.uniform(-1.0, 1.0);
+        // Souffle : bruit passé deux fois en passe-bas.
+        a += 0.12 * (x - a);
+        b += 0.05 * (a - b);
+        // Claquement : attaque franche, retombée exponentielle sur la période.
+        let phase = (i as f64 % periode) / periode;
+        let pale = (-phase * 7.0).exp();
+        let claque = pale * (b * 3.0 + 0.5 * (std::f64::consts::TAU * 55.0 * t).sin());
+        // Rotor de queue (environ 95 Hz de passage de pales), turbines (deux sifflements).
+        let queue = 0.08 * (std::f64::consts::TAU * 95.0 * t).sin().powi(3);
+        let turbine =
+            0.015 * (std::f64::consts::TAU * 1130.0 * t).sin() + 0.01 * (std::f64::consts::TAU * 1710.0 * t).sin();
+        v.push(claque + queue + turbine + 0.25 * a);
+    }
+    let f = R as usize / 2;
+    let n = v.len();
+    let mut o: Vec<f64> =
+        (0..f).map(|i| v[i] * i as f64 / f as f64 + v[n - f + i] * (1.0 - i as f64 / f as f64)).collect();
+    o.extend_from_slice(&v[f..n - f]);
+    o
+}
+
 /// Produit `sortie/*.wav` et `sortie/*.ogg` depuis la racine des téléchargements.
 pub fn convertir(racine: &Path, sortie: &Path) -> Result<Vec<String>, String> {
     fs::create_dir_all(sortie).map_err(|e| format!("{}: {e}", sortie.display()))?;
@@ -169,6 +206,7 @@ pub fn convertir(racine: &Path, sortie: &Path) -> Result<Vec<String>, String> {
     let m = lire(&src("oga-racing-car-engine", "loop_0.wav"))?;
     ecrire("moteur", &[m.as_slice(), m.as_slice()].concat(), 0.7)?;
     ecrire("reacteur", &reacteur(), 0.7)?;
+    ecrire("rotor", &rotor(), 0.7)?;
     for (id, nom, but) in
         [("oga-wind", "Wind.ogg", "vent.ogg"), ("oga-beach-ocean-waves", "jasinski-wave-prev.ogg", "vagues.ogg")]
     {
@@ -198,6 +236,18 @@ mod tests {
         v[1100] = 1.0; // trop proche : ignoré
         v[2 * R as usize] = -1.0;
         assert_eq!(coups(&v, 0.8), [1000 - 176, 2 * R as usize - 176]);
+    }
+
+    #[test]
+    fn rotor_boucle_et_claque() {
+        let v = rotor();
+        assert_eq!(v.len(), 4 * R as usize - R as usize / 2);
+        // Plus fort juste après le passage d'une pale qu'avant le suivant (périodes entières).
+        let p = (f64::from(R) / PALES) as usize;
+        let energie = |de: usize, a: usize| -> f64 {
+            (0..40).map(|k| v[20 * p + k * p + de..20 * p + k * p + a].iter().map(|x| x * x).sum::<f64>()).sum()
+        };
+        assert!(energie(0, p / 5) > 3.0 * energie(4 * p / 5, p), "pas de claquement");
     }
 
     #[test]

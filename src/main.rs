@@ -53,6 +53,9 @@ enum Commande {
         /// Sans les modèles (pas de Blender).
         #[arg(long)]
         sans_blender: bool,
+        /// Cache des rendus Blender, adressé par leurs entrées : un rendu inchangé est repris.
+        #[arg(long)]
+        cache: Option<PathBuf>,
     },
     /// Job du chart `game` : publication complète, adressée par ses entrées.
     /// Sort aussitôt si `<sortie>/<publication>/COMPLET` existe ; sinon
@@ -172,8 +175,8 @@ fn main() -> ExitCode {
             );
             if b.echecs.is_empty() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
         }
-        Commande::Convertir { racine, sortie, blender, scripts, sans_blender } => {
-            let b = conversion::Blender { executable: blender, scripts };
+        Commande::Convertir { racine, sortie, blender, scripts, sans_blender, cache } => {
+            let b = conversion::Blender { executable: blender, scripts, cache };
             match conversion::convertir(&assets, &racine, &sortie, (!sans_blender).then_some(&b)) {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(e) => {
@@ -183,7 +186,10 @@ fn main() -> ExitCode {
             }
         }
         Commande::Publier { sources, sortie, publication: id, blender, scripts, garder } => {
-            let b = conversion::Blender { executable: blender, scripts };
+            // Cache des rendus à côté du dossier des publications, sur le même volume (liens
+            // physiques), hors de ce que sert le nginx des données.
+            let cache = sortie.parent().map_or_else(|| sortie.join("_rendus"), |p| p.join("rendus"));
+            let b = conversion::Blender { executable: blender, scripts, cache: Some(cache) };
             let jeton = std::env::var("SKETCHFAB_TOKEN").ok();
             let r = publication::publier(&sortie, &id, |travail| {
                 let bilan =
