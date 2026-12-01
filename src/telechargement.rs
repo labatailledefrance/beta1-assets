@@ -118,8 +118,10 @@ enum Echec {
 
 fn un_fichier(agent: &Agent, a: &Asset, f: &Fichier, but: &Path, o: &Options) -> Result<Etat, String> {
     if but.exists() {
-        match verification::verifier(f, &a.licence, but) {
+        match verification::verifier(f, a.licence_glb(), but) {
             Ok(()) => return Ok(Etat::Present),
+            // Un fichier fourni n'a pas d'autre copie ici : signalé, jamais supprimé.
+            Err(e) if f.fourni => return Err(format!("fichier fourni invalide : {e}")),
             Err(e) => {
                 eprintln!("{} invalide ({e}) : téléchargé à nouveau", but.display());
                 fs::remove_file(but).map_err(|e| format!("{}: {e}", but.display()))?;
@@ -149,7 +151,7 @@ fn un_fichier(agent: &Agent, a: &Asset, f: &Fichier, but: &Path, o: &Options) ->
                 continue;
             }
         }
-        match verification::verifier(f, &a.licence, &tmp) {
+        match verification::verifier(f, a.licence_glb(), &tmp) {
             Ok(()) => {
                 fs::rename(&tmp, but).map_err(|e| format!("renommage : {e}"))?;
                 return Ok(Etat::Recu);
@@ -186,6 +188,14 @@ fn lien(agent: &Agent, a: &Asset, f: &Fichier, o: &Options) -> Result<String, Ec
     let uid = match f.origine() {
         Origine::Url(u) => return Ok(u.to_owned()),
         Origine::Sketchfab(uid) => uid,
+        Origine::Fourni => {
+            return Err(Echec::Definitif(format!(
+                "fichier fourni à la main, absent : à copier sous {}/{}/{}",
+                o.racine.display(),
+                a.id,
+                f.nom
+            )));
+        }
     };
     let jeton = o
         .jeton_sketchfab
@@ -318,6 +328,8 @@ mod tests {
             titre: "Essai".into(),
             auteur: "x".into(),
             licence: licence.into(),
+            licence_origine: None,
+            autorisation: None,
             page: "https://opengameart.org/x".into(),
             modifications: "aucune".into(),
             remarque: None,
@@ -362,6 +374,27 @@ mod tests {
         assert!(b.echecs[0].1.contains("SHA-256"), "{:?}", b.echecs);
         assert!(!racine.join("essai/a.wav").exists());
         assert!(!racine.join("essai/a.wav.partiel").exists());
+    }
+
+    #[test]
+    fn fourni() {
+        let racine = dossier("fourni");
+        let mut f = fichier(b"modele", None, None, "m.bin");
+        f.fourni = true;
+        let a = asset("CC0-1.0", f);
+        let o = options(racine.clone(), "http://127.0.0.1:9", None);
+        let b = telecharger(std::slice::from_ref(&a), &o);
+        assert!(b.echecs[0].1.contains("fourni à la main"), "{:?}", b.echecs);
+        // Présent mais différent : signalé, gardé.
+        fs::create_dir_all(racine.join("essai")).unwrap();
+        fs::write(racine.join("essai/m.bin"), b"autre").unwrap();
+        let b = telecharger(std::slice::from_ref(&a), &o);
+        assert!(b.echecs[0].1.contains("invalide"), "{:?}", b.echecs);
+        assert!(racine.join("essai/m.bin").exists());
+        // Présent et conforme.
+        fs::write(racine.join("essai/m.bin"), b"modele").unwrap();
+        let b = telecharger(&[a], &o);
+        assert_eq!((b.presents, b.echecs.len()), (1, 0));
     }
 
     #[test]

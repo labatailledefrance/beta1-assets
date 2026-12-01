@@ -32,7 +32,8 @@ pub fn empreinte(chemin: &Path) -> io::Result<(String, u64)> {
     Ok((hexa, n))
 }
 
-/// Taille, SHA-256 et, pour un GLB, licence de l'en-tête.
+/// Taille, SHA-256 et, pour un GLB, licence de l'en-tête : `licence` est celle
+/// qu'il doit porter ([`Asset::licence_glb`](crate::manifeste::Asset::licence_glb)).
 pub fn verifier(f: &Fichier, licence: &str, chemin: &Path) -> Result<(), String> {
     let (sha256, octets) = empreinte(chemin).map_err(|e| format!("{}: {e}", chemin.display()))?;
     if octets != f.octets {
@@ -44,8 +45,11 @@ pub fn verifier(f: &Fichier, licence: &str, chemin: &Path) -> Result<(), String>
     if f.nom.ends_with(".glb") {
         let entete = entete_glb(chemin)?;
         if let Some(l) = licence_glb(&entete)? {
-            // Sketchfab : « CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) ».
-            if l.split_whitespace().next() != Some(licence) {
+            // Sketchfab : « CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) »,
+            // « SKETCHFAB Standard (https://sketchfab.com/licenses) » : le nom, avant
+            // le lien, est exactement celui du manifeste, à la casse près.
+            let nom = l.split(" (").next().unwrap_or_default().trim();
+            if !nom.eq_ignore_ascii_case(licence) {
                 return Err(format!("licence du GLB « {l} », manifeste : {licence}"));
             }
         }
@@ -105,6 +109,7 @@ pub(crate) mod tests {
         let f = Fichier {
             url: Some("https://opengameart.org/x".into()),
             sketchfab: None,
+            fourni: false,
             nom: nom.into(),
             octets,
             sha256,
@@ -147,6 +152,12 @@ pub(crate) mod tests {
         let (f, chemin) = fichier_pour("a.glb", &glb(cc_by), &d);
         assert!(verifier(&f, "CC-BY-4.0", &chemin).is_ok());
         assert!(verifier(&f, "CC0-1.0", &chemin).unwrap_err().contains("licence"));
+        // Licence d'origine d'une œuvre utilisée par autorisation, sans tenir compte de la casse.
+        let standard = r#"{"license":"SKETCHFAB Standard (https://sketchfab.com/licenses)"}"#;
+        let (f, chemin) = fichier_pour("s.glb", &glb(standard), &d);
+        assert!(verifier(&f, "Sketchfab Standard", &chemin).is_ok());
+        assert!(verifier(&f, "CC-BY-4.0", &chemin).is_err());
+        assert!(verifier(&f, "Sketchfab", &chemin).is_err(), "préfixe seul");
         // Pas de licence dans l'en-tête (Quaternius) : seul le manifeste fait foi.
         let (f, chemin) = fichier_pour("b.glb", &glb("{}"), &d);
         assert!(verifier(&f, "CC0-1.0", &chemin).is_ok());
