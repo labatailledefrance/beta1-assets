@@ -15,7 +15,7 @@ use serde::Deserialize;
 pub const MANIFESTE: &str = include_str!("../manifeste.toml");
 
 /// Licences acceptées : le jeu déployé sert les assets aux joueurs.
-pub const LICENCES: [&str; 4] = ["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "OFL-1.1"];
+pub const LICENCES: [&str; 5] = ["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-NC-4.0", "OFL-1.1"];
 
 /// Œuvre hors liste dont l'auteur a autorisé le projet (identifiant SPDX
 /// `LicenseRef-`) : `autorisation` et `licence_origine` sont alors obligatoires.
@@ -232,7 +232,7 @@ fn fichier(f: &Fichier, licence: &str) -> Vec<String> {
             if !hexa(uid, 32) {
                 e.push(format!("uid Sketchfab invalide : {uid}"));
             }
-            if licence != "CC-BY-4.0" && licence != "CC0-1.0" {
+            if !["CC-BY-4.0", "CC-BY-NC-4.0", "CC0-1.0"].contains(&licence) {
                 e.push(format!("licence {licence} impossible sur Sketchfab"));
             }
         }
@@ -339,7 +339,7 @@ extraire = ["dossier/a.wav"]
     fn refus() {
         let cas = [
             ("CC0-1.0", "CC-BY-SA-4.0"),
-            ("CC0-1.0", "CC-BY-NC-4.0"),
+            ("CC0-1.0", "CC-BY-ND-4.0"),
             ("https://opengameart.org/sites", "http://opengameart.org/sites"),
             ("https://opengameart.org/sites", "https://opengameart.org.exemple.fr/sites"),
             ("files/exemple.zip", "files/exemple.zip?x=1"),
@@ -369,8 +369,12 @@ extraire = ["dossier/a.wav"]
     fn origines() {
         let sf = "sketchfab = \"84a0918d2f534c2eb003ab3cb3029c03\"";
         let url = "url = \"https://opengameart.org/sites/default/files/exemple.zip\"";
-        // Sketchfab : uid de 32 caractères hexadécimaux, CC-BY-4.0 ou CC0-1.0.
+        // Sketchfab : uid de 32 caractères hexadécimaux, CC-BY-4.0, CC-BY-NC-4.0 ou CC0-1.0.
         assert!(erreurs(url, sf).is_empty());
+        let sf_nc = BON.replacen(url, sf, 1).replacen("licence = \"CC0-1.0\"", "licence = \"CC-BY-NC-4.0\"", 1);
+        assert!(lire(&sf_nc).is_ok());
+        let sf_nd = sf_nc.replacen("CC-BY-NC-4.0", "CC-BY-ND-4.0", 1);
+        assert!(lire(&sf_nd).is_err());
         assert!(!erreurs(url, "sketchfab = \"84a0918d\"").is_empty());
         assert!(!erreurs(url, &format!("{url}\n{sf}")).is_empty());
         assert!(!erreurs(url, "").is_empty());

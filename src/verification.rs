@@ -152,6 +152,11 @@ pub(crate) mod tests {
         let (f, chemin) = fichier_pour("a.glb", &glb(cc_by), &d);
         assert!(verifier(&f, "CC-BY-4.0", &chemin).is_ok());
         assert!(verifier(&f, "CC0-1.0", &chemin).unwrap_err().contains("licence"));
+        // CC-BY-NC-4.0 n'est pas CC-BY-4.0, et réciproquement.
+        let cc_by_nc = r#"{"license":"CC-BY-NC-4.0 (http://creativecommons.org/licenses/by-nc/4.0/)"}"#;
+        let (f, chemin) = fichier_pour("n.glb", &glb(cc_by_nc), &d);
+        assert!(verifier(&f, "CC-BY-NC-4.0", &chemin).is_ok());
+        assert!(verifier(&f, "CC-BY-4.0", &chemin).is_err());
         // Licence d'origine d'une œuvre utilisée par autorisation, sans tenir compte de la casse.
         let standard = r#"{"license":"SKETCHFAB Standard (https://sketchfab.com/licenses)"}"#;
         let (f, chemin) = fichier_pour("s.glb", &glb(standard), &d);

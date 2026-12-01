@@ -249,6 +249,7 @@ fn licence_sketchfab(agent: &Agent, api: &str, uid: &str) -> Result<String, Eche
     let slug = m.license.map(|l| l.slug).unwrap_or_default();
     match slug.as_str() {
         "by" => Ok("CC-BY-4.0".to_owned()),
+        "by-nc" => Ok("CC-BY-NC-4.0".to_owned()),
         "cc0" => Ok("CC0-1.0".to_owned()),
         s => Ok(format!("licence Sketchfab « {s} »")),
     }
