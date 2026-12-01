@@ -8,7 +8,7 @@ Assets tiers de la beta 1 de **La Bataille de France** : modèles 3D, textures, 
 
 ## Règles
 
-- Licences acceptées : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, OFL-1.1** (CC-BY-3.0 pour les arbres de « Poly by Google », décision du 2026-11-30). Les auteurs sont cités dans l'écran de crédits, généré depuis le manifeste.
+- Licences acceptées : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, CC-BY-NC-4.0, OFL-1.1** (CC-BY-3.0 pour les arbres de « Poly by Google », décision du 2026-11-30 ; CC-BY-NC-4.0 : le jeu n'a aucun usage commercial, mais un fork commercial devrait remplacer ces assets). Les auteurs sont cités dans l'écran de crédits, généré depuis le manifeste.
 - Exception : une œuvre dont l'**auteur a autorisé le projet** au-delà de sa licence publique, en `LicenseRef-autorisation-auteur`, avec `autorisation` (ce qui est permis) et `licence_origine` (la licence publique, contrôlée dans l'en-tête du GLB) : les modèles militaires de rran81 (licence Standard de Sketchfab, 2026-12-01).
 - **Pas de modèles 3D générés par IA.**
 - Direction artistique low-poly, textures peu détaillées : la passe pixel art du client unifie le reste.
@@ -61,7 +61,7 @@ Blender ne sert qu'aux maillages et aux animations ; tout le reste est en Rust, 
 
 ## Ajouter un asset
 
-1. Vérifier la licence sur la page de l'œuvre (CC0-1.0, CC-BY-3.0, CC-BY-4.0 ou OFL-1.1) et noter l'auteur.
+1. Vérifier la licence sur la page de l'œuvre (CC0-1.0, CC-BY-3.0, CC-BY-4.0, CC-BY-NC-4.0 ou OFL-1.1) et noter l'auteur.
 2. Ajouter un `[[asset]]` au manifeste (voir l'en-tête du fichier), avec `cargo run -- empreinte` pour la taille et le SHA-256.
 3. `cargo run -- attributions --ecrire`, `cargo test`, puis PR.
 
