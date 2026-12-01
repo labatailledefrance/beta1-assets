@@ -3,9 +3,10 @@
 //! Sortie (celle de P-26, servie aux clients) :
 //! - `modeles/` : véhicules en GLB, personnages en `.vat`, arbres en
 //!   `arbres.p24a`, véhicules, aéronefs et navires militaires en
-//!   `vehicules.p24v` (Blender, scripts de `blender/`), `textures.p24t` ;
+//!   `vehicules.p24v`, constructions en `constructions.p24v` (Blender,
+//!   scripts de `blender/`), `textures.p24t` ;
 //! - `sons/` : WAV mono 16 bits et deux OGG ;
-//! - `polices/` : DotGothic16 et sa licence ;
+//! - `polices/` : VT323, Jersey 10, DotGothic16 et leurs licences ;
 //! - `ATTRIBUTIONS.md`, pour l'écran de crédits.
 //!
 //! Blender ne sert qu'aux maillages et aux animations ; le reste est en Rust.
@@ -23,7 +24,7 @@ use crate::attributions;
 use crate::manifeste::Asset;
 
 /// Modèles lus par les scripts Blender (id du manifeste, fichier).
-pub const ENTREES_BLENDER: [(&str, &str); 75] = [
+pub const ENTREES_BLENDER: [(&str, &str); 78] = [
     ("leclerc", "char_leclerc.glb"),
     ("vbci", "vbci_low_poly.glb"),
     ("rafale", "dassault_rafale.glb"),
@@ -98,13 +99,25 @@ pub const ENTREES_BLENDER: [(&str, &str); 75] = [
     ("rran81-vcp", "vcp.glb"),
     ("rran81-vps", "vps.glb"),
     ("rran81-vt4", "vt4.glb"),
+    // Constructions (blender/militaires.py).
+    ("kidosn-hesco", "hesco.glb"),
+    ("endbored-bremer", "bremer.glb"),
+    ("drcrazzie-conteneurs", "container_pack.glb"),
     ("lafayette50-sna-suffren", "sna-suffren.glb"),
     ("matte0-snle-le-triomphant", "snle-le-triomphant.glb"),
 ];
 
-/// Police : (fichier téléchargé, nom servi).
-pub const POLICE: [(&str, &str); 2] =
-    [("DotGothic16-Regular.ttf", "DotGothic16-Regular.ttf"), ("OFL.txt", "DotGothic16-OFL.txt")];
+/// Polices : (id du manifeste, fichier téléchargé, nom servi). VT323 et Jersey 10
+/// (titres) sont celles de l'interface et du site ; DotGothic16 reste pour les
+/// clients d'avant.
+pub const POLICES: [(&str, &str, &str); 6] = [
+    ("dotgothic16", "DotGothic16-Regular.ttf", "DotGothic16-Regular.ttf"),
+    ("dotgothic16", "OFL.txt", "DotGothic16-OFL.txt"),
+    ("vt323", "VT323-Regular.ttf", "VT323-Regular.ttf"),
+    ("vt323", "OFL.txt", "VT323-OFL.txt"),
+    ("jersey10", "Jersey10-Regular.ttf", "Jersey10-Regular.ttf"),
+    ("jersey10", "OFL.txt", "Jersey10-OFL.txt"),
+];
 
 /// Tous les fichiers lus par la conversion, ceux de Blender en premier.
 pub fn entrees() -> Vec<(&'static str, &'static str)> {
@@ -116,7 +129,7 @@ pub fn entrees() -> Vec<(&'static str, &'static str)> {
         }
     }
     e.extend(sons::ENTREES);
-    e.extend(POLICE.iter().map(|(nom, _)| ("dotgothic16", *nom)));
+    e.extend(POLICES.iter().map(|(id, nom, _)| (*id, *nom)));
     e
 }
 
@@ -160,8 +173,8 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     println!("grain du sol : {} couches", textures::SOL.len());
     let s = sons::convertir(racine, &sortie.join("sons"))?;
     println!("sons : {} fichiers", s.len());
-    for (nom, but) in POLICE {
-        fs::copy(racine.join("dotgothic16").join(nom), polices.join(but)).map_err(|e| format!("{nom}: {e}"))?;
+    for (id, nom, but) in POLICES {
+        fs::copy(racine.join(id).join(nom), polices.join(but)).map_err(|e| format!("{id}/{nom}: {e}"))?;
     }
     ecrire(&sortie.join("ATTRIBUTIONS.md"), attributions::generer(assets).as_bytes())?;
     if let Some(b) = blender {
