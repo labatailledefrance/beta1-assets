@@ -4,7 +4,7 @@ Assets tiers de la beta 1 de **La Bataille de France** : modèles 3D, textures, 
 
 **Ce dépôt ne contient aucun asset.** Il contient leur **manifeste** ([manifeste.toml](manifeste.toml) : URL, taille, SHA-256, licence SPDX, auteur, modifications) et l'outil `assets`, qui les télécharge et les vérifie. Le projet ne redistribue donc rien dans git ; le jeu déployé, lui, sert les assets aux joueurs, d'où la liste fermée de licences. Les crédits sont dans [ATTRIBUTIONS.md](ATTRIBUTIONS.md), généré depuis le manifeste.
 
-**En construction** : Job de téléchargement et de conversion dans le chart `game` ([beta1-helm](https://github.com/labatailledefrance/beta1-helm)).
+Code porté des prototypes P-24 à P-26 ; lancé par le chart `game` ([beta1-helm](https://github.com/labatailledefrance/beta1-helm)) en Job `assets-<hash>` (`assets publier`) depuis sa version 0.2.0.
 
 ## Règles
 
