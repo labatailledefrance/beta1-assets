@@ -12,7 +12,7 @@ publish = false
 name = "assets"
 path = "src/main.rs"
 
-# Versions exactes, publiées depuis au moins deux semaines.
+# Versions exactes, à leur dernière version publiée.
 [dependencies]
 # HTTP bloquant, TLS en Rust (rustls), sans décompression transparente : les
 # octets reçus sont ceux qu'on vérifie.
