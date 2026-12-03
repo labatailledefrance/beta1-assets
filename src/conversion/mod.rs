@@ -2,7 +2,7 @@
 //!
 //! Sortie (celle de P-26, servie aux clients) :
 //! - `modeles/` : véhicules en GLB, personnages en `.vat`, arbres en
-//!   `arbres.p24a`, véhicules, aéronefs et navires militaires en
+//!   `arbres.p24a` et `arbres.p24t` (modélisés par `blender/arbres.py`, sans source), véhicules, aéronefs et navires militaires en
 //!   `vehicules.p24v`, constructions en `constructions.p24v` (Blender,
 //!   scripts de `blender/`), `textures.p24t` ;
 //! - `sons/` : WAV mono 16 bits et deux OGG ;
@@ -25,7 +25,7 @@ use crate::attributions;
 use crate::manifeste::Asset;
 
 /// Modèles lus par les scripts Blender (id du manifeste, fichier).
-pub const ENTREES_BLENDER: [(&str, &str); 78] = [
+pub const ENTREES_BLENDER: [(&str, &str); 50] = [
     ("leclerc", "char_leclerc.glb"),
     ("vbci", "vbci_low_poly.glb"),
     ("rafale", "dassault_rafale.glb"),
@@ -38,34 +38,6 @@ pub const ENTREES_BLENDER: [(&str, &str); 78] = [
     ("quaternius-adventurer", "adv.glb"),
     ("quaternius-swat", "swat.glb"),
     ("quaternius-assault-rifle", "rifle.glb"),
-    ("google-chene", "oak.glb"),
-    ("google-hetre", "beech.glb"),
-    ("google-hetre-large", "beech_wide.glb"),
-    ("google-frene", "ash.glb"),
-    ("google-orme", "elm.glb"),
-    ("google-sycomore", "sycamore.glb"),
-    ("google-bouleau", "birch.glb"),
-    ("google-peuplier", "poplar.glb"),
-    ("google-sapin", "fir.glb"),
-    ("google-epicea", "spruce.glb"),
-    ("google-pin", "pine.glb"),
-    ("google-poirier", "pear.glb"),
-    ("google-pommier", "apple.glb"),
-    ("google-arbuste", "shrub.glb"),
-    ("google-hevea", "rubber.glb"),
-    ("google-noyer-bresil", "brazil_nut.glb"),
-    ("google-macassar", "macassar.glb"),
-    ("google-balsa", "balsa.glb"),
-    ("google-corymbia", "bloodwood.glb"),
-    ("google-arbre-tropical", "tropical.glb"),
-    ("google-cocotier", "coconut_palm.glb"),
-    ("google-palmier-royal", "royal_palm.glb"),
-    ("google-bananier", "banana.glb"),
-    ("google-palmier-eventail", "thatch_palm.glb"),
-    ("google-mort", "dead.glb"),
-    ("quaternius-mort-1", "dead_1.glb"),
-    ("quaternius-mort-2", "dead_2.glb"),
-    ("quaternius-mort-3", "dead_3.glb"),
     // Forces armées (blender/militaires.py).
     ("rran81-caesar", "caesar.glb"),
     ("rran81-crotale-ng", "crotale-ng.glb"),
