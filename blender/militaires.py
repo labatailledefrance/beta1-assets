@@ -88,6 +88,7 @@ MODELES = [
     # Navires.
     ('lafayette50-sna-suffren', 'sna-suffren.glb', NAVIRE, 3000, 400),
     ('matte0-snle-le-triomphant', 'snle-le-triomphant.glb', NAVIRE, 3000, 400),
+    ('javierfernandez-porte-conteneurs', 'cargo-ship.glb', NAVIRE, 3000, 400),
 ]
 
 # Constructions : (nom servi, id du manifeste, fichier, objets gardés ou None,
@@ -104,13 +105,16 @@ CONSTRUCTIONS = [
 
 # Navires venus d'autres auteurs, à remettre à l'échelle : longueur hors tout
 # et tirant d'eau en surface (m), valeurs publiques (Triomphant : à vérifier) ;
-# remaillage en voxels (taille en m) et couleur unie, ou None. Le Suffren est
-# un écorché (aménagements intérieurs, couleurs de sommets disparates) : on
-# n'en garde que la coque, remaillée en voxels, d'un seul tenant, noire comme
-# le revêtement anéchoïque.
+# remaillage en voxels (taille en m) et couleur unie, ou None ; superstructure
+# à l'arrière. Le Suffren est un écorché (aménagements intérieurs, couleurs de
+# sommets disparates) : on n'en garde que la coque, remaillée en voxels, d'un
+# seul tenant, noire comme le revêtement anéchoïque. Le porte-conteneurs est
+# générique : taille d'un petit porte-conteneurs de ligne (feeder), tirant
+# d'eau lu sur la ligne de flottaison de sa texture.
 NAVIRES = {
-    'lafayette50-sna-suffren': (99.5, 7.3, 0.2, (0.02, 0.02, 0.022)),
-    'matte0-snle-le-triomphant': (138.0, 10.6, None, None),
+    'lafayette50-sna-suffren': (99.5, 7.3, 0.2, (0.02, 0.02, 0.022), False),
+    'matte0-snle-le-triomphant': (138.0, 10.6, None, None, False),
+    'javierfernandez-porte-conteneurs': (140.0, 8.0, None, None, True),
 }
 
 # Plancher de triangles d'une pièce réduite ; un rotor garde ses pales
@@ -426,9 +430,12 @@ def repere(ident, genre, objs, caisse):
             o.data.transform(rot)
         lo, hi = bornes_de(objs)
         s = longueur / (hi.x - lo.x)
-        # L'avant est du côté du kiosque (le plus haut), en avant du milieu.
+        # L'avant est du côté du kiosque (le plus haut), en avant du milieu ; à
+        # l'opposé de la superstructure quand elle est à l'arrière (cargo).
         haut = [v.co.x for o in objs for v in o.data.vertices if v.co.z > hi.z - 0.15 * (hi.z - lo.z)]
         avant = 1.0 if sum(haut) / len(haut) > (lo.x + hi.x) / 2 else -1.0
+        if NAVIRES[ident][4]:
+            avant = -avant
         m = (Matrix.Rotation(math.radians(0 if avant > 0 else 180), 4, 'Z') @ Matrix.Scale(s, 4)
              @ Matrix.Translation((-(lo.x + hi.x) / 2, -(lo.y + hi.y) / 2, -lo.z)))
         return Matrix.Translation((0, 0, -tirant)) @ m, rot
@@ -462,7 +469,7 @@ def ecrire(entrees, fichier):
         m, rot = repere(ident, genre, presents, objs[0])
         for o in presents:
             o.data.transform(m)
-        voxel, unie = NAVIRES.get(ident, (0, 0, None, None))[2:]
+        voxel, unie = NAVIRES.get(ident, (0, 0, None, None, False))[2:4]
         if voxel:
             coque(objs[0], voxel)
         total = sum(len(o.data.polygons) for o in presents)

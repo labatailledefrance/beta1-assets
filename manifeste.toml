@@ -640,6 +640,19 @@ nom = "snle-le-triomphant.glb"
 octets = 845024
 sha256 = "e2d6240f083b9d1dfccbd54bff23b99b3545f50427e6a20ee8022e17d1e9a842"
 
+[[asset]]
+id = "javierfernandez-porte-conteneurs"
+titre = "Low Poly Cargo Ship"
+auteur = "Javier_Fernandez"
+licence = "CC-BY-4.0"
+page = "https://sketchfab.com/3d-models/low-poly-cargo-ship-4c22cbaf01c1427f8ab60b3a07b1b32c"
+modifications = "à l'échelle (140 m), avant retourné (superstructure à l'arrière), couleur par face tirée de la texture (marquage illisible), deux niveaux de détail, repère du jeu"
+[[asset.fichier]]
+sketchfab = "4c22cbaf01c1427f8ab60b3a07b1b32c"
+nom = "cargo-ship.glb"
+octets = 1076808
+sha256 = "e6c33a04403ee3d99a3f1407c2642281956d29260a2ef564e3553aa1a86e716e"
+
 # --- Modèles 3D : Quaternius (Poly Pizza, CC0-1.0) ---
 
 [[asset]]

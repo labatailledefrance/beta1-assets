@@ -25,7 +25,7 @@ use crate::attributions;
 use crate::manifeste::Asset;
 
 /// Modèles lus par les scripts Blender (id du manifeste, fichier).
-pub const ENTREES_BLENDER: [(&str, &str); 50] = [
+pub const ENTREES_BLENDER: [(&str, &str); 51] = [
     ("leclerc", "char_leclerc.glb"),
     ("vbci", "vbci_low_poly.glb"),
     ("rafale", "dassault_rafale.glb"),
@@ -78,6 +78,7 @@ pub const ENTREES_BLENDER: [(&str, &str); 50] = [
     ("drcrazzie-conteneurs", "container_pack.glb"),
     ("lafayette50-sna-suffren", "sna-suffren.glb"),
     ("matte0-snle-le-triomphant", "snle-le-triomphant.glb"),
+    ("javierfernandez-porte-conteneurs", "cargo-ship.glb"),
 ];
 
 /// Polices : (id du manifeste, fichier téléchargé, nom servi). VT323 et Jersey 10
