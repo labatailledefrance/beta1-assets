@@ -5,7 +5,7 @@
 # paquets. Le manifeste est compilé dans `assets` : le digest de l'image fixe
 # les assets d'une publication, comme pour la chaîne de données (H-06).
 
-FROM dhi.io/rust:1.100.0-debian13-dev@sha256:70b12263cf778cba39a48563b13b55d08ef4c7db5df648d1e1a87c398e1f5f48 AS construction
+FROM dhi.io/rust:1.100.0-debian13-dev@sha256:29dcc0d63df24ff165b9bb45e354a67e897b914cbda87f587c98701cec963b67 AS construction
 WORKDIR /src
 COPY . .
 RUN --mount=type=cache,target=/root/.cargo/registry \
@@ -17,7 +17,7 @@ RUN --mount=type=cache,target=/root/.cargo/registry \
 # SHA-256 publié sur download.blender.org (miroirs officiels en repli). Même sans fenêtre (`-b`), il charge
 # X11, xkbcommon, Vulkan et GL : paquets du dépôt de DHI, versions exactes
 # (init-system-helpers : `update-rc.d`, appelé par x11-common).
-FROM dhi.io/debian-base:trixie-dev@sha256:120051dda16c2611454d2c54a0959f23f80c32493d0e528a5d1348bca82dfbc8 AS blender
+FROM dhi.io/debian-base:trixie-dev@sha256:c0157ccf600227f3f7dd2e58136f4b924f32292773284d13496913ca43fd3258 AS blender
 ARG BLENDER_VERSION=5.3.0
 ARG BLENDER_SHA256=dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
 SHELL ["/bin/bash", "-euo", "pipefail", "-c"]
@@ -76,7 +76,7 @@ RUN mkdir -p /opt/lib-sys \
   | xargs -r cp -L -t /opt/lib-sys/ \
  && ls /opt/lib-sys
 
-FROM dhi.io/debian-base:trixie@sha256:ad31467223560f8eb2fd60e983be09bc04c2050175555bac2c22b3ca72c24b39
+FROM dhi.io/debian-base:trixie@sha256:80a0897e009a3950d7f3dbe706bc793757a2116152bf8ffeddcb3dff464df0f1
 COPY --from=blender /opt/blender /opt/blender
 COPY --from=blender /opt/lib-sys /opt/lib-sys
 COPY --from=construction /opt/assets/assets /opt/assets/assets
