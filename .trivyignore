@@ -8,3 +8,9 @@
 #   CVE-AAAA-NNNNN exp:AAAA-MM-JJ
 #
 # Pour une règle de configuration, son identifiant (AVD-KSV-0001, DS002…).
+
+# OpenSSL 3.5.9 de l'image de base dhi.io/debian-base:trixie : déni de service sur
+# QUIC, corrigé en 3.5.10 (Debian), pas encore dans l'image de dhi.io. Rien dans
+# l'image ne fait de QUIC : téléchargements en HTTPS par rustls, Blender hors réseau.
+CVE-2026-107494 exp:2026-12-22
+CVE-2026-124709 exp:2026-12-22
