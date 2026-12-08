@@ -2,9 +2,9 @@
 //!
 //! Sortie (celle de P-26, servie aux clients) :
 //! - `modeles/` : véhicules en GLB, personnages en `.vat`, arbres en
-//!   `arbres.p24a` et `arbres.p24t` (modélisés par `blender/arbres.py`, sans source), véhicules, aéronefs et navires militaires en
-//!   `vehicules.p24v`, constructions en `constructions.p24v` (Blender,
-//!   scripts de `blender/`), `textures.p24t` ;
+//!   `arbres.p24a` et `arbres.p24t` (modélisés par `blender/arbres.py`, sans source), véhicules, aéronefs et navires militaires
+//!   texturés en `vehicules/<nom>.p24v` (un fichier par modèle), constructions en
+//!   `constructions.p24v` (Blender, scripts de `blender/`), `textures.p24t` ;
 //! - `sons/` : WAV mono 16 bits et deux OGG ;
 //! - `polices/` : VT323, Jersey 10, DotGothic16 et leurs licences ;
 //! - `ATTRIBUTIONS.md`, pour l'écran de crédits.
