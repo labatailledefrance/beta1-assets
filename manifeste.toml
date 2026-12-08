@@ -80,7 +80,7 @@ titre = "HESCO Bastion"
 auteur = "KIDosn"
 licence = "CC-BY-NC-4.0"
 page = "https://sketchfab.com/3d-models/hesco-bastion-28b77c3b9ba14ec39a47ec7e39c73997"
-modifications = "une cellule, repère du jeu, couleur par face tirée de la texture, lointain réduit"
+modifications = "une cellule, repère du jeu, lointain réduit"
 [[asset.fichier]]
 sketchfab = "28b77c3b9ba14ec39a47ec7e39c73997"
 nom = "hesco.glb"
@@ -93,7 +93,7 @@ titre = "T Wall Big Section [Low Poly]"
 auteur = "endbored"
 licence = "CC-BY-4.0"
 page = "https://sketchfab.com/3d-models/t-wall-big-section-low-poly-3069bc827b2547b1823f2965a8ac672a"
-modifications = "repère du jeu, couleur par face tirée de la texture, éclaircie (béton clair)"
+modifications = "repère du jeu, texture éclaircie (béton clair)"
 [[asset.fichier]]
 sketchfab = "3069bc827b2547b1823f2965a8ac672a"
 nom = "bremer.glb"
@@ -106,7 +106,7 @@ titre = "Container Pack"
 auteur = "drcrazzie"
 licence = "CC-BY-4.0"
 page = "https://sketchfab.com/3d-models/container-pack-0d416a9bcfc14978aa50e80281dfe9a5"
-modifications = "deux conteneurs fermés (20 et 40 pieds) sur 37, 12 000 → 1 500 triangles, repère du jeu, couleur par face tirée de la texture"
+modifications = "deux conteneurs fermés (20 et 40 pieds) sur 37, 12 000 → 2 000 triangles, repère du jeu"
 [[asset.fichier]]
 sketchfab = "0d416a9bcfc14978aa50e80281dfe9a5"
 nom = "container_pack.glb"
@@ -126,7 +126,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/caesar-155mm-sph-french-army-warno-mod-28cf19ac13e24720a7187b532ba62b9c"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "caesar.glb"
@@ -141,7 +141,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/crotale-ng-sam-french-army-warno-mod-c656347ad30e411bb59dd065869ad20a"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "crotale-ng.glb"
@@ -156,7 +156,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/ebrc-jaguar-french-army-warno-mod-9a20bc4a3fb04eea84cbb26b9e15c7f4"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "ebrc-jaguar.glb"
@@ -171,7 +171,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/gbc-180-truck-french-army-warno-mod-70342aef47a04ee8b0c14a967c3e47e4"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "gbc-180.glb"
@@ -186,7 +186,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/leclerc-mbt-french-army-warno-mod-36d567e3789a4621a38a3c618810c463"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "leclerc.glb"
@@ -201,7 +201,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/leclerc-xlr-mbt-french-army-warno-mod-f035738227b54640ad046b4f8c85af33"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "leclerc-xlr.glb"
@@ -216,7 +216,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/mirage-2000d-multirole-french-af-warno-mod-99c8ee01dec3458586aa7c729377f971"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "mirage-2000d-multirole.glb"
@@ -231,7 +231,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/mirage-2000d-strike-french-af-warno-mod-d44a2035b39a494992ef7a66ac0acb5e"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "mirage-2000d-strike.glb"
@@ -246,7 +246,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/mirage-2000d-strike-2-french-af-warno-mod-a8c8f771089643aaa53e487e3b359758"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "mirage-2000d-strike-2.glb"
@@ -261,7 +261,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/mirage-2000d-strike-3-french-af-warno-mod-428e8f6d57254468bede855d28d64489"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "mirage-2000d-strike-3.glb"
@@ -276,7 +276,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/mirage-2000d-strike-4-french-af-warno-mod-7b71e8563b6e41e699c4a9d6f6fd1220"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "mirage-2000d-strike-4.glb"
@@ -291,7 +291,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/mirage-5f-french-air-force-warno-mod-27a45c47b10f41719171e7b2089f014c"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 remarque = "un Mirage 2000-5F ; publié aussi sous le titre « Mirage 2000 5F »"
 [[asset.fichier]]
 fourni = true
@@ -307,7 +307,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/mmp-atgm-launcher-french-army-warno-mod-aa6fb6ac15724ea0aa36e44b1a1d3f77"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "mmp.glb"
@@ -322,7 +322,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/nh90-caiman-french-army-warno-mod-75245d681ea4418b8a7a44c5c1a18784"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "nh90-caiman.glb"
@@ -337,7 +337,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/pvp-light-vehicle-french-army-warno-mod-55e4d197ba864e288ff34d69b0f00dd4"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "pvp.glb"
@@ -352,7 +352,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/rafale-c-air-to-air-french-af-warno-mod-0e8ba0b803134b4693149bdd1efea636"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "rafale-c-air-to-air.glb"
@@ -367,7 +367,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/rafale-c-air-to-air-2-french-af-warno-mod-e0e018015dbd40b98a4945488004009f"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "rafale-c-air-to-air-2.glb"
@@ -382,7 +382,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/rafale-c-cas-2-french-af-warno-mod-244ef9fc4ab440a4857876db3cbc5f84"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "rafale-c-cas-2.glb"
@@ -397,7 +397,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/rafale-c-cas-3-french-af-warno-mod-e3efc71ba5f5444191f281be43bbb11e"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "rafale-c-cas-3.glb"
@@ -412,7 +412,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/rafale-c-cas-aasm-french-af-warno-mod-84ac2d48971049a0b9cac46fa5126e62"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "rafale-c-cas-aasm.glb"
@@ -427,7 +427,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/sampt-mamba-sam-french-army-warno-mod-c261b0c9b9ca4a5f9e8df569f9e294a4"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "samp-t-mamba.glb"
@@ -442,7 +442,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/spyranger-drone-french-army-warno-mod-c3cc86963cf640f1bdb9f8005bd07e36"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "spyranger.glb"
@@ -457,7 +457,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/tiger-had-aa-french-army-warno-mod-3532451a867343a2973b902ae12a5e3e"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "tigre-had-aa.glb"
@@ -472,7 +472,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/tiger-had-atgm-french-army-warno-mod-e0256d66591e478f8926c1d514831816"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "tigre-had-atgm.glb"
@@ -487,7 +487,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/tiger-hap-aa-french-army-warno-mod-8724337ba7634395b7afacd758519eb3"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "tigre-hap-aa.glb"
@@ -502,7 +502,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/vbci-ifv-french-army-warno-mod-6c58a0a859eb450193795cdc4b3b4f3b"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "vbci.glb"
@@ -517,7 +517,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/vbmr-griffon-apc-french-army-warno-mod-509d5378fa0149879f99492c5a7515a2"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "vbmr-griffon.glb"
@@ -532,7 +532,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/vbmr-griffon-command-french-army-warno-mod-200a7bd974d841c88a1cc7b5704f88db"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "vbmr-griffon-command.glb"
@@ -547,7 +547,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/vbmr-griffon-mepac-french-army-warno-mod-35b647c5abd4431ca8cf477403531d78"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "vbmr-griffon-mepac.glb"
@@ -562,7 +562,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/vbmr-griffon-voa-french-army-warno-mod-7efd61c81374495bab5df2ef8c09be4e"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "vbmr-griffon-voa.glb"
@@ -577,7 +577,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/vcp-command-vehicle-french-army-warno-mod-68496c94c66a4565bbcc878d5943c79e"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "vcp.glb"
@@ -592,7 +592,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/vps-special-forces-4x4-french-army-warno-mod-62e7f5e1ce6e40a5ab702402e63c93da"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "vps.glb"
@@ -607,7 +607,7 @@ licence = "LicenseRef-autorisation-auteur"
 licence_origine = "Sketchfab Standard"
 autorisation = "autorisation de l'auteur au projet, au-delà de la licence Standard de Sketchfab : modèles modifiés et servis aux joueurs par le jeu"
 page = "https://sketchfab.com/3d-models/vt4-light-vehicle-french-army-warno-mod-c038b07678384012b2a5d1fdc6943ebe"
-modifications = "réduit à quelques milliers de triangles, lointain remaillé en voxels, couleur par face tirée de la texture, pièces mobiles séparées, repère du jeu"
+modifications = "réduit à une dizaine de milliers de triangles (un ou deux milliers au loin), normales lissées, textures réduites, pièces mobiles séparées, repère du jeu"
 [[asset.fichier]]
 fourni = true
 nom = "vt4.glb"
@@ -633,7 +633,7 @@ titre = "Submarine : Le Triomphant"
 auteur = "MaTte0"
 licence = "CC-BY-4.0"
 page = "https://sketchfab.com/3d-models/submarine-le-triomphant-16c5df26f1634177bbdb7d672f1e1ce2"
-modifications = "à l'échelle (138 m), deux niveaux de détail, couleur par face"
+modifications = "à l'échelle (138 m), deux niveaux de détail, normales lissées"
 [[asset.fichier]]
 sketchfab = "16c5df26f1634177bbdb7d672f1e1ce2"
 nom = "snle-le-triomphant.glb"
@@ -646,7 +646,7 @@ titre = "Low Poly Cargo Ship"
 auteur = "Javier_Fernandez"
 licence = "CC-BY-4.0"
 page = "https://sketchfab.com/3d-models/low-poly-cargo-ship-4c22cbaf01c1427f8ab60b3a07b1b32c"
-modifications = "à l'échelle (140 m), avant retourné (superstructure à l'arrière), couleur par face tirée de la texture (marquage illisible), deux niveaux de détail, repère du jeu"
+modifications = "à l'échelle (140 m), avant retourné (superstructure à l'arrière), deux niveaux de détail, normales lissées, repère du jeu"
 [[asset.fichier]]
 sketchfab = "4c22cbaf01c1427f8ab60b3a07b1b32c"
 nom = "cargo-ship.glb"

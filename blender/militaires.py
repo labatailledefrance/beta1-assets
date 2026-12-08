@@ -1,10 +1,14 @@
-# Véhicules, aéronefs et navires militaires (E-01) -> modeles/vehicules.p24v,
-# et constructions (HESCO, mur Bremer, conteneurs) -> modeles/constructions.p24v,
-# même format, lus par le client.
+# Véhicules, aéronefs et navires militaires (E-01) -> modeles/vehicules/<nom>.p24v,
+# un fichier par modèle, chargé par le client quand il en a besoin ; et
+# constructions (HESCO, mur Bremer, conteneurs) -> modeles/constructions.p24v,
+# tous dans un fichier, même format.
 #
-# Comme les arbres (arbres.py) : triangles à faces plates et couleur par face,
-# la texture d'origine étant échantillonnée sur chaque face ; le client n'a ni
-# texture ni UV à gérer, et la passe pixel art unifie le tout (E-01).
+# Les modèles gardent leurs textures peintes et leurs coordonnées de texture
+# (E-01 : textures peintes, jamais de formes à facettes) : chaque pièce est
+# réduite par fusion d'arêtes, qui garde les coutures d'UV, puis lissée par
+# angle (arêtes vives au-delà de ANGLE_LISSAGE). Un sous-maillage par
+# matériau ; un matériau est une texture de couleur (JPEG, répétée) ou une
+# couleur unie (vitres, pièces sans texture).
 #
 # Repère de sortie : mètres, +X avant, +Y gauche, +Z haut. Origine : au sol,
 # au centre de la caisse (véhicules, hélicoptères) ; au centre du modèle
@@ -18,29 +22,34 @@
 # hélice propulsive) ; tout le reste est fixe, dans la caisse. Le client tourne
 # chaque pièce autour de son pivot, après celles de ses parents.
 #
-# Deux niveaux de détail : 0 près de la caméra (quelques milliers de
-# triangles), 1 au loin (quelques centaines). Chaque pièce est réduite à la
+# Deux niveaux de détail : 0 près de la caméra (une dizaine de milliers de
+# triangles), 1 au loin (un ou deux milliers). Chaque pièce est réduite à la
 # même proportion que le modèle, sans descendre sous un plancher : les pales
 # et les canons, fins, ne disparaissent pas.
 #
-# Format (petit-boutiste) : b'P24V', u32 version, u32 nombre de modèles ;
+# Textures : au plus TEXTURE_MAX de côté et TEXELS_MAX texels par modèle,
+# toutes ensemble ; au-delà, toutes réduites de moitié (même densité relative).
+#
+# Format (petit-boutiste) : b'P24V', u32 version (2), u32 nombre de modèles ;
 # par modèle : u8 longueur du nom, nom UTF-8 (id du manifeste sans l'auteur),
-# u8 genre, u8 nombre de pièces ; par pièce : u8 rôle, u8 axe, u8 parent
-# (indice d'une pièce précédente, 255 : aucun), pivot (3 f32), puis deux
-# niveaux : u32 triangles, positions (9 f32 par triangle), couleurs (3 u8 sRGB
-# par triangle).
+# u8 genre ; u8 nombre de matériaux, et par matériau : couleur (3 u8 sRGB),
+# u32 taille de la texture JPEG (0 : couleur unie), ses octets ; u8 nombre de
+# pièces ; par pièce : u8 rôle, u8 axe, u8 parent (indice d'une pièce
+# précédente, 255 : aucun), pivot (3 f32), puis deux niveaux ; par niveau :
+# u8 nombre de sous-maillages ; par sous-maillage : u8 matériau, u32 sommets,
+# positions (3 f32 par sommet), normales (3 f32), UV (2 f32, (0, 0) en haut à
+# gauche de la texture), u32 indices, indices (u16, trois par triangle).
 #
 # blender -b --factory-startup -P blender/militaires.py -- <racine> <sortie> [id…]
 # (des identifiants : seulement ces modèles, pour un essai).
-import bpy, bmesh, sys, os, re, struct, math
+import bpy, bmesh, sys, os, re, struct, math, tempfile
 import numpy as np
 from mathutils import Matrix, Vector
-from mathutils.bvhtree import BVHTree
 
 RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
 os.makedirs(SORTIE, exist_ok=True)
 
-VERSION = 1
+VERSION = 2
 # Genres (beta1-client, modeles_vehicules.rs).
 TERRESTRE, HELICOPTERE, AVION, DRONE, NAVIRE, CONSTRUCTION = range(6)
 # Rôles des pièces.
@@ -50,45 +59,45 @@ AUCUN = 255
 # (id du manifeste, fichier, genre, triangles près, triangles loin).
 MODELES = [
     # Terre.
-    ('rran81-leclerc', 'leclerc.glb', TERRESTRE, 3500, 450),
-    ('rran81-leclerc-xlr', 'leclerc-xlr.glb', TERRESTRE, 3500, 450),
-    ('rran81-vbci', 'vbci.glb', TERRESTRE, 3000, 400),
-    ('rran81-vcp', 'vcp.glb', TERRESTRE, 3000, 400),
-    ('rran81-vbmr-griffon', 'vbmr-griffon.glb', TERRESTRE, 3000, 400),
-    ('rran81-vbmr-griffon-command', 'vbmr-griffon-command.glb', TERRESTRE, 3000, 400),
-    ('rran81-vbmr-griffon-mepac', 'vbmr-griffon-mepac.glb', TERRESTRE, 3000, 400),
-    ('rran81-vbmr-griffon-voa', 'vbmr-griffon-voa.glb', TERRESTRE, 3000, 400),
-    ('rran81-ebrc-jaguar', 'ebrc-jaguar.glb', TERRESTRE, 3000, 400),
-    ('rran81-caesar', 'caesar.glb', TERRESTRE, 3000, 400),
-    ('rran81-gbc-180', 'gbc-180.glb', TERRESTRE, 2500, 350),
-    ('rran81-vt4', 'vt4.glb', TERRESTRE, 2000, 300),
-    ('rran81-vps', 'vps.glb', TERRESTRE, 2000, 300),
-    ('rran81-pvp', 'pvp.glb', TERRESTRE, 1500, 250),
-    ('rran81-crotale-ng', 'crotale-ng.glb', TERRESTRE, 3000, 400),
-    ('rran81-samp-t-mamba', 'samp-t-mamba.glb', TERRESTRE, 3000, 400),
-    ('rran81-mmp', 'mmp.glb', TERRESTRE, 1000, 150),
+    ('rran81-leclerc', 'leclerc.glb', TERRESTRE, 14000, 1800),
+    ('rran81-leclerc-xlr', 'leclerc-xlr.glb', TERRESTRE, 14000, 1800),
+    ('rran81-vbci', 'vbci.glb', TERRESTRE, 12000, 1500),
+    ('rran81-vcp', 'vcp.glb', TERRESTRE, 12000, 1500),
+    ('rran81-vbmr-griffon', 'vbmr-griffon.glb', TERRESTRE, 12000, 1500),
+    ('rran81-vbmr-griffon-command', 'vbmr-griffon-command.glb', TERRESTRE, 12000, 1500),
+    ('rran81-vbmr-griffon-mepac', 'vbmr-griffon-mepac.glb', TERRESTRE, 12000, 1500),
+    ('rran81-vbmr-griffon-voa', 'vbmr-griffon-voa.glb', TERRESTRE, 12000, 1500),
+    ('rran81-ebrc-jaguar', 'ebrc-jaguar.glb', TERRESTRE, 12000, 1500),
+    ('rran81-caesar', 'caesar.glb', TERRESTRE, 12000, 1500),
+    ('rran81-gbc-180', 'gbc-180.glb', TERRESTRE, 10000, 1200),
+    ('rran81-vt4', 'vt4.glb', TERRESTRE, 10000, 1200),
+    ('rran81-vps', 'vps.glb', TERRESTRE, 10000, 1200),
+    ('rran81-pvp', 'pvp.glb', TERRESTRE, 1500, 400),
+    ('rran81-crotale-ng', 'crotale-ng.glb', TERRESTRE, 12000, 1500),
+    ('rran81-samp-t-mamba', 'samp-t-mamba.glb', TERRESTRE, 12000, 1500),
+    ('rran81-mmp', 'mmp.glb', TERRESTRE, 4000, 500),
     # Hélicoptères.
-    ('rran81-nh90-caiman', 'nh90-caiman.glb', HELICOPTERE, 3500, 500),
-    ('rran81-tigre-hap-aa', 'tigre-hap-aa.glb', HELICOPTERE, 3500, 500),
-    ('rran81-tigre-had-aa', 'tigre-had-aa.glb', HELICOPTERE, 3500, 500),
-    ('rran81-tigre-had-atgm', 'tigre-had-atgm.glb', HELICOPTERE, 3500, 500),
+    ('rran81-nh90-caiman', 'nh90-caiman.glb', HELICOPTERE, 14000, 1800),
+    ('rran81-tigre-hap-aa', 'tigre-hap-aa.glb', HELICOPTERE, 14000, 1800),
+    ('rran81-tigre-had-aa', 'tigre-had-aa.glb', HELICOPTERE, 14000, 1800),
+    ('rran81-tigre-had-atgm', 'tigre-had-atgm.glb', HELICOPTERE, 14000, 1800),
     # Avions et drone.
-    ('rran81-rafale-c-air-air', 'rafale-c-air-to-air.glb', AVION, 3000, 400),
-    ('rran81-rafale-c-air-air-2', 'rafale-c-air-to-air-2.glb', AVION, 3000, 400),
-    ('rran81-rafale-c-cas-2', 'rafale-c-cas-2.glb', AVION, 3000, 400),
-    ('rran81-rafale-c-cas-3', 'rafale-c-cas-3.glb', AVION, 3000, 400),
-    ('rran81-rafale-c-cas-aasm', 'rafale-c-cas-aasm.glb', AVION, 3000, 400),
-    ('rran81-mirage-2000d-multirole', 'mirage-2000d-multirole.glb', AVION, 3000, 400),
-    ('rran81-mirage-2000d-strike', 'mirage-2000d-strike.glb', AVION, 3000, 400),
-    ('rran81-mirage-2000d-strike-2', 'mirage-2000d-strike-2.glb', AVION, 3000, 400),
-    ('rran81-mirage-2000d-strike-3', 'mirage-2000d-strike-3.glb', AVION, 3000, 400),
-    ('rran81-mirage-2000d-strike-4', 'mirage-2000d-strike-4.glb', AVION, 3000, 400),
-    ('rran81-mirage-2000-5f', 'mirage-5f.glb', AVION, 3000, 400),
-    ('rran81-spyranger', 'spyranger.glb', DRONE, 1000, 150),
+    ('rran81-rafale-c-air-air', 'rafale-c-air-to-air.glb', AVION, 12000, 1500),
+    ('rran81-rafale-c-air-air-2', 'rafale-c-air-to-air-2.glb', AVION, 12000, 1500),
+    ('rran81-rafale-c-cas-2', 'rafale-c-cas-2.glb', AVION, 12000, 1500),
+    ('rran81-rafale-c-cas-3', 'rafale-c-cas-3.glb', AVION, 12000, 1500),
+    ('rran81-rafale-c-cas-aasm', 'rafale-c-cas-aasm.glb', AVION, 12000, 1500),
+    ('rran81-mirage-2000d-multirole', 'mirage-2000d-multirole.glb', AVION, 12000, 1500),
+    ('rran81-mirage-2000d-strike', 'mirage-2000d-strike.glb', AVION, 12000, 1500),
+    ('rran81-mirage-2000d-strike-2', 'mirage-2000d-strike-2.glb', AVION, 12000, 1500),
+    ('rran81-mirage-2000d-strike-3', 'mirage-2000d-strike-3.glb', AVION, 12000, 1500),
+    ('rran81-mirage-2000d-strike-4', 'mirage-2000d-strike-4.glb', AVION, 12000, 1500),
+    ('rran81-mirage-2000-5f', 'mirage-5f.glb', AVION, 12000, 1500),
+    ('rran81-spyranger', 'spyranger.glb', DRONE, 4000, 500),
     # Navires.
-    ('lafayette50-sna-suffren', 'sna-suffren.glb', NAVIRE, 3000, 400),
-    ('matte0-snle-le-triomphant', 'snle-le-triomphant.glb', NAVIRE, 3000, 400),
-    ('javierfernandez-porte-conteneurs', 'cargo-ship.glb', NAVIRE, 3000, 400),
+    ('lafayette50-sna-suffren', 'sna-suffren.glb', NAVIRE, 6000, 800),
+    ('matte0-snle-le-triomphant', 'snle-le-triomphant.glb', NAVIRE, 12000, 1500),
+    ('javierfernandez-porte-conteneurs', 'cargo-ship.glb', NAVIRE, 12000, 1500),
 ]
 
 # Constructions : (nom servi, id du manifeste, fichier, objets gardés ou None,
@@ -97,10 +106,10 @@ MODELES = [
 # texture du mur Bremer est presque noire (moyenne 52/255), un vrai Bremer est
 # en béton clair.
 CONSTRUCTIONS = [
-    ('hesco', 'kidosn-hesco', 'hesco.glb', None, 900, 150, 1.0),
-    ('bremer', 'endbored-bremer', 'bremer.glb', None, 300, 60, 2.6),
-    ('conteneur-20', 'drcrazzie-conteneurs', 'container_pack.glb', ['Object_92'], 1500, 200, 1.0),
-    ('conteneur-40', 'drcrazzie-conteneurs', 'container_pack.glb', ['Object_82'], 1500, 200, 1.0),
+    ('hesco', 'kidosn-hesco', 'hesco.glb', None, 3000, 300, 1.0),
+    ('bremer', 'endbored-bremer', 'bremer.glb', None, 600, 100, 2.6),
+    ('conteneur-20', 'drcrazzie-conteneurs', 'container_pack.glb', ['Object_92'], 2000, 300, 1.0),
+    ('conteneur-40', 'drcrazzie-conteneurs', 'container_pack.glb', ['Object_82'], 2000, 300, 1.0),
 ]
 
 # Navires venus d'autres auteurs, à remettre à l'échelle : longueur hors tout
@@ -121,13 +130,17 @@ NAVIRES = {
 # entières jusqu'à PLANCHER_ROTOR (réduites, elles disparaissent).
 PLANCHER = 24
 PLANCHER_ROTOR = 120
-# Niveau lointain : chaque pièce est remaillée en voxels (taille du modèle
-# divisée par VOXELS) avant d'être réduite. Les maillages d'origine sont
-# coupés aux coutures d'UV et aux arêtes vives : réduits tels quels à
-# quelques centaines de triangles, ils se déchirent ; soudés, la réduction
-# bute sur leurs arêtes non manifold. Remaillés, ils sont étanches.
-VOXELS = 80
+# Arêtes vives au-delà de cet angle entre faces ; lissées en deçà.
+ANGLE_LISSAGE = math.radians(35)
+# Textures : côté et texels au plus par modèle, plus petit côté, qualité JPEG.
+TEXTURE_MAX = 2048
+TEXELS_MAX = 5_000_000
+TEXTURE_MIN = 64
+QUALITE = 88
+# Sommets au plus par sous-maillage (indices u16).
+SOMMETS_MAX = 65535
 VITRE = (0.03, 0.045, 0.05)
+GRIS = (0.3, 0.3, 0.3)
 ROLES = [(re.compile(r'^Helice_Ls_\d+$'), ROTOR), (re.compile(r'^Tourelle_\d+$'), TOURELLE),
          (re.compile(r'^Axe_Canon_\d+$'), CANON)]
 
@@ -179,9 +192,16 @@ def pieces():
     return liste
 
 
+def actif(o):
+    bpy.ops.object.select_all(action='DESELECT')
+    o.select_set(True)
+    bpy.context.view_layer.objects.active = o
+
+
 def cuire(objets):
     """Un objet par pièce : maillages copiés, transformations du monde
-    appliquées aux sommets, joints et triangulés. Rend None sans géométrie."""
+    appliquées aux sommets, un seul jeu d'UV (nommé pareil partout, pour que
+    la jointure le garde), joints et triangulés. Rend None sans géométrie."""
     copies = []
     for o in objets:
         me = o.data.copy()
@@ -189,6 +209,14 @@ def cuire(objets):
         me.transform(m)
         if m.determinant() < 0:
             me.flip_normals()
+        # Le seul jeu d'UV actif, sous un nom commun.
+        if me.uv_layers:
+            garde = me.uv_layers.active.name
+            for l in [l for l in me.uv_layers if l.name != garde]:
+                me.uv_layers.remove(l)
+            me.uv_layers[0].name = 'UV'
+        else:
+            me.uv_layers.new(name='UV')
         c = bpy.data.objects.new('p', me)
         bpy.context.scene.collection.objects.link(c)
         # Matériaux portés par l'objet plutôt que par le maillage.
@@ -208,6 +236,10 @@ def cuire(objets):
     bm = bmesh.new(); bm.from_mesh(o.data)
     bmesh.ops.triangulate(bm, faces=bm.faces)
     bm.to_mesh(o.data); bm.free()
+    # Normales d'origine retirées : elles ne survivent pas à la réduction.
+    if o.data.has_custom_normals:
+        with bpy.context.temp_override(object=o, active_object=o):
+            bpy.ops.mesh.customdata_custom_splitnormals_clear()
     return o
 
 
@@ -234,69 +266,30 @@ def amont(entree, vus=None):
     return None
 
 
-def couleurs_faces(o, images):
-    """Couleur linéaire de chaque face : vitres sombres ; sinon texture de la
-    couleur de base, moyenne aux coins et au centre de la face, ou couleurs
-    des sommets, ou couleur unie du matériau."""
-    me = o.data
-    sources = []
-    for s in o.material_slots:
-        m = s.material
-        if m is None:
-            sources.append(('unie', (0.3, 0.3, 0.3))); continue
-        if any(k in m.name.lower() for k in ('vitre', 'window', 'glass', 'verre')):
-            sources.append(('unie', VITRE)); continue
-        b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m.node_tree else None
-        if b is None:
-            sources.append(('unie', tuple(m.diffuse_color[:3]))); continue
-        entree = b.inputs['Base Color']
-        r = amont(entree) if entree.is_linked else None
-        if r and r[0] == 'image':
-            img = r[1]
-            if img.name not in images:
-                w, h = img.size
-                px = np.empty(w * h * 4, dtype=np.float32)
-                img.pixels.foreach_get(px)
-                px = px.reshape(h, w, 4)
-                # Blender rend les pixels d'une image 8 bits tels qu'encodés
-                # (sRGB), quel que soit l'espace déclaré : linéarisés ici.
-                if not img.is_float and img.colorspace_settings.name == 'sRGB':
-                    c = px[:, :, :3]
-                    px[:, :, :3] = np.where(c <= 0.04045, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
-                images[img.name] = px
-            sources.append(('image', img.name))
-        elif r and r[0] == 'sommets':
-            sources.append(('sommets', r[1]))
-        else:
-            sources.append(('unie', tuple(entree.default_value[:3])))
-    uv = me.uv_layers.active.data if me.uv_layers.active else None
-    attr = None
-    if me.color_attributes:
-        a = me.color_attributes.active_color or me.color_attributes[0]
-        buf = np.empty(len(a.data) * 4, dtype=np.float32)
-        a.data.foreach_get('color', buf)
-        attr = (a.domain, buf.reshape(-1, 4)[:, :3])
-    sortie = []
-    for p in me.polygons:
-        src = sources[p.material_index] if p.material_index < len(sources) else ('unie', (0.3, 0.3, 0.3))
-        c = np.array((0.3, 0.3, 0.3))
-        if src[0] == 'unie':
-            c = np.array(src[1])
-        elif src[0] == 'image' and uv is not None:
-            px = images[src[1]]
-            h, w = px.shape[:2]
-            us = [uv[i].uv for i in p.loop_indices]
-            pts = us + [sum(us, Vector((0, 0))) / len(us)]
-            acc = np.zeros(3)
-            for q in pts:
-                acc += px[int((q.y % 1.0) * h) % h, int((q.x % 1.0) * w) % w, :3]
-            c = acc / len(pts)
-        elif src[0] == 'sommets' and attr is not None:
-            domaine, cols = attr
-            idx = list(p.loop_indices) if domaine == 'CORNER' else list(p.vertices)
-            c = cols[idx].mean(axis=0)
-        sortie.append(c)
-    return sortie
+def source(m, o):
+    """Matériau du modèle pour un matériau de Blender : ('image', nom de
+    l'image) ou ('unie', couleur linéaire arrondie)."""
+    unie = lambda c: ('unie', tuple(round(float(x), 3) for x in c[:3]))
+    if m is None:
+        return unie(GRIS)
+    if any(k in m.name.lower() for k in ('vitre', 'window', 'glass', 'verre')):
+        return unie(VITRE)
+    b = next((n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED'), None) if m.node_tree else None
+    if b is None:
+        return unie(m.diffuse_color)
+    entree = b.inputs['Base Color']
+    r = amont(entree) if entree.is_linked else None
+    if r and r[0] == 'image':
+        return ('image', r[1].name)
+    if r and r[0] == 'sommets':
+        # Couleurs des sommets : leur moyenne.
+        a = o.data.color_attributes.get(r[1]) or (o.data.color_attributes[0] if o.data.color_attributes else None)
+        if a is not None and len(a.data):
+            buf = np.empty(len(a.data) * 4, dtype=np.float32)
+            a.data.foreach_get('color', buf)
+            return unie(buf.reshape(-1, 4)[:, :3].mean(axis=0))
+        return unie(GRIS)
+    return unie(entree.default_value)
 
 
 def bornes(o):
@@ -316,25 +309,10 @@ def copie(o):
 
 
 def remailler(o, voxel):
-    bpy.ops.object.select_all(action='DESELECT')
-    o.select_set(True); bpy.context.view_layer.objects.active = o
+    actif(o)
     r = o.modifiers.new('r', 'REMESH'); r.mode = 'VOXEL'; r.voxel_size = voxel
     bpy.ops.object.modifier_apply(modifier=r.name)
     return o
-
-
-def lointain(o, cible, voxel):
-    """Copie remaillée en voxels puis réduite ; une petite pièce (pales,
-    canon fin) est seulement réduite : les voxels l'effaceraient."""
-    c = copie(o)
-    lo, hi = bornes(c)
-    if len(c.data.polygons) > 2 * cible and min(hi - lo) > 2 * voxel:
-        remailler(c, voxel)
-        # Le remaillage rend des quadrilatères : la réduction compte des faces.
-        bm = bmesh.new(); bm.from_mesh(c.data)
-        bmesh.ops.triangulate(bm, faces=bm.faces)
-        bm.to_mesh(c.data); bm.free()
-    return reduire(c, cible)
 
 
 def coque(o, voxel):
@@ -383,21 +361,16 @@ def elaguer(liste, objs):
 
 
 def reduire(o, cible):
+    """Réduction par fusion d'arêtes (garde les coutures d'UV et les matériaux),
+    puis lissage par angle."""
     n = len(o.data.polygons)
+    actif(o)
     if n > cible:
-        bpy.ops.object.select_all(action='DESELECT')
-        o.select_set(True); bpy.context.view_layer.objects.active = o
         d = o.modifiers.new('d', 'DECIMATE'); d.ratio = cible / n
+        d.use_collapse_triangulate = True
         bpy.ops.object.modifier_apply(modifier=d.name)
+    bpy.ops.object.shade_smooth_by_angle(angle=ANGLE_LISSAGE)
     return o
-
-
-def triangles(o):
-    bm = bmesh.new(); bm.from_mesh(o.data)
-    bmesh.ops.triangulate(bm, faces=bm.faces)
-    t = [tuple(l.vert.co.copy() for l in f.loops) for f in bm.faces]
-    bm.free()
-    return t
 
 
 def srgb(c):
@@ -407,16 +380,65 @@ def srgb(c):
     return bytes(int(round(un(x) * 255)) for x in c)
 
 
-def niveau(tris, bvh, cols):
-    """Chaque face prend la couleur de la face d'origine la plus proche de son centre."""
-    pos = bytearray(); col = bytearray()
-    for t in tris:
-        _, _, i, _ = bvh.find_nearest((t[0] + t[1] + t[2]) / 3)
-        c = cols[i] if i is not None else (0.3, 0.3, 0.3)
-        for v in t:
-            pos += struct.pack('<3f', v.x, v.y, v.z)
-        col += srgb(c)
-    return struct.pack('<I', len(tris)) + bytes(pos) + bytes(col)
+def niveau(o, table):
+    """Sous-maillages d'un niveau : sommets soudés par (position, normale, UV),
+    un sous-maillage par matériau du modèle (`table` : emplacement de matériau
+    de l'objet → indice au modèle)."""
+    me = o.data
+    me.calc_loop_triangles()
+    n = len(me.loop_triangles)
+    if n == 0:
+        return struct.pack('<B', 0)
+    tl = np.empty(n * 3, dtype=np.int32); me.loop_triangles.foreach_get('loops', tl)
+    tm = np.empty(n, dtype=np.int32); me.loop_triangles.foreach_get('material_index', tm)
+    nl = len(me.loops)
+    vi = np.empty(nl, dtype=np.int32); me.loops.foreach_get('vertex_index', vi)
+    co = np.empty(len(me.vertices) * 3, dtype=np.float32); me.vertices.foreach_get('co', co)
+    nr = np.empty(nl * 3, dtype=np.float32); me.corner_normals.foreach_get('vector', nr)
+    uv = np.zeros(nl * 2, dtype=np.float32)
+    if me.uv_layers.active:
+        me.uv_layers.active.data.foreach_get('uv', uv)
+    P = co.reshape(-1, 3)[vi]
+    N = nr.reshape(-1, 3)
+    UV = uv.reshape(-1, 2).copy()
+    # Origine des UV en haut à gauche de l'image (glTF, wgpu) ; Blender : en bas à gauche.
+    UV[:, 1] = 1.0 - UV[:, 1]
+    cle = np.concatenate([np.round(P * 1e4), np.round(N * 1e3), np.round(UV * 1e5)], axis=1)
+    mats = np.array([table[i] if i < len(table) else 0 for i in range(max(len(table), int(tm.max()) + 1))])[tm]
+    sortie = bytearray()
+    presents = sorted(set(mats.tolist()))
+    sortie += struct.pack('<B', len(presents))
+    for m in presents:
+        coins = tl.reshape(-1, 3)[mats == m].ravel()
+        _, premier, inverse = np.unique(cle[coins], axis=0, return_index=True, return_inverse=True)
+        rep = coins[premier]
+        if len(rep) > SOMMETS_MAX:
+            raise RuntimeError(f'{len(rep)} sommets dans un sous-maillage')
+        normales = N[rep] / np.maximum(np.linalg.norm(N[rep], axis=1, keepdims=True), 1e-6)
+        sortie += struct.pack('<BI', m, len(rep))
+        sortie += P[rep].astype('<f4').tobytes() + normales.astype('<f4').tobytes() + UV[rep].astype('<f4').tobytes()
+        sortie += struct.pack('<I', len(inverse)) + inverse.reshape(-1).astype('<u2').tobytes()
+    return bytes(sortie)
+
+
+def texture(nom_image, facteur, eclat):
+    """Image réduite de `facteur`, éclaircie de `eclat`, en JPEG."""
+    img = bpy.data.images[nom_image]
+    w, h = img.size
+    w2, h2 = max(TEXTURE_MIN, int(w * facteur)), max(TEXTURE_MIN, int(h * facteur))
+    if (w2, h2) != (w, h):
+        img.scale(w2, h2)
+    if eclat != 1.0:
+        px = np.empty(w2 * h2 * 4, dtype=np.float32)
+        img.pixels.foreach_get(px)
+        px = px.reshape(-1, 4)
+        px[:, :3] = np.minimum(px[:, :3] * eclat, 1.0)
+        img.pixels.foreach_set(px.ravel())
+    with tempfile.TemporaryDirectory() as d:
+        f = os.path.join(d, 't.jpg')
+        img.file_format = 'JPEG'
+        img.save(filepath=f, quality=QUALITE)
+        return open(f, 'rb').read()
 
 
 def repere(ident, genre, objs, caisse):
@@ -453,61 +475,91 @@ def repere(ident, genre, objs, caisse):
     return Matrix.Translation((-(lc.x + hc.x) / 2, -(lc.y + hc.y) / 2, -z)), Matrix.Identity(4)
 
 
-def ecrire(entrees, fichier):
-    """Convertit les modèles [(nom, id, fichier, genre, près, loin, gardés, éclat)]."""
+def modele(nom, ident, fichier_glb, genre, pres, loin, garder, eclat):
+    """Un modèle converti, au format décrit en tête."""
+    importer(os.path.join(ident, fichier_glb))
+    if garder:
+        for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in garder]:
+            bpy.data.objects.remove(o, do_unlink=True)
+    liste = pieces()
+    objs = [cuire(objets) for _, _, _, objets in liste]
+    liste, objs = elaguer(liste, objs)
+    presents = [o for o in objs if o is not None]
+    m, rot = repere(ident, genre, presents, objs[0])
+    for o in presents:
+        o.data.transform(m)
+    voxel, unie = NAVIRES.get(ident, (0, 0, None, None, False))[2:4]
+    if voxel:
+        coque(objs[0], voxel)
+    # Matériaux du modèle, et pour chaque pièce : emplacement → indice au modèle.
+    materiaux, tables = [], []
+    for o in objs:
+        t = []
+        for s in (o.material_slots if o is not None else []):
+            src = ('unie', tuple(round(x, 3) for x in unie)) if unie else source(s.material, o)
+            if src not in materiaux:
+                materiaux.append(src)
+            t.append(materiaux.index(src))
+        if o is not None and not t:
+            src = ('unie', tuple(round(x, 3) for x in (unie or GRIS)))
+            if src not in materiaux:
+                materiaux.append(src)
+            t.append(materiaux.index(src))
+        tables.append(t)
+    if len(materiaux) > 255:
+        raise RuntimeError(f'{nom} : {len(materiaux)} matériaux')
+    # Textures : même réduction pour toutes, jusqu'à tenir dans les bornes.
+    tailles = [bpy.data.images[s[1]].size[:] for s in materiaux if s[0] == 'image']
+    facteur = 1.0
+    while tailles and (sum(w * h for w, h in tailles) * facteur ** 2 > TEXELS_MAX
+                       or max(max(w, h) for w, h in tailles) * facteur > TEXTURE_MAX):
+        facteur /= 2
+    entete_mats = struct.pack('<B', len(materiaux))
+    octets_textures = 0
+    for genre_src, valeur in materiaux:
+        if genre_src == 'image':
+            jpeg = texture(valeur, facteur, eclat)
+            octets_textures += len(jpeg)
+            entete_mats += srgb((1, 1, 1)) + struct.pack('<I', len(jpeg)) + jpeg
+        else:
+            c = [min(x * eclat, 1.0) for x in valeur]
+            entete_mats += srgb(c) + struct.pack('<I', 0)
+    total = sum(len(o.data.polygons) for o in presents)
+    corps = bytearray()
+    for (r, parent, pivot, _), o, table in zip(liste, objs, tables):
+        pivot = m @ (rot @ pivot)
+        axe = 2
+        if r == CANON:
+            axe = 1
+        elif r == ROTOR and o is not None:
+            lo, hi = bornes(o)
+            axe = min(range(3), key=lambda i: hi[i] - lo[i])
+        corps += struct.pack('<BBB3f', r, axe, parent, pivot.x, pivot.y, pivot.z)
+        if o is None:
+            corps += struct.pack('<B', 0) * 2
+            continue
+        n = len(o.data.polygons)
+        plancher = PLANCHER_ROTOR if r == ROTOR else PLANCHER
+        k0, k1 = (max(min(n, plancher), int(n * c / total)) for c in (pres, loin))
+        corps += niveau(reduire(copie(o), k0), table)
+        corps += niveau(reduire(copie(o), k1), table)
+    b = nom.encode()
+    lo, hi = bornes_de(presents)
+    print('MODELE', nom, 'pieces', len(liste), 'triangles', total, 'materiaux', len(materiaux),
+          'textures', octets_textures, 'facteur', facteur, 'dimensions', [round(hi[i] - lo[i], 2) for i in range(3)])
+    return (struct.pack('<B', len(b)) + b + struct.pack('<B', genre) + entete_mats
+            + struct.pack('<B', len(liste)) + bytes(corps))
+
+
+def ecrire(entrees, chemin):
+    """Écrit les modèles [(nom, id, fichier, genre, près, loin, gardés, éclat)] dans un fichier."""
     sortie = bytearray(b'P24V' + struct.pack('<2I', VERSION, len(entrees)))
-    for nom, ident, fichier_glb, genre, pres, loin, garder, eclat in entrees:
-        importer(os.path.join(ident, fichier_glb))
-        if garder:
-            for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in garder]:
-                bpy.data.objects.remove(o, do_unlink=True)
-        liste = pieces()
-        images = {}
-        objs = [cuire(objets) for _, _, _, objets in liste]
-        liste, objs = elaguer(liste, objs)
-        presents = [o for o in objs if o is not None]
-        m, rot = repere(ident, genre, presents, objs[0])
-        for o in presents:
-            o.data.transform(m)
-        voxel, unie = NAVIRES.get(ident, (0, 0, None, None, False))[2:4]
-        if voxel:
-            coque(objs[0], voxel)
-        total = sum(len(o.data.polygons) for o in presents)
-        lo, hi = bornes_de(presents)
-        voxel_loin = max(hi - lo) / VOXELS
-        corps = bytearray()
-        for (r, parent, pivot, _), o in zip(liste, objs):
-            pivot = m @ (rot @ pivot)
-            axe = 2
-            if r == CANON:
-                axe = 1
-            elif r == ROTOR and o is not None:
-                lo, hi = bornes(o)
-                axe = min(range(3), key=lambda i: hi[i] - lo[i])
-            entete = struct.pack('<BBB3f', r, axe, parent, pivot.x, pivot.y, pivot.z)
-            if o is None:
-                corps += entete + struct.pack('<I', 0) * 2
-                continue
-            cols = [np.array(unie)] * len(o.data.polygons) if unie else couleurs_faces(o, images)
-            if eclat != 1.0:
-                cols = [np.minimum(np.array(c) * eclat, 1.0) for c in cols]
-            bm = bmesh.new(); bm.from_mesh(o.data)
-            bvh = BVHTree.FromBMesh(bm)
-            n = len(o.data.polygons)
-            plancher = PLANCHER_ROTOR if r == ROTOR else PLANCHER
-            k0, k1 = (max(min(n, plancher), int(n * c / total)) for c in (pres, loin))
-            niveaux = niveau(triangles(reduire(copie(o), k0)), bvh, cols)
-            niveaux += niveau(triangles(lointain(o, k1, voxel_loin)), bvh, cols)
-            bm.free()
-            corps += entete + niveaux
-        b = nom.encode()
-        sortie += struct.pack('<B', len(b)) + b + struct.pack('<BB', genre, len(liste)) + bytes(corps)
-        lo, hi = bornes_de(presents)
-        print('MODELE', nom, 'pieces', len(liste), 'triangles', total,
-              'dimensions', [round(hi[i] - lo[i], 2) for i in range(3)])
-    with open(os.path.join(SORTIE, fichier), 'wb') as f:
+    for e in entrees:
+        sortie += modele(*e)
+    os.makedirs(os.path.dirname(chemin), exist_ok=True)
+    with open(chemin, 'wb') as f:
         f.write(sortie)
-    print(fichier, len(sortie), 'octets')
+    print(os.path.relpath(chemin, SORTIE), len(sortie), 'octets')
 
 
 vehicules = [(i.split('-', 1)[1], i, f, g, p, l, None, 1.0) for i, f, g, p, l in MODELES]
@@ -515,7 +567,8 @@ constructions = [(n, i, f, CONSTRUCTION, p, l, g, e) for n, i, f, g, p, l, e in 
 if SEULS:
     vehicules = [m for m in vehicules if m[1] in SEULS]
     constructions = [m for m in constructions if m[1] in SEULS]
-if vehicules or not SEULS:
-    ecrire(vehicules, 'vehicules.p24v')
+# Un fichier par véhicule : le client ne charge que ceux qu'il affiche.
+for v in vehicules:
+    ecrire([v], os.path.join(SORTIE, 'vehicules', v[0] + '.p24v'))
 if constructions or not SEULS:
-    ecrire(constructions, 'constructions.p24v')
+    ecrire(constructions, os.path.join(SORTIE, 'constructions.p24v'))
