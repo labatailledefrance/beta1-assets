@@ -76,7 +76,7 @@ RUN mkdir -p /opt/lib-sys \
   | xargs -r cp -L -t /opt/lib-sys/ \
  && ls /opt/lib-sys
 
-FROM dhi.io/debian-base:trixie@sha256:80a0897e009a3950d7f3dbe706bc793757a2116152bf8ffeddcb3dff464df0f1
+FROM dhi.io/debian-base:trixie@sha256:91aacc159d3e46e693c01ff59352811352ebf87c9a1ad520e54684ef0fc4f008
 COPY --from=blender /opt/blender /opt/blender
 COPY --from=blender /opt/lib-sys /opt/lib-sys
 COPY --from=construction /opt/assets/assets /opt/assets/assets
