@@ -98,7 +98,12 @@ MODELES = [
     ('lafayette50-sna-suffren', 'sna-suffren.glb', NAVIRE, 6000, 800),
     ('matte0-snle-le-triomphant', 'snle-le-triomphant.glb', NAVIRE, 12000, 1500),
     ('javierfernandez-porte-conteneurs', 'cargo-ship.glb', NAVIRE, 12000, 1500),
+    ('charles-de-gaulle', 'charles_de_gaulle_aircraft_carrier.glb', NAVIRE, 20000, 2500),
 ]
+
+# Nom servi des modèles dont l'id du manifeste n'a pas d'auteur (ids de P-24) ;
+# les autres : l'id sans l'auteur.
+NOMS = {'charles-de-gaulle': 'charles-de-gaulle'}
 
 # Constructions : (nom servi, id du manifeste, fichier, objets gardés ou None,
 # triangles près, triangles loin, éclaircissement de la couleur). Le pack de
@@ -124,6 +129,7 @@ NAVIRES = {
     'lafayette50-sna-suffren': (99.5, 7.3, 0.2, (0.02, 0.02, 0.022), False),
     'matte0-snle-le-triomphant': (138.0, 10.6, None, None, False),
     'javierfernandez-porte-conteneurs': (140.0, 8.0, None, None, True),
+    'charles-de-gaulle': (261.5, 9.4, None, None, False),
 }
 
 # Plancher de triangles d'une pièce réduite ; un rotor garde ses pales
@@ -562,7 +568,7 @@ def ecrire(entrees, chemin):
     print(os.path.relpath(chemin, SORTIE), len(sortie), 'octets')
 
 
-vehicules = [(i.split('-', 1)[1], i, f, g, p, l, None, 1.0) for i, f, g, p, l in MODELES]
+vehicules = [(NOMS.get(i, i.split('-', 1)[1]), i, f, g, p, l, None, 1.0) for i, f, g, p, l in MODELES]
 constructions = [(n, i, f, CONSTRUCTION, p, l, g, e) for n, i, f, g, p, l, e in CONSTRUCTIONS]
 if SEULS:
     vehicules = [m for m in vehicules if m[1] in SEULS]
