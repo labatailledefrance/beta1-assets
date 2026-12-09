@@ -17,7 +17,8 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │   ├── conversion/        textures et sons en Rust, appel de Blender pour les maillages
 │   └── publication.rs     publication complète, servie aux joueurs
 ├── blender/               scripts Blender : véhicules, personnages animés, matériel militaire,
-│                          arbres et effets (feu, fumée) modélisés par le projet
+│                          arbres et effets (feu, fumée) modélisés par le projet, modèles
+│                          provisoires (damier magenta) en attendant un vrai modèle
 ├── essais/                essai de conversion sans Blender et empreintes attendues
 └── Dockerfile             image ghcr.io/labatailledefrance/beta1-assets, Blender compris
 ```
