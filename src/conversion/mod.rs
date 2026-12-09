@@ -4,7 +4,9 @@
 //! - `modeles/` : véhicules en GLB, personnages en `.vat`, arbres en
 //!   `arbres.p24a` et `arbres.p24t` (modélisés par `blender/arbres.py`, sans source), véhicules, aéronefs et navires militaires
 //!   texturés en `vehicules/<nom>.p24v` (un fichier par modèle), constructions en
-//!   `constructions.p24v` (Blender, scripts de `blender/`), `textures.p24t` ;
+//!   `constructions.p24v` (Blender, scripts de `blender/`), `textures.p24t` ; modèles
+//!   provisoires (`blender/provisoires.py`, sans source) en `vehicules/<nom>.p24v`, en
+//!   attendant un vrai modèle ;
 //! - `sons/` : WAV mono 16 bits et deux OGG ;
 //! - `polices/` : VT323, Jersey 10, DotGothic16 et leurs licences ;
 //! - `ATTRIBUTIONS.md`, pour l'écran de crédits.
@@ -116,14 +118,15 @@ pub fn entrees_sans_blender() -> Vec<(&'static str, &'static str)> {
 #[derive(Debug, Clone)]
 pub struct Blender {
     pub executable: PathBuf,
-    /// Dossier de `vehicules.py`, `personnages.py`, `arbres.py`, `militaires.py` et `effets.py`.
+    /// Dossier des scripts Blender ([`SCRIPTS`]).
     pub scripts: PathBuf,
     /// Cache des rendus, adressé par leurs entrées ([`rendus`]) ; aucun : tout est rendu.
     pub cache: Option<PathBuf>,
 }
 
 /// Scripts Blender, dans l'ordre de la conversion.
-pub const SCRIPTS: [&str; 5] = ["vehicules.py", "personnages.py", "arbres.py", "militaires.py", "effets.py"];
+pub const SCRIPTS: [&str; 6] =
+    ["vehicules.py", "personnages.py", "arbres.py", "militaires.py", "effets.py", "provisoires.py"];
 
 fn ecrire(chemin: &Path, contenu: &[u8]) -> Result<(), String> {
     fs::write(chemin, contenu).map_err(|e| format!("{}: {e}", chemin.display()))
