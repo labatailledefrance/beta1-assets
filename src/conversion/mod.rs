@@ -5,7 +5,8 @@
 //!   `arbres.p24a` et `arbres.p24t` (modélisés par `blender/arbres.py`, sans source), véhicules, aéronefs et navires militaires
 //!   texturés en `vehicules/<nom>.p24v` (un fichier par modèle), constructions en
 //!   `constructions.p24v` (Blender, scripts de `blender/`), `textures.p24t` ; modèles
-//!   provisoires (`blender/provisoires.py`, sans source) en `vehicules/<nom>.p24v`, en
+//!   provisoires (`blender/provisoires.py`, sans source) en `vehicules/<nom>.p24v`
+//!   (navires, avions, munitions en vol) et `constructions-provisoires.p24v`, en
 //!   attendant un vrai modèle ;
 //! - `sons/` : WAV mono 16 bits et deux OGG ;
 //! - `polices/` : VT323, Jersey 10, DotGothic16 et leurs licences ;

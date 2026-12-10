@@ -1,21 +1,26 @@
 # Modèles provisoires (E-01), même format que blender/militaires.py : ils
 # bouchent un trou le temps de trouver un vrai modèle, puis disparaissent (une
-# ligne de MODELES à retirer). Navires : modeles/vehicules/<nom>.p24v ;
-# constructions : modeles/constructions-provisoires.p24v, lu par le client en
-# plus de constructions.p24v.
+# ligne de MODELES à retirer). Navires, avions et munitions en vol :
+# modeles/vehicules/<nom>.p24v ; constructions :
+# modeles/constructions-provisoires.p24v, lu par le client en plus de
+# constructions.p24v.
 #
 # Modélisés par le projet, sans source ni IA (CC-BY-SA-4.0) : des volumes
-# simples aux dimensions réelles (navires) ou à celles de l'emprise du
-# catalogue (constructions, mod `base`), qui donnent la silhouette, rien de
-# plus. Leur texture les signale : un damier magenta et d'une teinte de la
-# pièce, projeté sur chaque face selon son axe dominant (répété), pour qu'on ne
-# les prenne jamais pour un asset fini. Marquages (zone de poser, pont d'envol)
-# en couleur unie.
+# simples aux dimensions réelles (navires, avions, munitions) ou à celles de
+# l'emprise du catalogue (constructions, mod `base`), qui donnent la
+# silhouette, rien de plus. Leur texture les signale : un damier magenta et
+# d'une teinte de la pièce, projeté sur chaque face selon son axe dominant
+# (répété), pour qu'on ne les prenne jamais pour un asset fini. Marquages
+# (zone de poser, pont d'envol, croix rouge, bandes des munitions) en couleur
+# unie.
 #
 # Repère et format : ceux de militaires.py (mètres, +X avant ou longueur,
 # +Y gauche, +Z haut ; navires : origine à la flottaison, au milieu de la
-# coque ; constructions : au sol, au centre de l'emprise). Une seule pièce (la
-# caisse), deux niveaux : 0 détaillé (arêtes arrondies), 1 simplifié.
+# coque ; avions et munitions, qui volent : au centre du modèle, le client
+# relevant un avion posé sur ses roues ; constructions : au sol, au centre de
+# l'emprise). Les munitions en vol (bombes, obus) sont du genre avion. Une
+# seule pièce (la caisse), deux niveaux : 0 détaillé (arêtes arrondies), 1
+# simplifié.
 #
 # blender -b --factory-startup -P blender/provisoires.py -- <racine> <sortie> [nom…]
 # (<racine> n'est pas lue ; des noms : seulement ces modèles, pour un essai).
@@ -50,6 +55,10 @@ BETON = (150, 150, 145)
 BLANC = (225, 225, 220)
 NOIR = (30, 32, 34)
 SANGLE = (60, 62, 50)
+GRIS_AVION = (132, 138, 144)
+ROUGE = (180, 35, 35)
+JAUNE = (215, 175, 40)
+CUIVRE = (184, 115, 51)
 
 # ---------------------------------------------------------------------------
 # Géométrie. Chaque fonction de construction reçoit le bmesh et `pres` (niveau
@@ -167,6 +176,86 @@ def grille(bm, x0, x1, y0, y1, nx, ny, hauteur, m=0):
     return [v for l in pts for v in l]
 
 
+def anneaux(bm, sections, m=0):
+    """Volume fermé par sections de même nombre de points, jointes dans l'ordre ;
+    une section d'un seul point est une pointe (nez, ogive). Normales vers
+    l'extérieur ; rend ses sommets."""
+    vs = [[bm.verts.new(p) for p in s] for s in sections]
+    faces = []
+    for a1, a2 in zip(vs, vs[1:]):
+        if len(a1) == 1 or len(a2) == 1:
+            pointe, anneau = (a1[0], a2) if len(a1) == 1 else (a2[0], a1)
+            for j in range(len(anneau)):
+                faces.append(bm.faces.new((pointe, anneau[j], anneau[(j + 1) % len(anneau)])))
+        else:
+            for j in range(len(a1)):
+                k = (j + 1) % len(a1)
+                faces.append(bm.faces.new((a1[j], a2[j], a2[k], a1[k])))
+    for bout in (vs[0], vs[-1]):
+        if len(bout) > 2:
+            faces.append(bm.faces.new(bout))
+    for f in faces:
+        f.material_index = m
+    bmesh.ops.recalc_face_normals(bm, faces=faces)
+    return [v for s in vs for v in s]
+
+
+def fuseau(bm, sections, cotes, m=0, y=0.0):
+    """Corps d'axe X (fuselage, nacelle, bombe, obus) : sections (x, demi-largeur,
+    demi-hauteur, z du centre), elliptiques ; une demi-largeur nulle est une
+    pointe."""
+    s = []
+    for x, ry, rz, zc in sections:
+        if ry == 0:
+            s.append([(x, y, zc)])
+        else:
+            s.append([(x, y + ry * math.cos(2 * math.pi * k / cotes), zc + rz * math.sin(2 * math.pi * k / cotes))
+                      for k in range(cotes)])
+    return anneaux(bm, s, m)
+
+
+def surface(bm, racine, bout, normale, m=0):
+    """Surface portante (aile, dérive, empennage, ailette) au profil en losange :
+    `racine` et `bout` sont (bord d'attaque, bord de fuite, épaisseur), qui suit
+    `normale`."""
+    n = Vector(normale)
+    s = []
+    for ba, bf, ep in (racine, bout):
+        ba, bf = Vector(ba), Vector(bf)
+        c = ba + (bf - ba) * 0.3
+        s.append([ba, c + n * ep / 2, bf, c - n * ep / 2])
+    return anneaux(bm, s, m)
+
+
+def ailettes(bm, x_ba, x_bf, r0, r1, corde_bout, ep, n=4, angle0=45.0, m=0):
+    """`n` ailettes en étoile autour de l'axe X, du corps (rayon r0) à r1 ; bord de
+    fuite droit en x_bf, bord d'attaque en flèche, de x_ba à x_bf + corde_bout."""
+    for k in range(n):
+        a = math.radians(angle0 + 360.0 * k / n)
+        d = Vector((0.0, math.cos(a), math.sin(a)))
+        normale = Vector((0.0, -math.sin(a), math.cos(a)))
+        surface(bm, (Vector((x_ba, 0, 0)) + d * r0, Vector((x_bf, 0, 0)) + d * r0, ep),
+                (Vector((x_bf + corde_bout, 0, 0)) + d * r1, Vector((x_bf, 0, 0)) + d * r1, ep * 0.5), normale, m)
+
+
+def roue(bm, x, y, z, rayon, largeur, cotes=12, m=0):
+    """Roue d'axe Y, centrée en (x, y, z)."""
+    v = cylindre(bm, 0.0, 0.0, -largeur / 2, largeur / 2, rayon, cotes, m)
+    tourner(bm, v, Matrix.Rotation(math.radians(90), 3, 'X'))
+    bmesh.ops.translate(bm, vec=(x, y, z), verts=v)
+    return v
+
+
+def helice(bm, x, y, z, rayon, pales, cotes, m=0):
+    """Hélice d'axe X, plan des pales en x : cône de l'hélice et pales calées."""
+    fuseau(bm, [(x + 0.75, 0, 0, z), (x + 0.3, 0.38, 0.38, z), (x - 0.15, 0.5, 0.5, z)], cotes, m, y)
+    for k in range(pales):
+        v = boite(bm, -0.03, 0.03, -0.17, 0.17, 0.4, rayon, m)
+        tourner(bm, v, Matrix.Rotation(math.radians(35), 3, 'Z'))
+        tourner(bm, v, Matrix.Rotation(2 * math.pi * k / pales, 3, 'X'))
+        bmesh.ops.translate(bm, vec=(x, y, z), verts=v)
+
+
 # ---------------------------------------------------------------------------
 # Navires (dimensions publiques, à vérifier).
 
@@ -240,6 +329,97 @@ def pha_mistral(bm, pres):
         x = -80.0 + k * 30.0
         boite(bm, x - 4.0, x + 4.0, 4.0, 12.0, 15.6, 15.65, m=2)
         boite(bm, x - 3.4, x + 3.4, 4.6, 11.4, 15.65, 15.66, m=0)
+
+
+# ---------------------------------------------------------------------------
+# Avions (dimensions publiques, formes et positions approchées, à vérifier).
+
+
+def a400m(bm, pres):
+    """A400M Atlas : 45,1 m de long, 42,4 m d'envergure, 14,7 m de haut ; aile
+    haute, quatre turbopropulseurs à hélices de huit pales (5,3 m de diamètre),
+    empennage en T, trains principaux dans des carénages latéraux. Modélisé
+    roues au sol, puis centré (origine au centre du modèle)."""
+    c = 16 if pres else 12
+    a = 0.1 if pres else 0.0
+    corps = fuseau(bm, [
+        (22.55, 0, 0, 3.3),
+        (22.2, 0.7, 0.6, 3.35),
+        (21.3, 1.7, 1.6, 3.45),
+        (20.6, 2.1, 2.05, 3.52),
+        (19.5, 2.5, 2.5, 3.6),
+        (17.0, 2.85, 2.85, 3.8),
+        (-8.0, 2.85, 2.85, 3.8),
+        (-13.0, 2.55, 2.35, 4.35),
+        (-18.0, 1.7, 1.45, 5.45),
+        (-21.6, 0.5, 0.45, 6.2),
+        (-21.9, 0, 0, 6.25),
+    ], c)
+    # Vitrage du poste : le haut du nez, en couleur unie.
+    for f in faces_de(corps):
+        centre = f.calc_center_median()
+        if 19.4 < centre.x < 20.7 and centre.z > 4.7:
+            f.material_index = 1
+    # Aile haute, en flèche au bord d'attaque.
+    for s in (-1, 1):
+        surface(bm, ((3.0, 0.0, 6.75), (-3.6, 0.0, 6.75), 0.9), ((-1.9, s * 21.2, 6.55), (-4.5, s * 21.2, 6.55), 0.3),
+                (0, 0, 1))
+    # Nacelles sous l'aile (intérieures, extérieures) et hélices.
+    for y, dx in ((7.3, 0.0), (13.5, -1.43)):
+        for s in (-1, 1):
+            fuseau(bm, [(4.2 + dx, 0.55, 0.6, 6.05), (3.6 + dx, 0.75, 0.85, 6.05), (-1.0 + dx, 0.7, 0.8, 6.15),
+                        (-3.4 + dx, 0.25, 0.25, 6.4)], c, y=s * y)
+            helice(bm, 4.45 + dx, s * y, 6.05, 2.66, 8, c, m=1)
+    # Dérive et empennage horizontal en T.
+    surface(bm, ((-13.2, 0.0, 6.2), (-22.0, 0.0, 6.2), 0.9), ((-18.6, 0.0, 14.5), (-22.55, 0.0, 14.5), 0.4), (0, 1, 0))
+    for s in (-1, 1):
+        surface(bm, ((-17.8, 0.0, 14.5), (-22.4, 0.0, 14.5), 0.4),
+                ((-20.6, s * 9.8, 14.5), (-22.5, s * 9.8, 14.5), 0.15), (0, 0, 1))
+    # Trains principaux : carénages latéraux, trois roues de chaque côté ; train avant.
+    for s in (-1, 1):
+        boite(bm, -4.2, 4.2, *sorted((s * 2.2, s * 3.4)), 0.55, 2.6, arrondi=a)
+        for x in (-2.6, 0.0, 2.6):
+            roue(bm, x, s * 3.05, 0.62, 0.62, 0.45, c, m=1)
+    boite(bm, 16.8, 17.2, -0.12, 0.12, 0.4, 1.3)
+    for y in (-0.3, 0.3):
+        roue(bm, 17.0, y, 0.45, 0.45, 0.3, c, m=1)
+    bmesh.ops.translate(bm, vec=(0.0, 0.0, -14.7 / 2), verts=bm.verts[:])
+
+
+# ---------------------------------------------------------------------------
+# Munitions en vol (dimensions publiques approchées, formes à vérifier).
+
+
+def aasm(bm, pres):
+    """AASM Hammer 250 (SBU-38) : corps de bombe de 250 kg (0,27 m), kit de
+    guidage à l'avant (quatre gouvernes canard), kit d'extension de portée à
+    l'arrière (propulseur, deux ailes, quatre ailettes) ; 3,1 m de long. Bande
+    de marquage (matériau 1) : sa couleur fait la variante. Kits en matériau 2."""
+    c = 16 if pres else 12
+    r = 0.137
+    fuseau(bm, [(0.9, r, r, 0.0), (-1.2, r, r, 0.0)], c)
+    fuseau(bm, [(1.55, 0, 0, 0.0), (1.42, 0.06, 0.06, 0.0), (1.25, 0.11, 0.11, 0.0), (1.0, r + 0.002, r + 0.002, 0.0),
+                (0.85, r + 0.002, r + 0.002, 0.0)], c, m=2)
+    fuseau(bm, [(-1.15, r + 0.002, r + 0.002, 0.0), (-1.45, r + 0.002, r + 0.002, 0.0), (-1.55, 0.09, 0.09, 0.0)], c,
+           m=2)
+    fuseau(bm, [(0.45, r + 0.004, r + 0.004, 0.0), (0.33, r + 0.004, r + 0.004, 0.0)], c, m=1)
+    ailettes(bm, 1.05, 0.88, r, r + 0.11, 0.08, 0.012, m=2)
+    ailettes(bm, -1.18, -1.53, r, r + 0.16, 0.15, 0.016, m=2)
+    ailettes(bm, -0.2, -0.95, r, r + 0.5, 0.3, 0.02, n=2, angle0=0.0, m=2)
+
+
+def obus_155(bm, pres):
+    """Obus de 155 mm explosif : fusée (matériau 2), ogive et corps, bande jaune
+    (matériau 1), ceinture de cuivre (matériau 3), culot ; 0,8 m de long avec sa
+    fusée."""
+    c = 16 if pres else 12
+    r = 0.0775
+    fuseau(bm, [(0.40, 0, 0, 0.0), (0.38, 0.01, 0.01, 0.0), (0.33, 0.024, 0.024, 0.0), (0.27, 0.033, 0.033, 0.0)], c,
+           m=2)
+    fuseau(bm, [(0.28, 0.031, 0.031, 0.0), (0.2, 0.052, 0.052, 0.0), (0.1, 0.07, 0.07, 0.0), (0.02, r, r, 0.0),
+                (-0.36, r, r, 0.0), (-0.40, 0.068, 0.068, 0.0)], c)
+    fuseau(bm, [(0.0, r + 0.001, r + 0.001, 0.0), (-0.04, r + 0.001, r + 0.001, 0.0)], c, m=1)
+    fuseau(bm, [(-0.26, r + 0.0025, r + 0.0025, 0.0), (-0.29, r + 0.0025, r + 0.0025, 0.0)], c, m=3)
 
 
 # ---------------------------------------------------------------------------
@@ -371,14 +551,68 @@ def voile(bm, pres):
             bm.faces.new((a1[k], a1[j], a2[j], a2[k])).material_index = (k // 2) % 2
 
 
+def croix_rouge(bm, x, y, z, cote, normale):
+    """Croix rouge sur fond blanc, carré de `cote` centré en (x, y, z), posé à
+    plat (normale 'Z') ou sur un flanc tourné vers -Y (normale '-Y')."""
+    b, e = cote * 0.75 / 2, cote * 0.25 / 2
+    if normale == 'Z':
+        boite(bm, x - cote / 2, x + cote / 2, y - cote / 2, y + cote / 2, z, z + 0.01, m=2)
+        boite(bm, x - b, x + b, y - e, y + e, z + 0.01, z + 0.02, m=3)
+        boite(bm, x - e, x + e, y - b, y + b, z + 0.01, z + 0.02, m=3)
+    else:
+        boite(bm, x - cote / 2, x + cote / 2, y - 0.03, y, z - cote / 2, z + cote / 2, m=2)
+        boite(bm, x - b, x + b, y - 0.04, y - 0.03, z - e, z + e, m=3)
+        boite(bm, x - e, x + e, y - 0.04, y - 0.03, z - b, z + b, m=3)
+
+
+def hopital_de_campagne(bm, pres):
+    """Hôpital de campagne, 12 × 6 × 3 m : deux conteneurs de 20 pieds bout à
+    bout côté -Y (bloc opératoire), portes aux bouts ; une tente accolée sur
+    leur long côté (soins, lits) ; croix rouges sur le toit et le flanc des
+    conteneurs."""
+    a = 0.04 if pres else 0.0
+    y0, y1 = -2.96, -0.52
+    for x0, x1, xp in ((-5.96, -0.03, -6.0), (0.03, 5.96, 5.96)):
+        boite(bm, x0, x1, y0, y1, 0.0, 2.59, arrondi=a)
+        boite(bm, xp, xp + 0.04, y0 + 0.1, y1 - 0.1, 0.1, 2.49, m=4)
+        xc = (x0 + x1) / 2
+        croix_rouge(bm, xc, (y0 + y1) / 2, 2.59, 1.8, 'Z')
+        croix_rouge(bm, xc, y0, 1.35, 1.6, '-Y')
+    # Tente : parois de 1,8 m, toit à deux pans, faîtage dans la longueur, porte au bout.
+    yt0, yt1 = -0.52, 3.0
+    boite(bm, -5.6, 5.6, yt0, yt1, 0.0, 1.8, m=1, arrondi=a)
+    v = loft(bm, [(-5.6, (yt1 - yt0) / 2, 0.0, 1.8, 3.0), (5.6, (yt1 - yt0) / 2, 0.0, 1.8, 3.0)], m=1)
+    bmesh.ops.translate(bm, vec=(0.0, (yt0 + yt1) / 2, 0.0), verts=v)
+    boite(bm, 5.6, 5.64, 0.5, 2.0, 0.0, 1.9, m=4)
+
+
+def emplacement(bm, pres, longueur, largeur, trait):
+    """Emplacement d'avion, au ras du sol : dalle, cadre et axe de guidage jaunes,
+    barre d'arrêt en travers de l'axe, vers l'avant (+X)."""
+    lx, ly, t = longueur / 2, largeur / 2, trait
+    boite(bm, -lx, lx, -ly, ly, 0.0, 0.04)
+    z0, z1 = 0.04, 0.06
+    for x0, x1, y0, y1 in ((-lx + t, lx - t, -ly + t, -ly + 2 * t), (-lx + t, lx - t, ly - 2 * t, ly - t),
+                           (-lx + t, -lx + 2 * t, -ly + t, ly - t), (lx - 2 * t, lx - t, -ly + t, ly - t),
+                           (-lx + 3 * t, lx - 3 * t, -t / 2, t / 2),
+                           (0.45 * lx - t / 2, 0.45 * lx + t / 2, -0.2 * ly, 0.2 * ly)):
+        boite(bm, x0, x1, y0, y1, z0, z1, m=1)
+
+
 # (nom servi, genre, fichier de sortie, construction, côté d'une case du
 # damier (m), matériaux : ('damier', teinte) ou ('unie', couleur)).
-NAVIRES = 'vehicules/{}.p24v'
+VEHICULES = 'vehicules/{}.p24v'
 CONSTRUCTIONS = 'constructions-provisoires.p24v'
 MODELES = [
-    ('eda-r', NAVIRE, NAVIRES, eda_r, 1.0, [('damier', GRIS_MARINE)]),
-    ('pha-mistral', NAVIRE, NAVIRES, pha_mistral, 4.0,
+    ('eda-r', NAVIRE, VEHICULES, eda_r, 1.0, [('damier', GRIS_MARINE)]),
+    ('pha-mistral', NAVIRE, VEHICULES, pha_mistral, 4.0,
      [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', BLANC)]),
+    ('a400m', AVION, VEHICULES, a400m, 1.0, [('damier', GRIS_AVION), ('unie', NOIR)]),
+    ('aasm-hammer', AVION, VEHICULES, aasm, 0.05, [('damier', OLIVE), ('unie', JAUNE), ('damier', GRIS_AVION)]),
+    ('aasm-hammer-incendiaire', AVION, VEHICULES, aasm, 0.05,
+     [('damier', OLIVE), ('unie', ROUGE), ('damier', GRIS_AVION)]),
+    ('obus-155-explosif', AVION, VEHICULES, obus_155, 0.02,
+     [('damier', OLIVE), ('unie', JAUNE), ('unie', METAL), ('unie', CUIVRE)]),
     ('sacs-de-sable', CONSTRUCTION, CONSTRUCTIONS, sacs_de_sable, 0.25, [('damier', KAKI)]),
     ('reseau-barbeles', CONSTRUCTION, CONSTRUCTIONS, reseau_barbeles, 0.25, [('damier', METAL)]),
     ('tente', CONSTRUCTION, CONSTRUCTIONS, tente, 0.5, [('damier', OLIVE), ('unie', SANGLE)]),
@@ -392,6 +626,12 @@ MODELES = [
     ('plateforme-largage-lourd-vide', CONSTRUCTION, CONSTRUCTIONS, lambda bm, p: plateforme(bm, p, False), 0.5,
      [('damier', METAL), ('unie', KAKI)]),
     ('voile-largage', CONSTRUCTION, CONSTRUCTIONS, voile, 1.0, [('damier', OLIVE), ('unie', OLIVE)]),
+    ('hopital-de-campagne', CONSTRUCTION, CONSTRUCTIONS, hopital_de_campagne, 0.5,
+     [('damier', KAKI), ('damier', OLIVE), ('unie', BLANC), ('unie', ROUGE), ('unie', SANGLE)]),
+    ('emplacement-avion', CONSTRUCTION, CONSTRUCTIONS, lambda bm, p: emplacement(bm, p, 17.0, 11.0, 0.25), 1.0,
+     [('damier', BETON), ('unie', JAUNE)]),
+    ('emplacement-avion-gros-porteur', CONSTRUCTION, CONSTRUCTIONS,
+     lambda bm, p: emplacement(bm, p, 48.0, 46.0, 0.5), 2.0, [('damier', BETON), ('unie', JAUNE)]),
 ]
 
 # ---------------------------------------------------------------------------
