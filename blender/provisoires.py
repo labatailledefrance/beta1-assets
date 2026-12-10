@@ -1,12 +1,12 @@
 # Modèles provisoires (E-01), même format que blender/militaires.py : ils
 # bouchent un trou le temps de trouver un vrai modèle, puis disparaissent (une
-# ligne de MODELES à retirer). Navires, avions et munitions en vol :
-# modeles/vehicules/<nom>.p24v ; constructions :
+# ligne de MODELES à retirer). Véhicules terrestres, navires, avions et
+# munitions en vol : modeles/vehicules/<nom>.p24v ; constructions :
 # modeles/constructions-provisoires.p24v, lu par le client en plus de
 # constructions.p24v.
 #
 # Modélisés par le projet, sans source ni IA (CC-BY-SA-4.0) : des volumes
-# simples aux dimensions réelles (navires, avions, munitions) ou à celles de
+# simples aux dimensions réelles (véhicules, navires, avions, munitions) ou à celles de
 # l'emprise du catalogue (constructions, mod `base`), qui donnent la
 # silhouette, rien de plus. Leur texture les signale : un damier magenta et
 # d'une teinte de la pièce, projeté sur chaque face selon son axe dominant
@@ -15,12 +15,12 @@
 # unie.
 #
 # Repère et format : ceux de militaires.py (mètres, +X avant ou longueur,
-# +Y gauche, +Z haut ; navires : origine à la flottaison, au milieu de la
-# coque ; avions et munitions, qui volent : au centre du modèle, le client
-# relevant un avion posé sur ses roues ; constructions : au sol, au centre de
-# l'emprise). Les munitions en vol (bombes, obus) sont du genre avion. Une
-# seule pièce (la caisse), deux niveaux : 0 détaillé (arêtes arrondies), 1
-# simplifié.
+# +Y gauche, +Z haut ; véhicules terrestres : au sol, au centre de la caisse ;
+# navires : à la flottaison, au milieu de la coque ; avions et munitions, qui
+# volent : au centre du modèle, le client relevant un avion posé sur ses roues ;
+# constructions : au sol, au centre de l'emprise). Les munitions en vol (bombes,
+# obus) sont du genre avion. Une seule pièce (la caisse), deux niveaux : 0
+# détaillé (arêtes arrondies), 1 simplifié.
 #
 # blender -b --factory-startup -P blender/provisoires.py -- <racine> <sortie> [nom…]
 # (<racine> n'est pas lue ; des noms : seulement ces modèles, pour un essai).
@@ -254,6 +254,76 @@ def helice(bm, x, y, z, rayon, pales, cotes, m=0):
         tourner(bm, v, Matrix.Rotation(math.radians(35), 3, 'Z'))
         tourner(bm, v, Matrix.Rotation(2 * math.pi * k / pales, 3, 'X'))
         bmesh.ops.translate(bm, vec=(x, y, z), verts=v)
+
+
+# ---------------------------------------------------------------------------
+# Véhicules terrestres (dimensions publiques, formes approchées, à vérifier) : au sol, au
+# centre de la caisse.
+
+
+def vitrage(verts, x0, x1, z0, m=1):
+    """Faces des sommets `verts` dont le centre est entre x0 et x1 et au-dessus de z0 : en
+    matériau `m` (pare-brise d'une caisse faite par loft)."""
+    for f in faces_de(verts):
+        c = f.calc_center_median()
+        if x0 < c.x < x1 and c.z > z0:
+            f.material_index = m
+
+
+def vbl(bm, pres):
+    """VBL : 3,8 m de long, 2,0 m de large, 1,7 m de haut à la caisse ; 4 × 4, capot bas à
+    l'avant, pare-brise incliné, tourelleau et mitrailleuse sur le toit."""
+    c = 16 if pres else 10
+    caisse = loft(bm, [(-1.9, 0.9, 0.85, 0.45, 1.7), (0.55, 0.95, 0.85, 0.45, 1.7), (1.25, 0.95, 0.9, 0.45, 1.15),
+                       (1.9, 0.9, 0.85, 0.5, 1.0)])
+    vitrage(caisse, 0.6, 1.2, 1.2)
+    for x in (-1.25, 1.25):
+        for y in (-0.85, 0.85):
+            roue(bm, x, y, 0.42, 0.42, 0.3, c, m=1)
+    # Tourelleau, bouclier et mitrailleuse.
+    cylindre(bm, -0.3, 0.0, 1.7, 1.85, 0.45, c)
+    boite(bm, 0.05, 0.12, -0.3, 0.3, 1.85, 2.15)
+    boite(bm, -0.4, 0.9, -0.04, 0.04, 1.98, 2.06, m=1)
+
+
+def serval(bm, pres):
+    """Serval VPB : 6,0 m de long, 2,5 m de large, 2,5 m de haut à la caisse ; 4 × 4, caisse
+    en V, cabine avancée, tourelleau téléopéré et sa mitrailleuse sur le toit."""
+    c = 16 if pres else 10
+    caisse = loft(bm, [(-3.0, 0.8, 1.2, 0.6, 2.5), (1.6, 0.8, 1.2, 0.6, 2.5), (2.4, 0.8, 1.2, 0.6, 1.6),
+                       (3.0, 0.75, 1.1, 0.7, 1.3)])
+    vitrage(caisse, 1.65, 2.35, 1.7)
+    for x in (-1.9, 1.9):
+        for y in (-1.0, 1.0):
+            roue(bm, x, y, 0.55, 0.55, 0.45, c, m=1)
+    # Tourelleau téléopéré : socle, boîtier des capteurs, mitrailleuse.
+    boite(bm, -0.9, -0.1, -0.35, 0.35, 2.5, 2.85, arrondi=0.04 if pres else 0.0)
+    boite(bm, -0.3, -0.05, 0.35, 0.55, 2.6, 2.85, m=1)
+    boite(bm, -0.2, 0.9, -0.04, 0.04, 2.7, 2.78, m=1)
+
+
+def lru(bm, pres):
+    """LRU : 7,0 m de long, 3,0 m de large, 2,6 m de haut ; chenillé, cabine blindée à
+    l'avant, lanceur au repos à l'arrière : deux conteneurs de six roquettes, bouches vers
+    l'avant."""
+    a = 0.05 if pres else 0.0
+    # Chenilles, caisse entre elles, garde-boue.
+    for s in (-1, 1):
+        boite(bm, -3.4, 3.3, *sorted((s * 1.0, s * 1.48)), 0.0, 0.85, m=1, arrondi=0.25 if pres else 0.0)
+    boite(bm, -3.4, 3.4, -1.0, 1.0, 0.4, 1.2, arrondi=a)
+    boite(bm, -3.5, 3.5, -1.5, 1.5, 0.85, 1.0, arrondi=a)
+    # Cabine blindée.
+    cabine = loft(bm, [(1.8, 1.4, 1.35, 1.0, 2.25), (3.0, 1.4, 1.35, 1.0, 2.25), (3.5, 1.4, 1.3, 1.0, 1.6)])
+    vitrage(cabine, 3.05, 3.45, 1.7)
+    # Lanceur : tourelle basse, puis le caisson des deux conteneurs.
+    boite(bm, -3.4, 1.6, -1.35, 1.35, 1.0, 1.4, arrondi=a)
+    boite(bm, -3.3, 1.5, -1.3, 1.3, 1.45, 2.6, arrondi=a)
+    # Bouches des tubes : deux conteneurs de deux rangées de trois.
+    for y0 in (-1.2, 0.1):
+        for i in range(3):
+            for j in range(2):
+                y, z = y0 + 0.18 + i * 0.37, 1.75 + j * 0.5
+                boite(bm, 1.5, 1.53, y - 0.14, y + 0.14, z - 0.14, z + 0.14, m=1)
 
 
 # ---------------------------------------------------------------------------
@@ -608,6 +678,9 @@ MODELES = [
     ('pha-mistral', NAVIRE, VEHICULES, pha_mistral, 4.0,
      [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', BLANC)]),
     ('a400m', AVION, VEHICULES, a400m, 1.0, [('damier', GRIS_AVION), ('unie', NOIR)]),
+    ('vbl', TERRESTRE, VEHICULES, vbl, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
+    ('serval-vpb', TERRESTRE, VEHICULES, serval, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
+    ('lru', TERRESTRE, VEHICULES, lru, 0.5, [('damier', OLIVE), ('unie', NOIR)]),
     ('aasm-hammer', AVION, VEHICULES, aasm, 0.05, [('damier', OLIVE), ('unie', JAUNE), ('damier', GRIS_AVION)]),
     ('aasm-hammer-incendiaire', AVION, VEHICULES, aasm, 0.05,
      [('damier', OLIVE), ('unie', ROUGE), ('damier', GRIS_AVION)]),
