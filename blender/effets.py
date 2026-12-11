@@ -1,14 +1,18 @@
 # Effets (A-06, E-01) -> modeles/effets.p24t, lu par le client : planches animées
-# (flipbooks) de flammes et de fumée, rendues depuis deux simulations Mantaflow.
+# (flipbooks) de flammes, de fumée et d'explosion, rendues depuis trois simulations
+# Mantaflow.
 #
 # Le projet rend lui-même ses effets (pas d'IA, pas d'asset tiers) : une
-# simulation de feu, une de fumée, cuites puis rendues par Cycles en vue de
-# côté orthographique. Chaque planche boucle : les images de la fin se fondent
-# dans celles du début.
+# simulation de feu, une de fumée et une d'explosion, cuites puis rendues par
+# Cycles en vue de côté orthographique. Les planches de flammes et de fumée
+# bouclent : les images de la fin se fondent dans celles du début. Celle de
+# l'explosion se joue une fois : boule de feu, puis fumée qui monte.
 #
-#   couches 0 à N-1   : flamme seule, émission sur fond noir ; RGB = couleur,
-#                       A = intensité (le client l'ajoute à l'image) ;
-#   couches N à 2N-1  : fumée seule, éclairée ; RGB = couleur, A = opacité.
+#   couches 0 à N-1         : flamme seule, émission sur fond noir ; RGB = couleur,
+#                             A = intensité (le client l'ajoute à l'image) ;
+#   couches N à 2N-1        : fumée seule, éclairée ; RGB = couleur, A = opacité ;
+#   couches 2N à 2N+M-1     : flammes de l'explosion (comme la flamme) ;
+#   couches 2N+M à 2N+2M-1  : fumée de l'explosion (comme la fumée).
 #
 # Format (petit-boutiste) : b'P24T', u32 côté, u32 nombre de couches, puis pour
 # chaque couche ses mipmaps RGBA 8 bits (sRGB), du côté à 1 px.
@@ -30,6 +34,9 @@ DEBUT_FUMEE = 150
 FIN = DEBUT_FUMEE + N + FONDU
 RESOLUTION = 80     # cases du domaine sur son plus grand côté
 ECHANTILLONS = 48
+M = 32              # images de la planche d'explosion (jouée une fois)
+PAS = 3             # images de la simulation entre deux images de l'explosion
+FIN_EXPLOSION = 2 + M * PAS
 
 
 def scene_vide():
@@ -99,10 +106,10 @@ def camera(centre_z, champ):
     bpy.context.scene.camera = cam
 
 
-def rendre(dossier, debut):
+def rendre(dossier, debut, n=N + FONDU, pas=1):
     sc = bpy.context.scene
     images = []
-    for k in range(debut, debut + N + FONDU):
+    for k in range(debut, debut + n * pas, pas):
         sc.frame_set(k)
         sc.render.filepath = os.path.join(dossier, f'{k:04d}.exr')
         bpy.ops.render.render(write_still=True)
@@ -136,8 +143,20 @@ def flamme(travail):
     d.beta = 1.5
     source(0.45, 'FIRE', fuel_amount=1.2)
     cuire(dom)
-    # Émission seule, lue dans l'attribut « flame » : rampe du rouge sombre au jaune pâle.
-    mat = bpy.data.materials.new('flamme')
+    dom.data.materials.append(materiau_flamme('flamme'))
+    bpy.context.scene.world.color = (0, 0, 0)
+    bpy.context.scene.render.film_transparent = False
+    camera(1.6, 3.2)
+    images = boucler(rendre(os.path.join(travail, 'flamme'), DEBUT_FLAMME))
+    # Le cache de la simulation n'est plus utile : place pour celui de la fumée.
+    shutil.rmtree(os.path.join(travail, 'cache-flamme'), ignore_errors=True)
+    shutil.rmtree(os.path.join(travail, 'flamme'), ignore_errors=True)
+    return intensite(images)
+
+
+def materiau_flamme(nom):
+    """Émission seule, lue dans l'attribut « flame » : rampe du rouge sombre au jaune pâle."""
+    mat = bpy.data.materials.new(nom)
     mat.use_nodes = True
     nt = mat.node_tree
     nt.nodes.clear()
@@ -161,15 +180,11 @@ def flamme(travail):
     nt.links.new(attr.outputs['Fac'], fois.inputs[0])
     nt.links.new(fois.outputs[0], vol.inputs['Emission Strength'])
     nt.links.new(vol.outputs[0], sortie.inputs['Volume'])
-    dom.data.materials.append(mat)
-    bpy.context.scene.world.color = (0, 0, 0)
-    bpy.context.scene.render.film_transparent = False
-    camera(1.6, 3.2)
-    images = boucler(rendre(os.path.join(travail, 'flamme'), DEBUT_FLAMME))
-    # Le cache de la simulation n'est plus utile : place pour celui de la fumée.
-    shutil.rmtree(os.path.join(travail, 'cache-flamme'), ignore_errors=True)
-    shutil.rmtree(os.path.join(travail, 'flamme'), ignore_errors=True)
-    # Intensité dans l'alpha, couleur ramenée à pleine intensité (le client multiplie).
+    return mat
+
+
+def intensite(images):
+    """Intensité dans l'alpha, couleur ramenée à pleine intensité (le client multiplie)."""
     sortie_ = []
     for px in images:
         rgb = np.clip(px[..., :3], 0.0, 1.0)
@@ -187,7 +202,25 @@ def fumee(travail):
     d.beta = 0.9
     source(0.45, 'SMOKE', density=1.0, temperature=1.2)
     cuire(dom)
-    mat = bpy.data.materials.new('fumee')
+    dom.data.materials.append(materiau_fumee('fumee'))
+    eclairer()
+    camera(1.6, 3.2)
+    images = boucler(rendre(os.path.join(travail, 'fumee'), DEBUT_FUMEE))
+    shutil.rmtree(os.path.join(travail, 'cache-fumee'), ignore_errors=True)
+    shutil.rmtree(os.path.join(travail, 'fumee'), ignore_errors=True)
+    return images
+
+
+def eclairer():
+    """Soleil et ciel de la fumée, fond transparent."""
+    bpy.ops.object.light_add(type='SUN', rotation=(0.8, 0.3, 0.9))
+    bpy.context.object.data.energy = 4.0
+    bpy.context.scene.world.color = (0.35, 0.36, 0.38)
+    bpy.context.scene.render.film_transparent = True
+
+
+def materiau_fumee(nom):
+    mat = bpy.data.materials.new(nom)
     mat.use_nodes = True
     nt = mat.node_tree
     vol = next(n for n in nt.nodes if n.type == 'PRINCIPLED_VOLUME') if any(
@@ -200,13 +233,58 @@ def fumee(travail):
     vol.inputs['Color'].default_value = (0.7, 0.68, 0.65, 1)
     vol.inputs['Anisotropy'].default_value = 0.3
     nt.links.new(vol.outputs[0], sortie.inputs['Volume'])
-    dom.data.materials.append(mat)
-    bpy.ops.object.light_add(type='SUN', rotation=(0.8, 0.3, 0.9))
-    bpy.context.object.data.energy = 4.0
-    bpy.context.scene.world.color = (0.35, 0.36, 0.38)
-    bpy.context.scene.render.film_transparent = True
-    camera(1.6, 3.2)
-    return boucler(rendre(os.path.join(travail, 'fumee'), DEBUT_FUMEE))
+    return mat
+
+
+def explosion(travail):
+    """Boule de feu brève, puis fumée qui monte : (flammes, fumée), M images chacune."""
+    sc = scene_vide()
+    sc.frame_end = FIN_EXPLOSION
+    dom, d = domaine(os.path.join(travail, 'cache-explosion'), 3.0, (2.4, 2.4, 3.0))
+    d.cache_frame_end = FIN_EXPLOSION
+    d.vorticity = 0.25
+    d.burning_rate = 0.9
+    d.flame_smoke = 2.0
+    d.flame_vorticity = 0.8
+    d.flame_ignition = 1.1
+    d.flame_max_temp = 2.5
+    d.alpha = 0.2
+    d.beta = 1.6
+    # Souffle : une sphère de combustible chaud, projetée vers l'extérieur, quelques images.
+    bpy.ops.mesh.primitive_ico_sphere_add(radius=0.55, subdivisions=3, location=(0, 0, 0.6))
+    s = bpy.context.object
+    f = s.modifiers.new('fluide', 'FLUID')
+    f.fluid_type = 'FLOW'
+    fs = f.flow_settings
+    fs.flow_type = 'BOTH'
+    fs.flow_behavior = 'INFLOW'
+    fs.flow_source = 'MESH'
+    fs.surface_distance = 0.3
+    fs.fuel_amount = 4.0
+    fs.temperature = 4.0
+    fs.density = 1.5
+    fs.use_initial_velocity = True
+    fs.velocity_normal = 14.0
+    fs.use_inflow = True
+    fs.keyframe_insert('use_inflow', frame=1)
+    fs.keyframe_insert('use_inflow', frame=4)
+    fs.use_inflow = False
+    fs.keyframe_insert('use_inflow', frame=5)
+    s.hide_render = True
+    cuire(dom)
+    # Flammes : émission seule sur fond noir.
+    dom.data.materials.append(materiau_flamme('explosion-flamme'))
+    sc.world.color = (0, 0, 0)
+    sc.render.film_transparent = False
+    camera(3.0, 6.0)
+    feu = intensite(rendre(os.path.join(travail, 'explosion-flamme'), 2, M, PAS))
+    # Fumée : éclairée, fond transparent.
+    dom.data.materials.clear()
+    dom.data.materials.append(materiau_fumee('explosion-fumee'))
+    eclairer()
+    fum = rendre(os.path.join(travail, 'explosion-fumee'), 2, M, PAS)
+    shutil.rmtree(os.path.join(travail, 'cache-explosion'), ignore_errors=True)
+    return feu + fum
 
 
 def srgb(lin):
@@ -241,7 +319,7 @@ def ecrire(couches, chemin):
 
 travail = tempfile.mkdtemp(prefix='effets-')
 try:
-    couches = flamme(travail) + fumee(travail)
+    couches = flamme(travail) + fumee(travail) + explosion(travail)
     ecrire(couches, os.path.join(SORTIE, 'effets.p24t'))
     print(f'effets : {len(couches)} couches de {COTE} px')
 finally:
