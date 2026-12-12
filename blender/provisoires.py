@@ -656,6 +656,29 @@ def hopital_de_campagne(bm, pres):
     boite(bm, 5.6, 5.64, 0.5, 2.0, 0.0, 1.9, m=4)
 
 
+def incinerateur(bm, pres):
+    """Incinérateur de campagne à rideau d'air, 8 × 4 × 2,5 m : caisson ouvert
+    en haut le long de l'axe (parois épaisses, cendres au fond), collecteur
+    d'air sur le bord du rideau ; soufflante et moteur au bout +X, conduit
+    jusqu'au collecteur, cheminée d'échappement."""
+    a = 0.04 if pres else 0.0
+    x0, x1, y0, y1, h, e = -4.0, 2.4, -2.0, 2.0, 2.2, 0.3
+    boite(bm, x0, x1, y0, y1, 0.0, 0.25, arrondi=a)
+    boite(bm, x0, x1, y0, y0 + e, 0.25, h, arrondi=a)
+    boite(bm, x0, x1, y1 - e, y1, 0.25, h, arrondi=a)
+    boite(bm, x0, x0 + e, y0 + e, y1 - e, 0.25, h, arrondi=a)
+    boite(bm, x1 - e, x1, y0 + e, y1 - e, 0.25, h, arrondi=a)
+    boite(bm, x0 + e, x1 - e, y0 + e, y1 - e, 0.25, 0.5, m=1)
+    if pres:
+        # Tas de cendres et de braises éteintes, en buttes.
+        for x, y, r in ((-2.6, -0.4, 0.6), (-0.9, 0.5, 0.7), (0.8, -0.3, 0.5)):
+            boite(bm, x - r, x + r, y - r * 0.8, y + r * 0.8, 0.5, 0.75, m=1, arrondi=0.15)
+    boite(bm, x0 + 0.2, x1 - 0.2, y1 - 0.55, y1, h, h + 0.25, m=2, arrondi=a)
+    boite(bm, 2.55, 4.0, -1.3, 1.3, 0.0, 1.5, m=2, arrondi=a)
+    boite(bm, 2.4, 2.9, 1.25, 1.75, 0.6, h + 0.2, m=2)
+    cylindre(bm, 3.6, -0.9, 1.5, 2.5, 0.09, 8 if pres else 6, m=3)
+
+
 def emplacement(bm, pres, longueur, largeur, trait):
     """Emplacement d'avion, au ras du sol : dalle, cadre et axe de guidage jaunes,
     barre d'arrêt en travers de l'axe, vers l'avant (+X)."""
@@ -701,6 +724,8 @@ MODELES = [
     ('voile-largage', CONSTRUCTION, CONSTRUCTIONS, voile, 1.0, [('damier', OLIVE), ('unie', OLIVE)]),
     ('hopital-de-campagne', CONSTRUCTION, CONSTRUCTIONS, hopital_de_campagne, 0.5,
      [('damier', KAKI), ('damier', OLIVE), ('unie', BLANC), ('unie', ROUGE), ('unie', SANGLE)]),
+    ('incinerateur', CONSTRUCTION, CONSTRUCTIONS, incinerateur, 0.5,
+     [('damier', METAL), ('unie', NOIR), ('damier', OLIVE), ('unie', NOIR)]),
     ('emplacement-avion', CONSTRUCTION, CONSTRUCTIONS, lambda bm, p: emplacement(bm, p, 17.0, 11.0, 0.25), 1.0,
      [('damier', BETON), ('unie', JAUNE)]),
     ('emplacement-avion-gros-porteur', CONSTRUCTION, CONSTRUCTIONS,
