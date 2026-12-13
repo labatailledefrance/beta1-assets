@@ -34,7 +34,7 @@ pub const ENTREES: [(&str, &str); 17] = [
 ];
 
 /// Mono, en flottants dans [-1, 1], rééchantillonné à 44,1 kHz (plus proche voisin).
-fn lire(chemin: &Path) -> Result<Vec<f64>, String> {
+pub(crate) fn lire(chemin: &Path) -> Result<Vec<f64>, String> {
     let w = wav::lire(chemin)?;
     let (v, e): (Vec<i64>, f64) = if w.largeur == 2 {
         (w.donnees.as_chunks::<2>().0.iter().map(|o| i64::from(i16::from_le_bytes(*o))).collect(), 32768.0)
@@ -64,23 +64,23 @@ fn lire(chemin: &Path) -> Result<Vec<f64>, String> {
     Ok((0..n2).map(|i| m[(m.len() - 1).min((i as f64 * r / f64::from(R)) as usize)]).collect())
 }
 
-fn crete(v: &[f64]) -> f64 {
+pub(crate) fn crete(v: &[f64]) -> f64 {
     v.iter().fold(0.0f64, |p, x| if x.abs() > p { x.abs() } else { p })
 }
 
-fn encoder(v: &[f64], niveau: f64) -> Vec<u8> {
+pub(crate) fn encoder(v: &[f64], niveau: f64) -> Vec<u8> {
     let p = crete(v);
     let p = if p == 0.0 { 1.0 } else { p };
     let e: Vec<i16> = v.iter().map(|x| (x / p * niveau * 32767.0) as i16).collect();
     wav::encoder(&e, R)
 }
 
-fn vitesse(v: &[f64], k: f64) -> Vec<f64> {
+pub(crate) fn vitesse(v: &[f64], k: f64) -> Vec<f64> {
     (0..(v.len() as f64 / k) as usize).map(|i| v[(i as f64 * k) as usize]).collect()
 }
 
 /// Garde `t` secondes, avec un fondu quadratique sur les derniers 40 %.
-fn coupe(v: &[f64], t: f64) -> Vec<f64> {
+pub(crate) fn coupe(v: &[f64], t: f64) -> Vec<f64> {
     let n = (t * f64::from(R)) as usize;
     let v = &v[..n.min(v.len())];
     let f = v.len().min((0.4 * n as f64) as usize);
@@ -91,7 +91,7 @@ fn coupe(v: &[f64], t: f64) -> Vec<f64> {
 }
 
 /// Débuts des coups de feu : dépassement de la moitié de la crête, espacés d'au moins `mini` s.
-fn coups(v: &[f64], mini: f64) -> Vec<usize> {
+pub(crate) fn coups(v: &[f64], mini: f64) -> Vec<usize> {
     let p = crete(v);
     let mut out = Vec::new();
     let mut der = -(i64::from(R) * 9);
@@ -105,7 +105,7 @@ fn coups(v: &[f64], mini: f64) -> Vec<usize> {
     out
 }
 
-fn depuis(v: &[f64], i: usize) -> &[f64] {
+pub(crate) fn depuis(v: &[f64], i: usize) -> &[f64] {
     &v[i.min(v.len())..]
 }
 

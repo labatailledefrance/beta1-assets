@@ -8,13 +8,17 @@
 //!   provisoires (`blender/provisoires.py`, sans source) en `vehicules/<nom>.p24v`
 //!   (navires, avions, munitions en vol) et `constructions-provisoires.p24v`, en
 //!   attendant un vrai modèle ;
-//! - `sons/` : WAV mono 16 bits et deux OGG ;
+//! - `sons/` : WAV mono 16 bits et deux OGG, et les sons provisoires ;
+//! - `icones/` : icônes provisoires (PNG) ; `modeles/effets-provisoires.p24t` et
+//!   `modeles/textures-provisoires.p24t` : planches et textures provisoires
+//!   ([`provisoires`], depuis `inventaire.toml`) ;
 //! - `polices/` : VT323, Jersey 10, DotGothic16 et leurs licences ;
 //! - `ATTRIBUTIONS.md`, pour l'écran de crédits.
 //!
 //! Blender ne sert qu'aux maillages et aux animations ; le reste est en Rust.
 
 pub mod mt;
+pub mod provisoires;
 pub mod rendus;
 pub mod sons;
 pub mod textures;
@@ -25,6 +29,7 @@ use std::path::{Path, PathBuf};
 use std::process::Command;
 
 use crate::attributions;
+use crate::inventaire::Inventaire;
 use crate::manifeste::Asset;
 
 /// Modèles lus par les scripts Blender (id du manifeste, fichier).
@@ -156,6 +161,9 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     println!("grain du sol : {} couches", textures::SOL.len());
     let s = sons::convertir(racine, &sortie.join("sons"))?;
     println!("sons : {} fichiers", s.len());
+    let inventaire = Inventaire::charger().map_err(|e| e.join("\n"))?;
+    let p = provisoires::convertir(racine, sortie, &inventaire)?;
+    println!("provisoires (sons, icônes, effets, textures) : {p} fichiers");
     for (id, nom, but) in POLICES {
         fs::copy(racine.join(id).join(nom), polices.join(but)).map_err(|e| format!("{id}/{nom}: {e}"))?;
     }
