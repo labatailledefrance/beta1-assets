@@ -723,5 +723,6 @@ textures = [
 polices = [
   { id = "vt323", titre = "VT323 (interface)", priorite = 1, etat = "integre" },
   { id = "jersey10", titre = "Jersey 10 (titres)", priorite = 1, etat = "integre" },
+  { id = "opendyslexic", titre = "OpenDyslexic (option d'accessibilité pour la dyslexie)", priorite = 1, etat = "integre" },
   { id = "dotgothic16", titre = "DotGothic16 (clients d'avant)", priorite = 1, etat = "integre" },
 ]

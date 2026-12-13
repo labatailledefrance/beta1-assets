@@ -77,6 +77,7 @@ Fichier généré depuis `manifeste.toml` (`cargo run -- attributions --ecrire`)
 | [DotGothic16](https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/dotgothic16) | The DotGothic16 Project Authors (Fontworks) | [OFL-1.1](https://openfontlicense.org/) | aucune |
 | [VT323](https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/vt323) | The VT323 Project Authors | [OFL-1.1](https://openfontlicense.org/) | aucune |
 | [Jersey 10](https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/jersey10) | The Soft Type Project Authors | [OFL-1.1](https://openfontlicense.org/) | aucune |
+| [OpenDyslexic](https://github.com/antijingoist/opendyslexic/tree/1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7) | Abbie Gonzalez | [OFL-1.1](https://openfontlicense.org/) | aucune |
 | [Gunshot Sounds](https://opengameart.org/content/gunshot-sounds) | Tabasco (Vincent Sevedge) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | coups isolés (SKS, Mosin-Nagant), mono, hauteur changée (remarque : l'archive de 2009 porte une mention CC-BY 3.0 ; publiée par l'auteur en CC0 en 2010) |
 | [Explosion](https://opengameart.org/content/explosion-0) | TinyWorlds | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | ralentie, mélangée |
 | [Muffled Distant Explosion](https://opengameart.org/content/muffled-distant-explosion) | NenadSimic | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mélangée |
