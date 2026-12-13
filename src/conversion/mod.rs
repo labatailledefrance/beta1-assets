@@ -12,7 +12,7 @@
 //! - `icones/` : icônes provisoires (PNG) ; `modeles/effets-provisoires.p24t` et
 //!   `modeles/textures-provisoires.p24t` : planches et textures provisoires
 //!   ([`provisoires`], depuis `inventaire.toml`) ;
-//! - `polices/` : VT323, Jersey 10, DotGothic16 et leurs licences ;
+//! - `polices/` : VT323, Jersey 10, OpenDyslexic, DotGothic16 et leurs licences ;
 //! - `ATTRIBUTIONS.md`, pour l'écran de crédits.
 //!
 //! Blender ne sert qu'aux maillages et aux animations ; le reste est en Rust.
@@ -90,15 +90,17 @@ pub const ENTREES_BLENDER: [(&str, &str); 51] = [
 ];
 
 /// Polices : (id du manifeste, fichier téléchargé, nom servi). VT323 et Jersey 10
-/// (titres) sont celles de l'interface et du site ; DotGothic16 reste pour les
-/// clients d'avant.
-pub const POLICES: [(&str, &str, &str); 6] = [
+/// (titres) sont celles de l'interface et du site ; OpenDyslexic, celle de l'option
+/// d'accessibilité pour la dyslexie ; DotGothic16 reste pour les clients d'avant.
+pub const POLICES: [(&str, &str, &str); 8] = [
     ("dotgothic16", "DotGothic16-Regular.ttf", "DotGothic16-Regular.ttf"),
     ("dotgothic16", "OFL.txt", "DotGothic16-OFL.txt"),
     ("vt323", "VT323-Regular.ttf", "VT323-Regular.ttf"),
     ("vt323", "OFL.txt", "VT323-OFL.txt"),
     ("jersey10", "Jersey10-Regular.ttf", "Jersey10-Regular.ttf"),
     ("jersey10", "OFL.txt", "Jersey10-OFL.txt"),
+    ("opendyslexic", "OpenDyslexic-Regular.otf", "OpenDyslexic-Regular.otf"),
+    ("opendyslexic", "OFL.txt", "OpenDyslexic-OFL.txt"),
 ];
 
 /// Tous les fichiers lus par la conversion, ceux de Blender en premier.

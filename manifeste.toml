@@ -1044,6 +1044,26 @@ nom = "OFL.txt"
 octets = 4395
 sha256 = "436d5836064cec796c7ddde6fb4faeabdb6f2f17443a24a30d0c38b75d13f922"
 
+# Option d'accessibilité du client pour la dyslexie : tous les textes de l'interface.
+# Accents du français, Œ, guillemets, tirets et flèches couverts.
+[[asset]]
+id = "opendyslexic"
+titre = "OpenDyslexic"
+auteur = "Abbie Gonzalez"
+licence = "OFL-1.1"
+page = "https://github.com/antijingoist/opendyslexic/tree/1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7"
+modifications = "aucune"
+[[asset.fichier]]
+url = "https://raw.githubusercontent.com/antijingoist/opendyslexic/1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7/compiled/OpenDyslexic-Regular.otf"
+nom = "OpenDyslexic-Regular.otf"
+octets = 175872
+sha256 = "32f5840fb2bf844bdabafe372591ddfb9286e98117f5b21950aaf54ea856919a"
+[[asset.fichier]]
+url = "https://raw.githubusercontent.com/antijingoist/opendyslexic/1824da5c0e41dc3e13ffc7f3a636dcaf695d61b7/OFL.txt"
+nom = "OFL.txt"
+octets = 4453
+sha256 = "caafcccfb70fc72458fcbda812ec8f0a06cb300cbabb87eabbb30b946124394b"
+
 # --- Sons : OpenGameArt (CC0-1.0) ---
 
 [[asset]]
