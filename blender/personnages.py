@@ -251,11 +251,12 @@ ANIMATIONS = [
     ('parachute', 'Idle_Neutral', 10),
 ]
 
-# Familles : animations en tête de table, dans cet ordre (soldat : attente, course,
-# tir debout, mort, comme soldat.vat ; civil : attente, marche, course, mort ;
-# zombie : celles des zombies).
-CA = [('Idle', 10, None), ('Walk', 20, None), ('Run', 16, None), ('Death', 14, None)]
-FAMILLES = {'soldat': SA, 'civil': CA, 'zombie': ZA}
+# Familles : animations en tête de table. Humains : 0 attente, 1 course, 2 tir (soldat)
+# ou geste (civil), 3 mort (comme soldat.vat), 4 marche, puis celles du rôle ; zombies :
+# celles des zombies (attente, marche, course, coup, mort), puis celles du rôle.
+SM = SA + [('Walk', 20, None)]
+CA = [('Idle', 10, None), ('Run', 16, None), ('Interact', 10, None), ('Death', 14, None), ('Walk', 20, None)]
+FAMILLES = {'soldat': SM, 'civil': CA, 'zombie': ZA}
 PEAU_H = {'Skin': 'c8987a', 'Skin_Darker': 'a97b5f', 'Eye': 'ece8e0', 'Eyebrows': '2a2620', 'Hair': '3a2e24',
           'Moustache': '3a2e24'}
 
@@ -266,46 +267,48 @@ def humain(f, **t):
 
 
 # Personnages provisoires : (sortie, corps, teintes, famille, animations du rôle, arme).
+# Les humains, que le catalogue nomme (champ `modele` des types d'unités), ont des
+# tirets ; les zombies gardent le nom de leurs variantes (zombie_<variante>).
 PROVISOIRES = [
-    ('soldat_legion', 'swat', {**SOLDAT, 'Swat': '6a6b45', 'Swat_Black': 'd8d8d0'}, 'soldat',
-     ['marche', 'tir-accroupi', 'tir-couche', 'rechargement', 'lancer-grenade', 'mitrailleuse-trepied',
+    ('soldat-legion', 'swat', {**SOLDAT, 'Swat': '6a6b45', 'Swat_Black': 'd8d8d0'}, 'soldat',
+     ['tir-accroupi', 'tir-couche', 'rechargement', 'lancer-grenade', 'mitrailleuse-trepied',
       'travail-pelle', 'porter-charge'], 'rifle'),
-    ('soldat_forces_speciales', 'swat', {**SOLDAT, 'Swat': '3a3d36', 'Swat_Black': '1e1f1c'}, 'soldat',
-     ['marche', 'tir-accroupi', 'tir-couche', 'rechargement', 'lancer-grenade', 'parachute'], 'rifle'),
-    ('soldat_radio', 'swat', {**SOLDAT, 'Swat_Black': '2e4a6a'}, 'soldat', ['marche', 'tir-accroupi', 'tir-couche'],
+    ('soldat-forces-speciales', 'swat', {**SOLDAT, 'Swat': '3a3d36', 'Swat_Black': '1e1f1c'}, 'soldat',
+     ['tir-accroupi', 'tir-couche', 'rechargement', 'lancer-grenade', 'parachute'], 'rifle'),
+    ('soldat-radio', 'swat', {**SOLDAT, 'Swat_Black': '2e4a6a'}, 'soldat', ['tir-accroupi', 'tir-couche'],
      'rifle'),
-    ('soldat_camouflage', 'swat', {**SOLDAT, 'Swat': '6e7a4a', 'Swat_Black': '4f5a32'}, 'soldat',
-     ['marche', 'tir-accroupi', 'tir-couche', 'rechargement'], 'rifle'),
-    ('soldat_antichar', 'swat', {**SOLDAT, 'Swat_Black': '7a5a30'}, 'soldat', ['marche', 'tir-epaule', 'tir-accroupi'],
+    ('soldat-camouflage', 'swat', {**SOLDAT, 'Swat': '6e7a4a', 'Swat_Black': '4f5a32'}, 'soldat',
+     ['tir-accroupi', 'tir-couche', 'rechargement'], 'rifle'),
+    ('soldat-antichar', 'swat', {**SOLDAT, 'Swat_Black': '7a5a30'}, 'soldat', ['tir-epaule', 'tir-accroupi'],
      'rifle'),
-    ('soldat_incendiaire', 'swat', {**SOLDAT, 'Swat': '8a6a3a', 'Swat_Black': '5a2a20'}, 'soldat',
-     ['marche', 'lance-flammes'], 'rifle'),
-    ('soldat_telepilote', 'swat', {**SOLDAT, 'Swat_Black': '505a6a'}, 'soldat', ['marche', 'tir-accroupi'], 'rifle'),
+    ('soldat-incendiaire', 'swat', {**SOLDAT, 'Swat': '8a6a3a', 'Swat_Black': '5a2a20'}, 'soldat',
+     ['lance-flammes'], 'rifle'),
+    ('soldat-telepilote', 'swat', {**SOLDAT, 'Swat_Black': '505a6a'}, 'soldat', ['tir-accroupi'], 'rifle'),
     ('zombie_femme_1', 'casual', {**Z['casual'], 'LightBlue': '5a3a56', 'White': '8a7a8a', 'Hair': '4a3a2a'}, 'zombie',
      ['zombie-agrippement', 'zombie-escalade'], None),
     ('zombie_femme_2', 'farmer', {**Z['farmer'], 'Beige': '7a6a7a', 'LightBlue': '6a4a60', 'Hair': '5a4a30'},
      'zombie', ['zombie-agrippement', 'zombie-escalade'], None),
     ('zombie_en_feu', 'adv', {k: '2a2420' for k in Z['adv']} | {'Gold': 'e06020', 'LightGreen': 'c04a18'}, 'zombie',
      ['zombie-combustion', 'zombie-agrippement'], None),
-    ('colon_homme', 'casual', humain('casual', LightBrown='8a7a60', LightBlue='3e5a80', White='d0ccc0',
+    ('colon-homme', 'casual', humain('casual', LightBrown='8a7a60', LightBlue='3e5a80', White='d0ccc0',
                                      Red_Dark='7a3030'), 'civil', ['porter-charge', 'travail-pelle'], None),
-    ('colon_femme', 'farmer', humain('farmer', Brown='6a4a30', Brown2='4a3a2a', LightBlue='8090b0', Beige='c0a888',
+    ('colon-femme', 'farmer', humain('farmer', Brown='6a4a30', Brown2='4a3a2a', LightBlue='8090b0', Beige='c0a888',
                                      Red='a04040'), 'civil', ['porter-charge'], None),
     ('ouvrier', 'worker', humain('worker', Worker_Vest='e07020', Worker_Yellow='d8b030', LightBrown='6a5a40'),
      'civil', ['travail-pelle', 'travail-marteau', 'porter-charge'], None),
-    ('gendarme', 'swat', {**SOLDAT, 'Swat': '22305a', 'Swat_Black': '15192a'}, 'soldat', ['marche', 'rechargement'],
+    ('gendarme', 'swat', {**SOLDAT, 'Swat': '22305a', 'Swat_Black': '15192a'}, 'soldat', ['rechargement'],
      'rifle'),
-    ('policier', 'swat', {**SOLDAT, 'Swat': '2c3e6e', 'Swat_Black': '1a1f33'}, 'soldat', ['marche'], 'rifle'),
+    ('policier', 'swat', {**SOLDAT, 'Swat': '2c3e6e', 'Swat_Black': '1a1f33'}, 'soldat', [], 'rifle'),
     ('pompier', 'worker', humain('worker', Worker_Yellow='c8a020', Worker_Vest='30343a', LightBrown='2a2e34',
                                  Brown='303030', Brown2='303030'), 'civil',
      ['lance-incendie', 'porter-charge', 'brancard'], None),
     ('sanitaire', 'worker', humain('worker', Worker_Yellow='e0e0e0', Worker_Vest='e8e8e8', LightBrown='d8d8d8',
                                    Brown='d0d0d0', Brown2='d0d0d0', Grey='9a9a9a'), 'civil',
      ['porter-corps', 'brancard', 'travail-pelle'], None),
-    ('personnel_sante', 'casual', humain('casual', LightBrown='e8e8e8', LightBlue='6aa0a8', White='f0f0f0',
+    ('personnel-sante', 'casual', humain('casual', LightBrown='e8e8e8', LightBlue='6aa0a8', White='f0f0f0',
                                          Red_Dark='6aa0a8'), 'civil', ['brancard'], None),
     ('milicien', 'farmer', humain('farmer', Brown='5a4a30', Brown2='3a3022', LightBlue='4a5a3a', Beige='8a7a5a',
-                                  Red='b03030'), 'soldat', ['marche', 'tir-accroupi'], 'rifle'),
+                                  Red='b03030'), 'soldat', ['tir-accroupi'], 'rifle'),
     ('blesse', 'casual', humain('casual', White='f0f0f0', LightBrown='8a7a60', LightBlue='3e5a80', Red_Dark='8a2020'),
      'civil', [], None),
 ]

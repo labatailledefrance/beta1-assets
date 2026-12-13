@@ -321,15 +321,16 @@ modeles = [
 # --- Personnages (modeles/<id>.vat, un squelette commun) ---------------------
 # Provisoires : un corps de Quaternius (CC0-1.0) cuit avec un damier magenta et
 # les teintes du rôle, et les animations de son rôle (blender/personnages.py).
+# Humains : 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche, puis le rôle.
 personnages = [
   { id = "soldat", titre = "Soldat (SWAT de Quaternius) : fusilier, chef de groupe, mitrailleur, sapeur, sanitaire", priorite = 1, etat = "en-attendant" },
-  { id = "soldat_legion", titre = "Légionnaire", priorite = 2, etat = "provisoire" },
-  { id = "soldat_forces_speciales", titre = "Forces spéciales", priorite = 2, etat = "provisoire" },
-  { id = "soldat_radio", titre = "Opérateur radio, JTAC (poste radio dorsal)", priorite = 2, etat = "provisoire" },
-  { id = "soldat_camouflage", titre = "Tireur de précision, tireur d'élite (tenue de camouflage)", priorite = 2, etat = "provisoire" },
-  { id = "soldat_antichar", titre = "Grenadier antichar (lance-roquettes)", priorite = 2, etat = "provisoire" },
-  { id = "soldat_incendiaire", titre = "Spécialiste incendiaire (lance-flammes porté)", priorite = 2, etat = "provisoire" },
-  { id = "soldat_telepilote", titre = "Télépilote (drone et station)", priorite = 2, etat = "provisoire" },
+  { id = "soldat-legion", titre = "Légionnaire", priorite = 2, etat = "provisoire" },
+  { id = "soldat-forces-speciales", titre = "Forces spéciales", priorite = 2, etat = "provisoire" },
+  { id = "soldat-radio", titre = "Opérateur radio, JTAC (poste radio dorsal)", priorite = 2, etat = "provisoire" },
+  { id = "soldat-camouflage", titre = "Tireur de précision, tireur d'élite (tenue de camouflage)", priorite = 2, etat = "provisoire" },
+  { id = "soldat-antichar", titre = "Grenadier antichar (lance-roquettes)", priorite = 2, etat = "provisoire" },
+  { id = "soldat-incendiaire", titre = "Spécialiste incendiaire (lance-flammes porté)", priorite = 2, etat = "provisoire" },
+  { id = "soldat-telepilote", titre = "Télépilote (drone et station)", priorite = 2, etat = "provisoire" },
   { id = "zombie_casual", titre = "Zombie, tenue de ville", priorite = 1, etat = "en-attendant" },
   { id = "zombie_worker", titre = "Zombie, tenue de travail", priorite = 1, etat = "en-attendant" },
   { id = "zombie_farmer", titre = "Zombie, tenue de campagne", priorite = 1, etat = "en-attendant" },
@@ -337,14 +338,14 @@ personnages = [
   { id = "zombie_femme_1", titre = "Zombie, femme", priorite = 1, etat = "provisoire" },
   { id = "zombie_femme_2", titre = "Zombie, femme (deuxième tenue)", priorite = 1, etat = "provisoire" },
   { id = "zombie_en_feu", titre = "Zombie en feu", priorite = 1, etat = "provisoire" },
-  { id = "colon_homme", titre = "Civil (colon), homme", priorite = 2, etat = "provisoire" },
-  { id = "colon_femme", titre = "Civil (colon), femme", priorite = 2, etat = "provisoire" },
+  { id = "colon-homme", titre = "Civil (colon), homme", priorite = 2, etat = "provisoire" },
+  { id = "colon-femme", titre = "Civil (colon), femme", priorite = 2, etat = "provisoire" },
   { id = "ouvrier", titre = "Ouvrier du génie civil (gilet, casque)", priorite = 2, etat = "provisoire" },
   { id = "gendarme", titre = "Gendarme", priorite = 2, etat = "provisoire" },
   { id = "policier", titre = "Policier", priorite = 2, etat = "provisoire" },
   { id = "pompier", titre = "Sapeur-pompier (tenue de feu)", priorite = 2, etat = "provisoire" },
   { id = "sanitaire", titre = "Équipe sanitaire (combinaison, masque)", priorite = 2, etat = "provisoire" },
-  { id = "personnel_sante", titre = "Personnel de santé (blouse)", priorite = 3, etat = "provisoire" },
+  { id = "personnel-sante", titre = "Personnel de santé (blouse)", priorite = 3, etat = "provisoire" },
   { id = "milicien", titre = "Milicien (brassard, arme sommaire)", priorite = 3, etat = "provisoire" },
   { id = "blesse", titre = "Blessé, amputé (pansements, béquilles)", priorite = 3, etat = "provisoire" },
 ]
@@ -355,6 +356,7 @@ personnages = [
 animations = [
   { id = "attente", titre = "Attente (tous)", priorite = 1, etat = "en-attendant" },
   { id = "marche", titre = "Marche (tous ; soldat : dans les provisoires seulement)", priorite = 1, etat = "en-attendant" },
+  { id = "geste", titre = "Geste d'un civil (interagir)", priorite = 2, etat = "en-attendant" },
   { id = "course", titre = "Course (tous)", priorite = 1, etat = "en-attendant" },
   { id = "tir-debout", titre = "Tir debout", priorite = 1, etat = "en-attendant" },
   { id = "tir-accroupi", titre = "Tir accroupi", priorite = 1, etat = "provisoire" },
@@ -487,6 +489,7 @@ icones = [
   { id = "axe-de-frappe", titre = "Axe de frappe", categorie = "ordres", libelle = "AXF", priorite = 1, etat = "provisoire" },
   { id = "axe-de-largage", titre = "Axe de largage", categorie = "ordres", libelle = "AXL", priorite = 1, etat = "provisoire" },
   { id = "se-poser", titre = "Aller se poser", categorie = "ordres", libelle = "POS", priorite = 1, etat = "provisoire" },
+  { id = "tenir", titre = "Tenir la position", categorie = "ordres", libelle = "TNR", priorite = 1, etat = "provisoire" },
   { id = "vol-stationnaire", titre = "Vol stationnaire, tenir en vol", categorie = "ordres", libelle = "VST", priorite = 1, etat = "provisoire" },
   { id = "embarquer", titre = "Embarquer", categorie = "ordres", libelle = "EMB", priorite = 1, etat = "provisoire" },
   { id = "debarquer", titre = "Débarquer", categorie = "ordres", libelle = "DEB", priorite = 1, etat = "provisoire" },
