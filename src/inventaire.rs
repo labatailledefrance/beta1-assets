@@ -179,8 +179,8 @@ pub struct Inventaire {
 }
 
 /// Catégories d'icônes connues (une couleur chacune, `icones.rs`).
-pub const CATEGORIES_ICONES: [&str; 7] =
-    ["ordres", "ressources", "lieux", "couches", "alertes", "interface", "curseurs"];
+pub const CATEGORIES_ICONES: [&str; 8] =
+    ["ordres", "ressources", "lieux", "couches", "alertes", "chantiers", "interface", "curseurs"];
 
 /// Genres de sons et d'effets connus des générateurs.
 pub const GENRES_SONS: [&str; 6] = ["coup", "rafale", "explosion", "boucle", "foule", "synthese"];

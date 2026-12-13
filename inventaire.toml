@@ -502,6 +502,7 @@ icones = [
   { id = "ravitailler-groupe", titre = "Tenir ce groupe ravitaillé (ordre permanent)", categorie = "ordres", libelle = "RAV", priorite = 2, etat = "provisoire" },
   { id = "vider-corps", titre = "Vider les corps d'un secteur (ordre permanent)", categorie = "ordres", libelle = "VCO", priorite = 2, etat = "provisoire" },
   { id = "navette", titre = "Navette (ordre permanent)", categorie = "ordres", libelle = "NAV", priorite = 2, etat = "provisoire" },
+  { id = "approvisionner-chantiers", titre = "Approvisionner les chantiers d'une zone (ordre permanent)", categorie = "ordres", libelle = "APR", priorite = 1, etat = "provisoire" },
   { id = "appui-feu-naval", titre = "Appui-feu naval sur une zone côtière", categorie = "ordres", libelle = "AFN", priorite = 2, etat = "provisoire" },
   { id = "appui-feu-demande", titre = "Appui-feu à la demande", categorie = "ordres", libelle = "AFD", priorite = 2, etat = "provisoire" },
   { id = "destruction", titre = "Destruction d'une infrastructure (pont, rails, bâtiment, barrage)", categorie = "ordres", libelle = "DST", priorite = 2, etat = "provisoire" },
@@ -654,6 +655,11 @@ icones = [
   { id = "colonie-menacee", titre = "Colonie menacée", categorie = "alertes", libelle = "COL", priorite = 2, etat = "provisoire" },
   { id = "alerte-pont-detruit", titre = "Pont détruit", categorie = "alertes", libelle = "PONT", priorite = 2, etat = "provisoire" },
   { id = "piste-bloquee", titre = "Avion qui attend une piste bloquée", categorie = "alertes", libelle = "PIST", priorite = 2, etat = "provisoire" },
+  { id = "chantier-bloque", titre = "Chantier bloqué", categorie = "alertes", libelle = "CHT", priorite = 1, etat = "provisoire" },
+  # Chantiers bloqués : pictogramme de la cause, au-dessus du chantier (CONSTRUCTIONS.md).
+  { id = "materiaux", titre = "Chantier sans matériaux à portée", categorie = "chantiers", libelle = "MAT", priorite = 1, etat = "provisoire" },
+  { id = "batisseurs", titre = "Chantier sans assez de bâtisseurs", categorie = "chantiers", libelle = "BTS", priorite = 1, etat = "provisoire" },
+  { id = "emprise-occupee", titre = "Chantier à l'emprise occupée (zombies, corps)", categorie = "chantiers", libelle = "OCC", priorite = 1, etat = "provisoire" },
   # Interface.
   { id = "vote", titre = "Vote (action irréversible)", categorie = "interface", libelle = "VOTE", priorite = 2, etat = "provisoire" },
   { id = "curseur", titre = "Curseur", categorie = "curseurs", libelle = "", priorite = 2, etat = "provisoire" },

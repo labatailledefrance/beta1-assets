@@ -67,6 +67,7 @@ pub fn couleur(categorie: &str) -> [u8; 3] {
         "lieux" => [48, 124, 66],
         "couches" => [36, 132, 142],
         "alertes" => [166, 38, 38],
+        "chantiers" => [196, 110, 30],
         "curseurs" => [228, 228, 222],
         _ => [96, 96, 106],
     }
