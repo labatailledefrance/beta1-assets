@@ -6,6 +6,7 @@
 pub mod archive;
 pub mod attributions;
 pub mod conversion;
+pub mod inventaire;
 pub mod manifeste;
 pub mod publication;
 pub mod telechargement;
