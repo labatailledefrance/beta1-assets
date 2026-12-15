@@ -131,7 +131,7 @@ modeles = [
   { id = "tigre-hap-aa", titre = "Tigre HAP", categorie = "aeronefs", priorite = 2, etat = "integre" },
   { id = "tigre-had-atgm", titre = "Tigre HAD antichar", categorie = "aeronefs", priorite = 2, etat = "integre" },
   { id = "tigre-had-aa", titre = "Tigre HAD Mistral", categorie = "aeronefs", priorite = 2, etat = "integre" },
-  { id = "nh90-caiman", titre = "NH90 TTH Caïman", categorie = "aeronefs", priorite = 1, etat = "integre" },
+  { id = "nh90-caiman", titre = "NH90 TTH Caïman (mitrailleuses de sabord ajoutées par le projet)", categorie = "aeronefs", priorite = 1, etat = "integre" },
   { id = "nh90-nfh", titre = "NH90 NFH Caïman Marine", categorie = "aeronefs", priorite = 1, etat = "provisoire" },
   { id = "caracal", titre = "Caracal (H225M)", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
   { id = "gazelle-canon", titre = "Gazelle SA341 canon", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
