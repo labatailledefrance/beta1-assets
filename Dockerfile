@@ -25,7 +25,7 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       init-system-helpers=1.69~deb13u1+dhi1 \
       ca-certificates=20250419+deb13u1+dhi0 \
-      curl=8.14.1-2+deb13u7+dhi2 \
+      curl=8.14.1-2+deb13u7+dhi4 \
       xz-utils=5.8.1-1+deb13u2+dhi0 \
       libx11-6=2:1.8.12-1+deb13u0+dhi1 \
       libxrender1=1:0.9.12-1+deb13u0+dhi1 \
