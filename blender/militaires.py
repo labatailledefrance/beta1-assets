@@ -22,6 +22,10 @@
 # hélice propulsive) ; tout le reste est fixe, dans la caisse. Le client tourne
 # chaque pièce autour de son pivot, après celles de ses parents.
 #
+# Ajouts du projet (AJOUTS) : ce qui manque à un modèle et que le jeu montre,
+# modélisé ici et posé sur lui, dans une pièce fixe à part, gardée entière : les
+# mitrailleuses de sabord du NH90, ses portes ouvertes.
+#
 # Deux niveaux de détail : 0 près de la caméra (une dizaine de milliers de
 # triangles), 1 au loin (un ou deux milliers). Chaque pièce est réduite à la
 # même proportion que le modèle, sans descendre sous un plancher : les pales
@@ -196,6 +200,101 @@ def pieces():
         if o.type == 'MESH' and len(o.data.polygons):
             liste[piece_de(o)][3].append(o)
     return liste
+
+
+def objet(nom, formes, matrice):
+    """Objet d'un ajout : `formes` est une liste de (couleur linéaire, fonction qui remplit un
+    bmesh) ; `matrice` le pose dans le repère du modèle."""
+    me = bpy.data.meshes.new(nom)
+    bm = bmesh.new()
+    for k, (couleur, forme) in enumerate(formes):
+        m = bpy.data.materials.new(f'{nom}-{k}')
+        b = next(n for n in m.node_tree.nodes if n.type == 'BSDF_PRINCIPLED')
+        b.inputs['Base Color'].default_value = (*couleur, 1.0)
+        me.materials.append(m)
+        avant = set(bm.faces)
+        forme(bm)
+        for f in set(bm.faces) - avant:
+            f.material_index = k
+    bmesh.ops.recalc_face_normals(bm, faces=bm.faces)
+    bm.to_mesh(me); bm.free()
+    o = bpy.data.objects.new(nom, me)
+    o.matrix_world = matrice
+    bpy.context.scene.collection.objects.link(o)
+    return o
+
+
+def pave(bm, x0, x1, y0, y1, z0, z1, arete=0.0):
+    """Pavé aligné sur les axes, arêtes chanfreinées de `arete`."""
+    v = bmesh.ops.create_cube(bm, size=1.0)['verts']
+    bmesh.ops.scale(bm, vec=(x1 - x0, y1 - y0, z1 - z0), verts=v)
+    bmesh.ops.translate(bm, vec=((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2), verts=v)
+    if arete > 0:
+        bmesh.ops.bevel(bm, geom=list({e for x in v for e in x.link_edges}) + v, offset=arete, segments=1,
+                        affect='EDGES', profile=0.5, clamp_overlap=True)
+
+
+def tube(bm, a, b, rayon, cotes=10):
+    """Cylindre de a à b."""
+    a, b = Vector(a), Vector(b)
+    d = b - a
+    v = bmesh.ops.create_cone(bm, cap_ends=True, segments=cotes, radius1=rayon, radius2=rayon, depth=d.length)['verts']
+    q = Vector((0, 0, 1)).rotation_difference(d.normalized())
+    bmesh.ops.transform(bm, matrix=Matrix.Translation((a + b) / 2) @ q.to_matrix().to_4x4(), verts=v)
+
+
+def mag58_de_sabord(nom, x, y, plancher, pivot):
+    """MAG 58 sur affût de sabord, tournée vers l'extérieur du côté de `y` : arme de 1,2 m
+    (carcasse, canon, cache-flamme, emprunt de gaz, poignées jumelles), caisse à munitions et
+    sa bande, sac à étuis, colonne posée sur le plancher. Dimensions publiques approchées."""
+    noir, vert, laiton = (0.018, 0.018, 0.02), (0.05, 0.062, 0.03), (0.35, 0.22, 0.07)
+
+    def arme(bm):
+        pave(bm, -0.3, 0.2, -0.045, 0.045, -0.06, 0.06, 0.012)       # carcasse
+        pave(bm, -0.22, 0.16, -0.05, 0.05, 0.055, 0.085, 0.01)       # couvercle d'alimentation
+        tube(bm, (0.2, 0, 0.02), (0.78, 0, 0.02), 0.014)             # canon
+        tube(bm, (0.2, 0, 0.02), (0.36, 0, 0.02), 0.024)             # manchon
+        tube(bm, (0.76, 0, 0.02), (0.88, 0, 0.02), 0.021)            # cache-flamme
+        tube(bm, (0.2, 0, -0.03), (0.55, 0, -0.03), 0.012)           # cylindre des gaz
+        pave(bm, 0.53, 0.57, -0.015, 0.015, -0.04, 0.035)            # bloc d'emprunt
+        pave(bm, 0.7, 0.72, -0.004, 0.004, 0.03, 0.09)               # guidon
+        pave(bm, -0.06, -0.03, -0.02, 0.02, 0.085, 0.115)            # hausse
+        tube(bm, (0.3, 0.03, 0.06), (0.42, 0.03, 0.11), 0.01, 6)     # poignée de transport
+        pave(bm, -0.38, -0.3, -0.09, 0.09, -0.02, 0.02, 0.008)       # traverse des poignées
+        for s in (-1, 1):
+            tube(bm, (-0.4, s * 0.075, -0.07), (-0.4, s * 0.075, 0.08), 0.014, 8)
+        pave(bm, -0.12, 0.12, -0.065, 0.065, -0.1, -0.06, 0.01)      # berceau
+        tube(bm, (0, 0, -0.1), (0, 0, -0.24), 0.028, 10)             # pivot
+        tube(bm, (0, 0, -0.24), (0, 0, plancher - pivot), 0.04, 12)  # colonne
+        tube(bm, (0, 0, plancher - pivot + 0.02), (0, 0, plancher - pivot), 0.13, 12)
+
+    def caisse(bm):
+        pave(bm, -0.16, 0.14, 0.09, 0.22, -0.16, 0.05, 0.012)        # caisse à munitions
+        pave(bm, -0.1, 0.06, -0.15, -0.05, -0.34, -0.02, 0.03)       # sac à étuis
+
+    def bande(bm):
+        for k in range(5):
+            tube(bm, (-0.05, 0.05 + k * 0.016, 0.052 + 0.012 * math.sin(k * 0.9)),
+                 (0.03, 0.05 + k * 0.016, 0.052 + 0.012 * math.sin(k * 0.9)), 0.006, 6)
+
+    cote = math.radians(90 if y > 0 else -90)
+    return objet(nom, [(noir, arme), (vert, caisse), (laiton, bande)],
+                 Matrix.Translation((x, y, pivot)) @ Matrix.Rotation(cote, 4, 'Z')
+                 @ Matrix.Rotation(math.radians(6), 4, 'Y'))
+
+
+def sabords_nh90():
+    """NH90 TTH : portes coulissantes ouvertes, poussées vers l'avant sur leurs rails, et une
+    mitrailleuse de 7,62 mm à chacune."""
+    for nom, s in (('Doorl', 1), ('Doorr', -1)):
+        o = bpy.data.objects[nom]
+        o.matrix_world = Matrix.Translation((1.8, s * 0.09, 0.0)) @ o.matrix_world
+    bpy.context.view_layer.update()
+    return [mag58_de_sabord(f'MAG58_{c}', -0.4, s * 1.12, 0.93, 1.85) for c, s in (('gauche', 1), ('droite', -1))]
+
+
+# Ajouts par modèle (id du manifeste).
+AJOUTS = {'rran81-nh90-caiman': sabords_nh90}
 
 
 def actif(o):
@@ -488,6 +587,10 @@ def modele(nom, ident, fichier_glb, genre, pres, loin, garder, eclat):
         for o in [o for o in bpy.data.objects if o.type == 'MESH' and o.name not in garder]:
             bpy.data.objects.remove(o, do_unlink=True)
     liste = pieces()
+    # Les ajouts du projet : une pièce fixe de plus, que la réduction ne touche pas de près.
+    ajouts = AJOUTS.get(ident, list)()
+    if ajouts:
+        liste.append([CAISSE, 0, Vector((0, 0, 0)), ajouts])
     objs = [cuire(objets) for _, _, _, objets in liste]
     liste, objs = elaguer(liste, objs)
     presents = [o for o in objs if o is not None]
@@ -532,7 +635,7 @@ def modele(nom, ident, fichier_glb, genre, pres, loin, garder, eclat):
             entete_mats += srgb(c) + struct.pack('<I', 0)
     total = sum(len(o.data.polygons) for o in presents)
     corps = bytearray()
-    for (r, parent, pivot, _), o, table in zip(liste, objs, tables):
+    for (r, parent, pivot, objets), o, table in zip(liste, objs, tables):
         pivot = m @ (rot @ pivot)
         axe = 2
         if r == CANON:
@@ -547,6 +650,8 @@ def modele(nom, ident, fichier_glb, genre, pres, loin, garder, eclat):
         n = len(o.data.polygons)
         plancher = PLANCHER_ROTOR if r == ROTOR else PLANCHER
         k0, k1 = (max(min(n, plancher), int(n * c / total)) for c in (pres, loin))
+        if ajouts and objets is ajouts:
+            k0, k1 = n, n // 4
         corps += niveau(reduire(copie(o), k0), table)
         corps += niveau(reduire(copie(o), k1), table)
     b = nom.encode()
