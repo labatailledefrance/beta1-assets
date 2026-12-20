@@ -179,11 +179,22 @@ fn instants(rng: &mut Mt, duree: f64, periode: f64, ecart: f64) -> Vec<f64> {
     v
 }
 
-/// Son synthétisé par le projet.
+/// Son synthétisé par le projet : celui de sa famille, la musique du menu sinon. Une
+/// famille ne tire dans `rng` que pour ses propres sons.
 fn synthese(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Vec<f64> {
+    armes(modele, duree, vit, rng)
+        .or_else(|| moteurs(modele, duree, rng))
+        .or_else(|| chantier(modele, duree, rng))
+        .or_else(|| ambiances(modele, duree, rng))
+        .or_else(|| interface(modele, duree, rng))
+        .unwrap_or_else(|| musique(duree))
+}
+
+/// Armes : départs, obus en vol, explosion nucléaire.
+fn armes(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Option<Vec<f64>> {
     let len = n(duree);
     let t = |i: usize| i as f64 / f64::from(R);
-    match modele {
+    Some(match modele {
         // Départ d'une grenade de 40 mm : « bloup » grave et claquement.
         "bloop" => {
             let ton = balayage(len, |s| 60.0 + 140.0 * (-s * 18.0).exp());
@@ -226,16 +237,15 @@ fn synthese(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Vec<f64> {
                 })
                 .collect()
         }
-        // Course de zombies : pas rapides et irréguliers de plusieurs coureurs.
-        "pas" => {
-            let mut v = vec![0.0; len];
-            for _ in 0..4 {
-                let i = instants(rng, duree, 0.17, 0.25);
-                let p = impulsions(rng, len, &i, 0.05, 0.15);
-                v.iter_mut().zip(p).for_each(|(a, b)| *a += b);
-            }
-            boucler(&v, 0.3)
-        }
+        _ => return None,
+    })
+}
+
+/// Moteurs, en boucle : chenillés, avions, navires, trains.
+fn moteurs(modele: &str, duree: f64, rng: &mut Mt) -> Option<Vec<f64>> {
+    let len = n(duree);
+    let t = |i: usize| i as f64 / f64::from(R);
+    Some(match modele {
         // Chenillé : ronflement du moteur et cliquetis des patins.
         "chenilles" => {
             let b = bruit(rng, len);
@@ -305,6 +315,15 @@ fn synthese(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Vec<f64> {
                 .collect();
             boucler(&v, 0.5)
         }
+        _ => return None,
+    })
+}
+
+/// Chantier : pelle, marteau, scie.
+fn chantier(modele: &str, duree: f64, rng: &mut Mt) -> Option<Vec<f64>> {
+    let len = n(duree);
+    let t = |i: usize| i as f64 / f64::from(R);
+    Some(match modele {
         // Pelle : raclements dans la terre.
         "pelle" => {
             let i = instants(rng, duree, 0.9, 0.2);
@@ -328,6 +347,25 @@ fn synthese(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Vec<f64> {
         "scie" => {
             let b = passe_haut(&bruit(rng, len), 0.15);
             (0..len).map(|i| b[i] * (0.2 + 0.8 * (TAU * 2.5 * t(i)).sin().abs())).collect()
+        }
+        _ => return None,
+    })
+}
+
+/// Ambiances et zombies : pas, feu, pluie, ville, oiseaux.
+fn ambiances(modele: &str, duree: f64, rng: &mut Mt) -> Option<Vec<f64>> {
+    let len = n(duree);
+    let t = |i: usize| i as f64 / f64::from(R);
+    Some(match modele {
+        // Course de zombies : pas rapides et irréguliers de plusieurs coureurs.
+        "pas" => {
+            let mut v = vec![0.0; len];
+            for _ in 0..4 {
+                let i = instants(rng, duree, 0.17, 0.25);
+                let p = impulsions(rng, len, &i, 0.05, 0.15);
+                v.iter_mut().zip(p).for_each(|(a, b)| *a += b);
+            }
+            boucler(&v, 0.3)
         }
         // Incendie : grondement et crépitements.
         "incendie" => {
@@ -390,6 +428,15 @@ fn synthese(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Vec<f64> {
             v.truncate(len);
             boucler(&v, 0.3)
         }
+        _ => return None,
+    })
+}
+
+/// Interface : radio, clic, ordre, alerte, vote.
+fn interface(modele: &str, duree: f64, rng: &mut Mt) -> Option<Vec<f64>> {
+    let len = n(duree);
+    let t = |i: usize| i as f64 / f64::from(R);
+    Some(match modele {
         // Radio : bip, souffle en bande étroite, bip.
         "radio" => {
             let b = passe_bas(&passe_haut(&bruit(rng, len), 0.06), 0.35);
@@ -403,8 +450,8 @@ fn synthese(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Vec<f64> {
         "ordre" => bips(&[(660.0, 0.11), (880.0, 0.13)], 0.03),
         "alerte" => bips(&[(880.0, 0.18), (880.0, 0.18), (880.0, 0.18)], 0.12),
         "vote" => bips(&[(523.25, 0.25), (659.25, 0.25), (783.99, 0.45)], 0.05),
-        _ => musique(duree),
-    }
+        _ => return None,
+    })
 }
 
 /// Musique du menu : nappe lente sur quatre accords (la mineur, fa, do, sol).

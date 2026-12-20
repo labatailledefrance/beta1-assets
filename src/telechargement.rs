@@ -21,7 +21,7 @@ use serde::Deserialize;
 use ureq::Agent;
 
 use crate::archive;
-use crate::manifeste::{Asset, Fichier, Origine};
+use crate::manifeste::{Asset, Fichier, Origine, partiel};
 use crate::verification;
 
 pub const AGENT_HTTP: &str =
@@ -165,13 +165,6 @@ fn un_fichier(agent: &Agent, a: &Asset, f: &Fichier, but: &Path, o: &Options) ->
         }
     }
     Err(derniere)
-}
-
-/// `x.glb` → `x.glb.partiel`.
-pub fn partiel(but: &Path) -> PathBuf {
-    let mut p = but.as_os_str().to_owned();
-    p.push(".partiel");
-    PathBuf::from(p)
 }
 
 fn echec_http(e: ureq::Error) -> Echec {
