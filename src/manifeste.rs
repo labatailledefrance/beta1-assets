@@ -31,6 +31,17 @@ pub const HOTES_PAGES: [&str; 5] = ["sketchfab.com", "poly.pizza", "polyhaven.co
 /// archive ne remplit pas le disque.
 pub const OCTETS_MAX: u64 = 256 << 20;
 
+/// Suffixe d'un fichier en cours d'écriture, renommé une fois complet : réservé, aucun
+/// fichier du manifeste ne le porte.
+const PARTIEL: &str = ".partiel";
+
+/// `x.glb` → `x.glb.partiel` : où écrire `but` avant de le renommer.
+pub fn partiel(but: &Path) -> PathBuf {
+    let mut p = but.as_os_str().to_owned();
+    p.push(PARTIEL);
+    PathBuf::from(p)
+}
+
 #[derive(Debug, Deserialize)]
 #[serde(deny_unknown_fields)]
 struct Brut {
@@ -210,7 +221,7 @@ fn fichier(f: &Fichier, licence: &str) -> Vec<String> {
     if let Err(m) = segment(&f.nom) {
         e.push(format!("nom {m}"));
     }
-    if f.nom.ends_with(".partiel") {
+    if f.nom.ends_with(PARTIEL) {
         e.push("nom réservé (.partiel)".to_owned());
     }
     match (&f.url, &f.sketchfab) {

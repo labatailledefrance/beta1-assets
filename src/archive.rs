@@ -8,8 +8,7 @@ use std::fs::{self, File};
 use std::io::{self, Read, Write};
 use std::path::Path;
 
-use crate::manifeste::{Fichier, OCTETS_MAX};
-use crate::telechargement::partiel;
+use crate::manifeste::{Fichier, OCTETS_MAX, partiel};
 
 /// Extrait dans `dossier` les entrées absentes ; rend le nombre d'entrées écrites.
 pub fn extraire(f: &Fichier, archive: &Path, dossier: &Path) -> Result<usize, String> {
