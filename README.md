@@ -22,8 +22,9 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │   │                      provisoires/ : sons, icônes, effets et textures provisoires
 │   └── publication.rs     publication complète, servie aux joueurs
 ├── blender/               scripts Blender : véhicules, personnages animés, matériel militaire,
-│                          A400M, arbres et effets (feu, fumée) modélisés par le projet, modèles,
-│                          personnages et animations provisoires (damier magenta)
+│                          A400M, PHA Mistral, arbres et effets (feu, fumée) modélisés par le
+│                          projet (outils communs dans nappes.py), modèles, personnages et
+│                          animations provisoires (damier magenta)
 ├── essais/                essai de conversion sans Blender et empreintes attendues
 └── Dockerfile             image ghcr.io/labatailledefrance/beta1-assets, Blender compris
 ```
@@ -79,4 +80,4 @@ La CI lance l'essai de conversion à chaque PR. Après fusion, elle publie l'ima
 
 ## Licence
 
-Code et scripts sous AGPL-3.0-or-later ([LICENSE](LICENSE)). Chaque asset tiers garde sa licence, citée dans [ATTRIBUTIONS.md](ATTRIBUTIONS.md) ; les assets produits par le projet (A400M, arbres, effets et provisoires) sont sous CC-BY-SA-4.0. Contribuer : [CONTRIBUTING.md](https://github.com/labatailledefrance/.github/blob/main/CONTRIBUTING.md).
+Code et scripts sous AGPL-3.0-or-later ([LICENSE](LICENSE)). Chaque asset tiers garde sa licence, citée dans [ATTRIBUTIONS.md](ATTRIBUTIONS.md) ; les assets produits par le projet (A400M, PHA Mistral, arbres, effets et provisoires) sont sous CC-BY-SA-4.0. Contribuer : [CONTRIBUTING.md](https://github.com/labatailledefrance/.github/blob/main/CONTRIBUTING.md).

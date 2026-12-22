@@ -133,8 +133,16 @@ pub struct Blender {
 }
 
 /// Scripts Blender, dans l'ordre de la conversion.
-pub const SCRIPTS: [&str; 7] =
-    ["vehicules.py", "personnages.py", "arbres.py", "militaires.py", "a400m.py", "effets.py", "provisoires.py"];
+pub const SCRIPTS: [&str; 8] = [
+    "vehicules.py",
+    "personnages.py",
+    "arbres.py",
+    "militaires.py",
+    "a400m.py",
+    "pha-mistral.py",
+    "effets.py",
+    "provisoires.py",
+];
 
 fn ecrire(chemin: &Path, contenu: &[u8]) -> Result<(), String> {
     fs::write(chemin, contenu).map_err(|e| format!("{}: {e}", chemin.display()))
@@ -193,7 +201,7 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
             match &b.cache {
                 None => rendre(&modeles)?,
                 Some(cache) => {
-                    let contenu = fs::read(&chemin).map_err(|e| format!("{}: {e}", chemin.display()))?;
+                    let contenu = rendus::contenu(&b.scripts, script)?;
                     let cle = rendus::cle(script, &contenu, &version, assets);
                     fs::create_dir_all(cache).map_err(|e| format!("{}: {e}", cache.display()))?;
                     if rendus::poser(cache, &cle, &modeles, rendre)? {
