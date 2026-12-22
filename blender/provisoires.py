@@ -17,8 +17,8 @@
 # chenillé, avion, hélicoptère, navire, missile). Leur texture les signale : un
 # damier magenta et d'une teinte de la pièce, projeté sur chaque face selon son
 # axe dominant (répété), pour qu'on ne les prenne jamais pour un asset fini.
-# Marquages (zone de poser, pont d'envol, croix rouge, bandes des munitions,
-# gyrophares) en couleur unie.
+# Marquages (pont d'envol, croix rouge, bandes des munitions, gyrophares) en
+# couleur unie.
 #
 # Repère et format : ceux de militaires.py (mètres, +X avant ou longueur,
 # +Y gauche, +Z haut ; véhicules terrestres et hélicoptères : au sol, au centre
@@ -185,19 +185,6 @@ def loft(bm, sections, m=0):
         except ValueError:
             pass
     return [x for a in anneaux for x in a]
-
-
-def grille(bm, x0, x1, y0, y1, nx, ny, hauteur, m=0):
-    """Surface z = hauteur(x, y), sur une grille de nx × ny carreaux."""
-    pts = [[bm.verts.new((x0 + (x1 - x0) * i / nx, y0 + (y1 - y0) * j / ny, 0.0)) for j in range(ny + 1)]
-           for i in range(nx + 1)]
-    for ligne in pts:
-        for v in ligne:
-            v.co.z = hauteur(v.co.x, v.co.y)
-    for i in range(nx):
-        for j in range(ny):
-            bm.faces.new((pts[i][j], pts[i + 1][j], pts[i + 1][j + 1], pts[i][j + 1])).material_index = m
-    return [v for l in pts for v in l]
 
 
 def anneaux(bm, sections, m=0):
@@ -380,101 +367,6 @@ def obus_155(bm, pres):
 # Constructions (emprise du catalogue, mod `base`, constructions/*.toml).
 
 
-def sacs_de_sable(bm, pres):
-    """Mur de sacs de sable, 2 × 0,7 × 1 m : rangs de sacs en quinconce."""
-    rangs, long_sac, larg_sac = 5, 0.5, 0.35
-    h = 1.0 / rangs
-    for r in range(rangs):
-        decale = (r % 2) * long_sac / 2
-        for j in (-1, 1):
-            y = j * larg_sac / 2
-            x = -1.0 - decale
-            while x < 1.0 - 1e-6:
-                x0, x1 = max(x, -1.0), min(x + long_sac, 1.0)
-                if x1 - x0 > 0.05:
-                    boite(bm, x0 + 0.01, x1 - 0.01, y - larg_sac / 2 + 0.01, y + larg_sac / 2 - 0.01, r * h,
-                          (r + 1) * h, arrondi=0.05 if pres else 0.0)
-                x += long_sac
-
-
-def reseau_barbeles(bm, pres):
-    """Réseau de barbelés, 10 × 1,2 × 1 m : deux rouleaux de concertina au sol,
-    un par-dessus, piquets tous les 2,5 m."""
-    for x in np.arange(-5.0, 5.01, 2.5):
-        for y in (-0.55, 0.55):
-            boite(bm, x - 0.03, x + 0.03, y - 0.03, y + 0.03, 0.0, 1.0, m=0)
-    rayon = 0.27
-    pas = 0.25 if pres else 0.5
-    n_grand, n_petit = (10, 3) if pres else (6, 3)
-    for y, z in ((-0.29, rayon), (0.29, rayon), (0.0, rayon + 0.47)):
-        x, k = -4.9, 0
-        while x <= 4.9:
-            incline = Matrix.Rotation(math.radians(18 if k % 2 else -18), 3, 'Z')
-            tore(bm, (x, y, z), rayon, 0.025, n_grand, n_petit, incline)
-            x += pas
-            k += 1
-
-
-def tente(bm, pres):
-    """Tente militaire, 6 × 5 × 3 m : parois de 1,6 m, toit à deux pans,
-    faîtage dans la longueur."""
-    a = 0.05 if pres else 0.0
-    boite(bm, -3.0, 3.0, -2.5, 2.5, 0.0, 1.6, arrondi=a)
-    loft(bm, [(-3.0, 2.5, 0.0, 1.6, 3.0), (3.0, 2.5, 0.0, 1.6, 3.0)])
-    # Porte, rabat plus sombre.
-    boite(bm, 2.96, 3.0, -0.7, 0.7, 0.0, 1.9, m=1)
-
-
-def filet_de_camouflage(bm, pres):
-    """Filet de camouflage, 12 × 8 × 3 m : nappe portée par des mâts, plus haute
-    que l'œil, retombant sur les bords."""
-    mats = [(-4.0, -2.0, 2.7), (-4.0, 2.0, 2.7), (4.0, -2.0, 2.7), (4.0, 2.0, 2.7), (0.0, 0.0, 3.0)]
-    def hauteur(x, y):
-        # Nappe tendue sur les mâts, qui pend entre eux et vers les bords.
-        z = max(h - 0.22 * math.hypot(x - mx, y - my) for mx, my, h in mats)
-        return min(3.0, max(2.0, z))
-    n = (24, 16) if pres else (6, 4)
-    grille(bm, -6.0, 6.0, -4.0, 4.0, *n, hauteur)
-    for mx, my, h in mats:
-        cylindre(bm, mx, my, 0.0, hauteur(mx, my), 0.05, 6, m=1)
-
-
-def tour_de_guet(bm, pres):
-    """Tour de guet en bois, 3 × 3 × 6 m : quatre pieds, plancher à 4 m,
-    parapet, toit sur poteaux, échelle."""
-    c = 1.35
-    for x in (-c, c):
-        for y in (-c, c):
-            boite(bm, x - 0.1, x + 0.1, y - 0.1, y + 0.1, 0.0, 5.9)
-    boite(bm, -1.5, 1.5, -1.5, 1.5, 3.85, 4.0)
-    for x0, x1, y0, y1 in ((-1.5, 1.5, -1.5, -1.42), (-1.5, 1.5, 1.42, 1.5), (-1.5, -1.42, -1.5, 1.5),
-                           (1.42, 1.5, -1.5, 1.5)):
-        boite(bm, x0, x1, y0, y1, 4.0, 5.0)
-    boite(bm, -1.5, 1.5, -1.5, 1.5, 5.85, 6.0)
-    if pres:
-        # Contreventements en croix sur les quatre faces.
-        for (xa, ya), (xb, yb) in (((-c, -c), (c, -c)), ((-c, c), (c, c)), ((-c, -c), (-c, c)), ((c, -c), (c, c))):
-            poutre(bm, (xa, ya, 0.3), (xb, yb, 3.7), 0.08)
-            poutre(bm, (xb, yb, 0.3), (xa, ya, 3.7), 0.08)
-        # Échelle droite sur la face +X, dans l'emprise.
-        for y in (-0.25, 0.25):
-            boite(bm, 1.44, 1.5, y - 0.03, y + 0.03, 0.0, 4.0)
-        for k in range(1, 13):
-            z = 4.0 * k / 13
-            boite(bm, 1.44, 1.5, -0.25, 0.25, z - 0.02, z + 0.02)
-
-
-def zone_de_poser(bm, pres):
-    """Zone de poser hélicoptère, 25 × 25 m, au ras du sol : aire et marquage
-    (cadre et H)."""
-    boite(bm, -12.5, 12.5, -12.5, 12.5, 0.0, 0.04)
-    z0, z1 = 0.04, 0.06
-    for x0, x1, y0, y1 in ((-12.0, 12.0, -12.0, -11.4), (-12.0, 12.0, 11.4, 12.0), (-12.0, -11.4, -12.0, 12.0),
-                           (11.4, 12.0, -12.0, 12.0), (-4.0, -2.8, -5.0, 5.0), (2.8, 4.0, -5.0, 5.0),
-                           (-2.8, 2.8, -0.6, 0.6)):
-        boite(bm, x0, x1, y0, y1, z0, z1, m=1)
-
-
 def plateforme(bm, pres, pleine):
     """Plateforme de largage lourd, 6,1 × 2,7 m : plateau, nid d'abeille
     d'amortissement, et pleine, la charge sanglée (1,2 m en tout)."""
@@ -519,27 +411,6 @@ def croix_rouge(bm, x, y, z, cote, normale):
         boite(bm, x - e, x + e, y - 0.04, y - 0.03, z - b, z + b, m=3)
 
 
-def hopital_de_campagne(bm, pres):
-    """Hôpital de campagne, 12 × 6 × 3 m : deux conteneurs de 20 pieds bout à
-    bout côté -Y (bloc opératoire), portes aux bouts ; une tente accolée sur
-    leur long côté (soins, lits) ; croix rouges sur le toit et le flanc des
-    conteneurs."""
-    a = 0.04 if pres else 0.0
-    y0, y1 = -2.96, -0.52
-    for x0, x1, xp in ((-5.96, -0.03, -6.0), (0.03, 5.96, 5.96)):
-        boite(bm, x0, x1, y0, y1, 0.0, 2.59, arrondi=a)
-        boite(bm, xp, xp + 0.04, y0 + 0.1, y1 - 0.1, 0.1, 2.49, m=4)
-        xc = (x0 + x1) / 2
-        croix_rouge(bm, xc, (y0 + y1) / 2, 2.59, 1.8, 'Z')
-        croix_rouge(bm, xc, y0, 1.35, 1.6, '-Y')
-    # Tente : parois de 1,8 m, toit à deux pans, faîtage dans la longueur, porte au bout.
-    yt0, yt1 = -0.52, 3.0
-    boite(bm, -5.6, 5.6, yt0, yt1, 0.0, 1.8, m=1, arrondi=a)
-    v = loft(bm, [(-5.6, (yt1 - yt0) / 2, 0.0, 1.8, 3.0), (5.6, (yt1 - yt0) / 2, 0.0, 1.8, 3.0)], m=1)
-    bmesh.ops.translate(bm, vec=(0.0, (yt0 + yt1) / 2, 0.0), verts=v)
-    boite(bm, 5.6, 5.64, 0.5, 2.0, 0.0, 1.9, m=4)
-
-
 def incinerateur(bm, pres):
     """Incinérateur de campagne à rideau d'air, 8 × 4 × 2,5 m : caisson ouvert
     en haut le long de l'axe (parois épaisses, cendres au fond), collecteur
@@ -561,19 +432,6 @@ def incinerateur(bm, pres):
     boite(bm, 2.55, 4.0, -1.3, 1.3, 0.0, 1.5, m=2, arrondi=a)
     boite(bm, 2.4, 2.9, 1.25, 1.75, 0.6, h + 0.2, m=2)
     cylindre(bm, 3.6, -0.9, 1.5, 2.5, 0.09, 8 if pres else 6, m=3)
-
-
-def emplacement(bm, pres, longueur, largeur, trait):
-    """Emplacement d'avion, au ras du sol : dalle, cadre et axe de guidage jaunes,
-    barre d'arrêt en travers de l'axe, vers l'avant (+X)."""
-    lx, ly, t = longueur / 2, largeur / 2, trait
-    boite(bm, -lx, lx, -ly, ly, 0.0, 0.04)
-    z0, z1 = 0.04, 0.06
-    for x0, x1, y0, y1 in ((-lx + t, lx - t, -ly + t, -ly + 2 * t), (-lx + t, lx - t, ly - 2 * t, ly - t),
-                           (-lx + t, -lx + 2 * t, -ly + t, ly - t), (lx - 2 * t, lx - t, -ly + t, ly - t),
-                           (-lx + 3 * t, lx - 3 * t, -t / 2, t / 2),
-                           (0.45 * lx - t / 2, 0.45 * lx + t / 2, -0.2 * ly, 0.2 * ly)):
-        boite(bm, x0, x1, y0, y1, z0, z1, m=1)
 
 
 # ---------------------------------------------------------------------------
@@ -1556,16 +1414,6 @@ def gbu(bm, pres):
 # --- Constructions (au sol, au centre de l'emprise) -----------------------------
 
 
-def chevaux_de_frise(bm, pres):
-    """Chevaux de frise, 3 × 1,4 × 1,4 m : poutre centrale et piquets croisés."""
-    fuseau(bm, [(1.5, 0.07, 0.07, 0.7), (-1.5, 0.07, 0.07, 0.7)], 8 if pres else 6)
-    for x in (-1.2, -0.4, 0.4, 1.2):
-        for a in (45, -45):
-            v = boite(bm, x - 0.04, x + 0.04, -0.04, 0.04, -0.95, 0.95)
-            tourner(bm, v, Matrix.Rotation(math.radians(a), 3, 'X'))
-            bmesh.ops.translate(bm, vec=(0.0, 0.0, 0.7), verts=v)
-
-
 def champ_de_mines(bm, pres):
     """Champ de mines, 10 × 10 m : piquets, bande à 0,8 m, panneaux triangulaires."""
     for x, y in [(x, y) for x in (-5.0, -2.5, 0.0, 2.5, 5.0) for y in (-5.0, 5.0)] + \
@@ -1926,27 +1774,13 @@ MODELES = [
      [('damier', OLIVE), ('unie', ROUGE), ('damier', GRIS_AVION)]),
     ('obus-155-explosif', AVION, VEHICULES, obus_155, 0.02,
      [('damier', OLIVE), ('unie', JAUNE), ('unie', METAL), ('unie', CUIVRE)]),
-    ('sacs-de-sable', CONSTRUCTION, CONSTRUCTIONS, sacs_de_sable, 0.25, [('damier', KAKI)]),
-    ('reseau-barbeles', CONSTRUCTION, CONSTRUCTIONS, reseau_barbeles, 0.25, [('damier', METAL)]),
-    ('tente', CONSTRUCTION, CONSTRUCTIONS, tente, 0.5, [('damier', OLIVE), ('unie', SANGLE)]),
-    ('filet-de-camouflage', CONSTRUCTION, CONSTRUCTIONS, filet_de_camouflage, 1.0,
-     [('damier', OLIVE), ('unie', BOIS)]),
-    ('tour-de-guet', CONSTRUCTION, CONSTRUCTIONS, tour_de_guet, 0.5, [('damier', BOIS)]),
-    ('zone-de-poser-helicoptere', CONSTRUCTION, CONSTRUCTIONS, zone_de_poser, 2.0,
-     [('damier', BETON), ('unie', BLANC)]),
     ('plateforme-largage-lourd', CONSTRUCTION, CONSTRUCTIONS, lambda bm, p: plateforme(bm, p, True), 0.5,
      [('damier', METAL), ('unie', KAKI), ('damier', OLIVE), ('unie', SANGLE)]),
     ('plateforme-largage-lourd-vide', CONSTRUCTION, CONSTRUCTIONS, lambda bm, p: plateforme(bm, p, False), 0.5,
      [('damier', METAL), ('unie', KAKI)]),
     ('voile-largage', CONSTRUCTION, CONSTRUCTIONS, voile, 1.0, [('damier', OLIVE), ('unie', OLIVE)]),
-    ('hopital-de-campagne', CONSTRUCTION, CONSTRUCTIONS, hopital_de_campagne, 0.5,
-     [('damier', KAKI), ('damier', OLIVE), ('unie', BLANC), ('unie', ROUGE), ('unie', SANGLE)]),
     ('incinerateur', CONSTRUCTION, CONSTRUCTIONS, incinerateur, 0.5,
      [('damier', METAL), ('unie', NOIR), ('damier', OLIVE), ('unie', NOIR)]),
-    ('emplacement-avion', CONSTRUCTION, CONSTRUCTIONS, lambda bm, p: emplacement(bm, p, 17.0, 11.0, 0.25), 1.0,
-     [('damier', BETON), ('unie', JAUNE)]),
-    ('emplacement-avion-gros-porteur', CONSTRUCTION, CONSTRUCTIONS,
-     lambda bm, p: emplacement(bm, p, 48.0, 46.0, 0.5), 2.0, [('damier', BETON), ('unie', JAUNE)]),
     # Véhicules terrestres.
     ('vbmr-griffon-vss', TERRESTRE, VEHICULES, lambda bm, p: griffon(bm, p, 'vss'), 0.3,
      [('damier', OLIVE), ('unie', NOIR), ('unie', BLANC), ('unie', ROUGE)]),
@@ -2151,7 +1985,6 @@ MODELES = [
     ('m51', AVION, VEHICULES, missile(12.0, 2.3, nez=0.18, ailettes_=None, ogive_ronde=True), 0.25,
      [('damier', BLANC), ('unie', ROUGE)]),
     # Constructions.
-    ('chevaux-de-frise', CONSTRUCTION, CONSTRUCTIONS, chevaux_de_frise, 0.25, [('damier', METAL)]),
     ('champ-de-mines', CONSTRUCTION, CONSTRUCTIONS, champ_de_mines, 0.5, [('damier', BOIS), ('unie', ROUGE)]),
     ('eclairage-perimetre', CONSTRUCTION, CONSTRUCTIONS, eclairage_perimetre, 0.25,
      [('damier', OLIVE), ('unie', NOIR), ('unie', BLANC)]),

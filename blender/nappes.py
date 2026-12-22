@@ -1,5 +1,5 @@
 # Outils des modèles faits par le projet (E-01) : importé par a400m.py, pha-mistral.py, etc.
-# Il ne se lance pas seul ; un script = un modèle = un processus, d'où l'état du module.
+# Il ne se lance pas seul ; un modèle à la fois, d'où l'état du module (`vider` entre deux).
 #
 # Construction : tout est une grille de points (une « nappe »). Le niveau 1 reprend
 # les mêmes nappes en sautant des lignes : même silhouette, mêmes coordonnées de
@@ -10,13 +10,13 @@
 # est calculée en ce point (tôles, trappes, vitres, marques, salissures), puis
 # assombrie par l'occlusion ambiante cuite par Cycles.
 #
-# Sortie : modeles/vehicules/<nom>.p24v, format de militaires.py ; mètres, +X avant,
-# +Y gauche, +Z haut.
+# Sortie : modeles/vehicules/<nom>.p24v, ou un fichier de plusieurs modèles, format de
+# militaires.py ; mètres, +X avant, +Y gauche, +Z haut.
 import bpy, os, struct, math, tempfile
 import numpy as np
 
 VERSION = 2
-AVION, NAVIRE = 2, 4
+AVION, NAVIRE, CONSTRUCTION = 2, 4, 5
 CAISSE, ROTOR = 0, 3
 AUCUN = 255
 LARGEUR, HAUTEUR = 4096, 2048
@@ -40,12 +40,14 @@ METAL = np.array((158, 160, 160)) / 255
 class Nappe:
     """Grille de points `P` (n, m, 3) en (s, y, z), coordonnées `uv` (n, m, 2) en
     mètres dans le plan `plan`, repère de peinture `q` (par défaut, `P`).
-    `trous` (n - 1, m - 1) : mailles absentes de près, gardées au loin (peintes)."""
+    `trous` (n - 1, m - 1) : mailles absentes de près, gardées au loin (peintes) ; `loin` :
+    nappe du seul niveau 1 ; `lisse` : sans arête vive, quel que soit l'angle."""
 
-    def __init__(self, P, uv, plan, sorte, sens, pas, q=None, premiere=True, piece=0, trous=None):
+    def __init__(self, P, uv, plan, sorte, sens, pas, q=None, premiere=True, piece=0, trous=None, loin=False,
+                 lisse=False):
         self.P, self.uv, self.plan, self.sorte, self.sens, self.pas = P, uv, plan, sorte, sens, pas
         self.q = P if q is None else q
-        self.premiere, self.piece, self.trous = premiere, piece, trous
+        self.premiere, self.piece, self.trous, self.loin, self.lisse = premiere, piece, trous, loin, lisse
 
 
 NAPPES = []
@@ -53,9 +55,24 @@ PLANS = {}      # nom -> [u0, v0, largeur, hauteur, densité]
 SORTES = []     # numéro -> nom de la sorte de surface, pour la peinture
 
 
-def nappe(P, uv, plan, sorte, sens, pas=(1, 1), q=None, piece=0, miroir=False, densite=1.0, trous=None):
+def vider():
+    """Oublie le modèle précédent."""
+    NAPPES.clear()
+    PLANS.clear()
+    SORTES.clear()
+
+
+def atlas(largeur, hauteur):
+    """Taille de l'atlas des modèles à venir (texels, paire)."""
+    global LARGEUR, HAUTEUR
+    LARGEUR, HAUTEUR = largeur, hauteur
+
+
+def nappe(P, uv, plan, sorte, sens, pas=(1, 1), q=None, piece=0, miroir=False, densite=1.0, trous=None, loin=False,
+          lisse=False):
     """Ajoute une nappe. `sens` : vecteur sortant, ou centres (n, 3) dont la
-    surface s'éloigne. `pas` : lignes et colonnes sautées au loin (0 : absente)."""
+    surface s'éloigne. `pas` : lignes et colonnes sautées au loin (0 : absente) ;
+    `loin` : absente de près ; `lisse` : sans arête vive."""
     P, uv = np.asarray(P, float), np.asarray(uv, float)
     premiere = plan not in PLANS
     if premiere:
@@ -63,11 +80,12 @@ def nappe(P, uv, plan, sorte, sens, pas=(1, 1), q=None, piece=0, miroir=False, d
         PLANS[plan] = [lo[0], lo[1], hi[0] - lo[0], hi[1] - lo[1], densite]
     if sorte not in SORTES:
         SORTES.append(sorte)
-    NAPPES.append(Nappe(P, uv, plan, SORTES.index(sorte), np.asarray(sens, float), pas, q, premiere, piece, trous))
+    NAPPES.append(Nappe(P, uv, plan, SORTES.index(sorte), np.asarray(sens, float), pas, q, premiere, piece, trous,
+                        loin, lisse))
     if miroir:
         m = np.array([1.0, -1.0, 1.0])
         NAPPES.append(Nappe(P * m, uv, plan, SORTES.index(sorte), np.asarray(sens, float) * m, pas, q, False, piece,
-                            trous))
+                            trous, loin, lisse))
 
 
 def cumul(d):
@@ -394,15 +412,16 @@ def peindre_uni(couleur, graine, force=1.0, texture=1.0):
 
 def maillage(nom, nappes, saut, places, densite, origine=(0, 0, 0)):
     """Objet Blender de ces nappes ; `saut` : None (près) ou vrai (loin)."""
-    V, T, U = [], [], []
+    V, T, U, doux = [], [], [], []
     n0 = 0
     for n in nappes:
         s = n.pas if saut else (1, 1)
-        if not s[0]:
+        if not s[0] or (n.loin and not saut):
             continue
         F, t = triangles(n, s)
         V.append(F - np.asarray(origine)); T.append(t + n0)
         U.append(en_texels(n, places, densite).reshape(-1, 2) / np.array([LARGEUR, HAUTEUR]))
+        doux.append(np.full(len(t), n.lisse))
         n0 += len(F)
     V, T, U = np.concatenate(V), np.concatenate(T), np.concatenate(U)
     # Sommets soudés par position : normales continues d'une nappe à l'autre.
@@ -410,7 +429,7 @@ def maillage(nom, nappes, saut, places, densite, origine=(0, 0, 0)):
     inverse = inverse.reshape(-1)
     W = inverse[T]
     bon = (W[:, 0] != W[:, 1]) & (W[:, 1] != W[:, 2]) & (W[:, 0] != W[:, 2])
-    W, T = W[bon], T[bon]
+    W, T, doux = W[bon], T[bon], np.concatenate(doux)[bon]
     me = bpy.data.meshes.new(nom)
     me.from_pydata(V[premier].tolist(), [], W.tolist())
     if len(me.polygons) != len(W):
@@ -426,11 +445,21 @@ def maillage(nom, nappes, saut, places, densite, origine=(0, 0, 0)):
     o.select_set(True)
     bpy.context.view_layer.objects.active = o
     bpy.ops.object.shade_smooth_by_angle(angle=ANGLE_LISSAGE)
+    if doux.any():
+        vives = me.attributes.get('sharp_edge')
+        aretes = np.empty(len(me.loops), np.int32); me.loops.foreach_get('edge_index', aretes)
+        if vives:
+            s = np.empty(len(me.edges), bool); vives.data.foreach_get('value', s)
+            dures = np.zeros(len(s), bool)
+            dures[aretes.reshape(-1, 3)[~doux].ravel()] = True      # bordent aussi une nappe à arêtes vives
+            vives.data.foreach_set('value', s & dures)
+            me.update()
     return o
 
 
-def occlusion(places, densite, distance):
-    """Occlusion ambiante de l'atlas, cuite par Cycles à demi-définition."""
+def occlusion(places, densite, distance, sol=False):
+    """Occlusion ambiante de l'atlas, cuite par Cycles à demi-définition ; `sol` : le modèle est
+    posé par terre, qui l'ombre aussi."""
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -446,9 +475,11 @@ def occlusion(places, densite, distance):
     n = mat.node_tree.nodes.new('ShaderNodeTexImage')
     n.image = img
     mat.node_tree.nodes.active = n
+    if sol:
+        bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.004))
     # Un groupe à la fois : l'hélice, qui tourne, n'ombre pas la nacelle.
     for corps in (True, False):
-        choix = [x for x in NAPPES if (x.piece == 0) == corps]
+        choix = [x for x in NAPPES if (x.piece == 0) == corps and not x.loin]
         if not choix:
             continue
         cible = maillage('cible', [x for x in choix if x.premiere], None, places, densite)
@@ -522,12 +553,12 @@ def niveau(o):
             + inverse.reshape(-1).astype('<u2').tobytes()), n
 
 
-def modele(nom, genre, repere, peintres, sortie, rotors=(), ombre=2.5):
-    """Range, peint, cuit et écrit les nappes : `<sortie>/vehicules/<nom>.p24v`.
+def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False):
+    """Range, peint, cuit et rend les nappes : le modèle, dans le format de militaires.py.
 
     `repere` : (sens de X, x et z de l'origine) ; `peintres` : sorte -> fonction (points, flou) ->
     couleurs ; `rotors` : pivots, dans le repère de construction, des pièces 1 et suivantes ;
-    `ombre` : portée de l'occlusion ambiante (m)."""
+    `ombre` : portée de l'occlusion ambiante (m) ; `sol` : posé par terre."""
     REPERE[:] = repere
     places, densite = ranger()
     print('ATLAS', len(PLANS), 'plans,', round(densite, 1), 'texels par mètre')
@@ -538,7 +569,7 @@ def modele(nom, genre, repere, peintres, sortie, rotors=(), ombre=2.5):
         m = S == k
         if m.any():
             C[m] = peintres[sorte](Q[m].astype(np.float64), flou)
-    ao = np.clip(occlusion(places, densite, ombre), 0, 1)
+    ao = np.clip(occlusion(places, densite, ombre, sol), 0, 1)
     C *= (0.42 + 0.58 * ao ** 1.15)[..., None]
     jpeg = en_jpeg(etaler(C, S != 255, MARGE))
     pieces = [(CAISSE, 2, (0.0, 0.0, 0.0))]
@@ -557,11 +588,20 @@ def modele(nom, genre, repere, peintres, sortie, rotors=(), ombre=2.5):
                 tous.append(np.array([v.co for v in o.data.vertices]))
     P = np.concatenate(tous)
     print('MODELE', nom, 'pièces', len(pieces), 'triangles', totaux, 'min', P.min(0).round(2), 'max', P.max(0).round(2))
-    contenu = (b'P24V' + struct.pack('<2I', VERSION, 1) + struct.pack('<B', len(nom)) + nom.encode()
-               + struct.pack('<BB', genre, 1) + bytes((255, 255, 255)) + struct.pack('<I',
-                   len(jpeg)) + jpeg + bytes(corps))
-    chemin = os.path.join(sortie, 'vehicules', nom + '.p24v')
-    os.makedirs(os.path.dirname(chemin), exist_ok=True)
-    with open(chemin, 'wb') as f:
-        f.write(contenu)
-    print(f'vehicules/{nom}.p24v', len(contenu), 'octets')
+    return (struct.pack('<B', len(nom)) + nom.encode() + struct.pack('<BB', genre, 1) + bytes((255, 255, 255))
+            + struct.pack('<I', len(jpeg)) + jpeg + bytes(corps))
+
+
+def ecrire_modeles(chemin, sortie, modeles):
+    """Écrit des modèles assemblés dans le fichier `chemin` du dossier `sortie`."""
+    contenu = b'P24V' + struct.pack('<2I', VERSION, len(modeles)) + b''.join(modeles)
+    f = os.path.join(sortie, chemin)
+    os.makedirs(os.path.dirname(f), exist_ok=True)
+    with open(f, 'wb') as g:
+        g.write(contenu)
+    print(chemin, len(contenu), 'octets')
+
+
+def modele(nom, genre, repere, peintres, sortie, rotors=(), ombre=2.5):
+    """Un modèle dans son fichier, `<sortie>/vehicules/<nom>.p24v` (paramètres : `assembler`)."""
+    ecrire_modeles(f'vehicules/{nom}.p24v', sortie, [assembler(nom, genre, repere, peintres, rotors, ombre)])
