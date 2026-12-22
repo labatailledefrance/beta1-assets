@@ -191,7 +191,7 @@ mod tests {
                 "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" | "ferry.py" | "roulier.py" => {
                     &["navires.py", "formes.py", "nappes.py"]
                 }
-                "constructions.py" => &["nappes.py", "aires.py", "defenses.py", "toiles.py", "formes.py"],
+                "constructions.py" => &["nappes.py", "aires.py", "defenses.py", "largage.py", "toiles.py", "formes.py"],
                 _ => &[],
             };
             let lus = fichiers(&scripts, script).unwrap();
