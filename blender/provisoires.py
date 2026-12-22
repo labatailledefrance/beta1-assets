@@ -2042,7 +2042,7 @@ MODELES = [
     ('caesar-mk2', TERRESTRE, VEHICULES, caesar_mk2, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
     ('ppt', TERRESTRE, VEHICULES, lambda bm, p: camion_plateau(bm, p, 9.8, 2.55, 3.4, 3, 0.6), 0.4,
      [('damier', OLIVE), ('unie', NOIR)]),
-    ('ppld', TERRESTRE, VEHICULES, lambda bm, p: camion_plateau(bm, p, 10.5, 2.55, 3.5, 4, 0.6, crochet=True), 0.4,
+    ('pplog', TERRESTRE, VEHICULES, lambda bm, p: camion_plateau(bm, p, 9.6, 2.5, 3.7, 4, 0.6, crochet=True), 0.4,
      [('damier', OLIVE), ('unie', NOIR)]),
     ('trm-10000', TERRESTRE, VEHICULES, lambda bm, p: camion_bache(bm, p, 9.4, 2.48, 3.0, 3.35, 3, 0.55), 0.4,
      [('damier', OLIVE), ('unie', NOIR)]),
