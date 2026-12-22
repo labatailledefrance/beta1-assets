@@ -28,8 +28,17 @@ const VERSION: &str = "rendus 1";
 const FAIT: &str = "FAIT";
 
 /// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 7] =
-    ["a400m.py", "ctm.py", "eda-r.py", "eda-s.py", "effets.py", "pha-mistral.py", "provisoires.py"];
+pub const SANS_SOURCES: [&str; 9] = [
+    "a400m.py",
+    "ctm.py",
+    "eda-r.py",
+    "eda-s.py",
+    "effets.py",
+    "ferry.py",
+    "pha-mistral.py",
+    "provisoires.py",
+    "roulier.py",
+];
 
 /// Modules nommés par une ligne d'import Python (`from x import …`, `import x, y as z`).
 fn importes(ligne: &str) -> Vec<&str> {
@@ -178,7 +187,9 @@ mod tests {
         for script in crate::conversion::SCRIPTS {
             let communs: &[&str] = match script {
                 "a400m.py" => &["nappes.py"],
-                "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" => &["navires.py", "nappes.py"],
+                "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" | "ferry.py" | "roulier.py" => {
+                    &["navires.py", "nappes.py"]
+                }
                 _ => &[],
             };
             let lus = fichiers(&scripts, script).unwrap();
