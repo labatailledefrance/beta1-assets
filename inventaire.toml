@@ -151,7 +151,7 @@ modeles = [
   { id = "canadair-cl415", titre = "Canadair CL-415", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
   { id = "dash8-q400mr", titre = "Dash 8 Q400 MR", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
   # Navires (un modèle par classe).
-  { id = "pha-mistral", titre = "PHA classe Mistral", categorie = "navires", priorite = 1, etat = "provisoire" },
+  { id = "pha-mistral", titre = "PHA classe Mistral", categorie = "navires", priorite = 1, etat = "integre" },
   { id = "eda-r", titre = "EDA-R", categorie = "navires", priorite = 1, etat = "provisoire" },
   { id = "eda-s", titre = "EDA-S", categorie = "navires", priorite = 1, etat = "provisoire" },
   { id = "ctm", titre = "CTM (chaland de transport de matériel)", categorie = "navires", priorite = 1, etat = "provisoire" },

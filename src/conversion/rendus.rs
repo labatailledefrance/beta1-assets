@@ -6,8 +6,9 @@
 //! l'image change ; sans cache, tout serait rendu à nouveau pour une ligne du
 //! manifeste.
 //!
-//! Chaque rendu a une **clé** : le hash de ses seules entrées (le script, la
-//! version de Blender et, s'il lit des sources, leurs empreintes au manifeste).
+//! Chaque rendu a une **clé** : le hash de ses seules entrées (le script, le
+//! module qu'il importe, la version de Blender et, s'il lit des sources, leurs
+//! empreintes au manifeste).
 //! Il est rangé sous `<cache>/<clé>/` ; un rendu dont la clé existe est repris
 //! (lien physique, copie à défaut) au lieu d'être refait. Comme un cache de
 //! build : on ne recompile que ce dont une entrée a changé. Le rendu n'a pas à
@@ -27,7 +28,24 @@ const VERSION: &str = "rendus 1";
 const FAIT: &str = "FAIT";
 
 /// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 3] = ["a400m.py", "effets.py", "provisoires.py"];
+pub const SANS_SOURCES: [&str; 4] = ["a400m.py", "effets.py", "pha-mistral.py", "provisoires.py"];
+
+/// Outils communs des modèles faits par le projet, et les scripts qui les importent.
+const NAPPES: &str = "nappes.py";
+const AVEC_NAPPES: [&str; 2] = ["a400m.py", "pha-mistral.py"];
+
+/// Texte dont dépend un rendu : le script, puis le module qu'il importe.
+pub fn contenu(scripts: &Path, script: &str) -> Result<Vec<u8>, String> {
+    let lire = |nom: &str| {
+        let chemin = scripts.join(nom);
+        fs::read(&chemin).map_err(|e| format!("{}: {e}", chemin.display()))
+    };
+    let mut texte = lire(script)?;
+    if AVEC_NAPPES.contains(&script) {
+        texte.extend(lire(NAPPES)?);
+    }
+    Ok(texte)
+}
 
 /// Clé d'un rendu : script, version de Blender, et empreintes des sources s'il en lit.
 pub fn cle(script: &str, contenu: &[u8], blender: &str, assets: &[Asset]) -> String {
@@ -124,6 +142,18 @@ mod tests {
         assert_eq!(a, cle("effets.py", b"x", "Blender 5.3.0", &assets));
         if !assets.is_empty() {
             assert_ne!(cle("arbres.py", b"x", "B", &[]), cle("arbres.py", b"x", "B", &assets));
+        }
+    }
+
+    /// Un script qui importe les outils communs les a dans sa clé, et lui seul.
+    #[test]
+    fn module_importe_dans_la_cle() {
+        let scripts = Path::new(env!("CARGO_MANIFEST_DIR")).join("blender");
+        for script in crate::conversion::SCRIPTS {
+            let seul = fs::read_to_string(scripts.join(script)).unwrap();
+            let importe = seul.contains("from nappes import") || seul.contains("import nappes");
+            assert_eq!(importe, AVEC_NAPPES.contains(&script), "{script}");
+            assert_eq!(contenu(&scripts, script).unwrap().len() > seul.len(), importe, "{script}");
         }
     }
 

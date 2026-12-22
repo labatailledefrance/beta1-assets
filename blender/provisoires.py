@@ -376,45 +376,6 @@ def eda_r(bm, pres):
                 cylindre(bm, x, y, 2.0, 2.4, 0.15, 8)
 
 
-def pha_mistral(bm, pres):
-    """PHA classe Mistral : 199 m de long, 32 m de large au pont d'envol,
-    tirant d'eau 6,3 m ; pont d'envol d'un bout à l'autre, îlot à tribord,
-    porte du radier à l'arrière. Hauteur du pont d'envol (environ 15 m) à
-    vérifier."""
-    a = 0.4 if pres else 0.0
-    # Coque, de l'arrière à l'étrave.
-    loft(bm, [
-        (-99.5, 13.0, 15.0, -6.3, 14.5),
-        (-60.0, 14.0, 15.5, -6.3, 14.5),
-        (40.0, 14.0, 15.5, -6.3, 14.5),
-        (70.0, 9.0, 14.5, -6.0, 14.5),
-        (88.0, 3.0, 11.0, -5.0, 14.5),
-        (97.0, 0.6, 6.0, -2.0, 14.5),
-        (99.5, 0.0, 3.0, 2.0, 14.5),
-    ])
-    # Pont d'envol, débordant.
-    loft(bm, [
-        (-99.5, 16.0, 16.0, 14.5, 15.6),
-        (60.0, 16.0, 16.0, 14.5, 15.6),
-        (88.0, 11.0, 11.0, 14.5, 15.6),
-        (99.5, 3.5, 3.5, 14.5, 15.6),
-    ])
-    # Îlot à tribord (-Y), passerelle, mât.
-    boite(bm, 5.0, 42.0, -16.0, -10.0, 15.6, 28.0, arrondi=a)
-    boite(bm, 26.0, 44.0, -16.0, -9.5, 28.0, 32.0, arrondi=a)
-    boite(bm, 12.0, 22.0, -15.0, -11.0, 28.0, 31.0, arrondi=a)
-    cylindre(bm, 20.0, -13.0, 32.0, 46.0, 0.6, 8)
-    boite(bm, 19.0, 21.0, -15.0, -11.0, 41.0, 41.6)
-    # Porte du radier.
-    boite(bm, -99.7, -99.4, -8.0, 8.0, -0.5, 10.0, m=1)
-    # Marquages du pont : axe et six spots.
-    boite(bm, -95.0, 92.0, -0.3, 0.3, 15.6, 15.65, m=2)
-    for k in range(6):
-        x = -80.0 + k * 30.0
-        boite(bm, x - 4.0, x + 4.0, 4.0, 12.0, 15.6, 15.65, m=2)
-        boite(bm, x - 3.4, x + 3.4, 4.6, 11.4, 15.65, 15.66, m=0)
-
-
 # ---------------------------------------------------------------------------
 # Munitions en vol (dimensions publiques approchées, formes à vérifier).
 
@@ -2025,8 +1986,6 @@ ARMES = 'armes-provisoires.p24v'
 EPAVES = 'epaves-provisoires.p24v'
 MODELES = [
     ('eda-r', NAVIRE, VEHICULES, eda_r, 1.0, [('damier', GRIS_MARINE)]),
-    ('pha-mistral', NAVIRE, VEHICULES, pha_mistral, 4.0,
-     [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', BLANC)]),
     ('vbl', TERRESTRE, VEHICULES, vbl, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('serval-vpb', TERRESTRE, VEHICULES, serval, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('lru', TERRESTRE, VEHICULES, lru, 0.5, [('damier', OLIVE), ('unie', NOIR)]),
