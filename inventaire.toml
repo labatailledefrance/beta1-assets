@@ -152,9 +152,9 @@ modeles = [
   { id = "dash8-q400mr", titre = "Dash 8 Q400 MR", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
   # Navires (un modèle par classe).
   { id = "pha-mistral", titre = "PHA classe Mistral", categorie = "navires", priorite = 1, etat = "integre" },
-  { id = "eda-r", titre = "EDA-R", categorie = "navires", priorite = 1, etat = "provisoire" },
-  { id = "eda-s", titre = "EDA-S", categorie = "navires", priorite = 1, etat = "provisoire" },
-  { id = "ctm", titre = "CTM (chaland de transport de matériel)", categorie = "navires", priorite = 1, etat = "provisoire" },
+  { id = "eda-r", titre = "EDA-R", categorie = "navires", priorite = 1, etat = "integre" },
+  { id = "eda-s", titre = "EDA-S", categorie = "navires", priorite = 1, etat = "integre" },
+  { id = "ctm", titre = "CTM (chaland de transport de matériel)", categorie = "navires", priorite = 1, etat = "integre" },
   { id = "charles-de-gaulle", titre = "Porte-avions Charles de Gaulle", categorie = "navires", priorite = 1, etat = "integre" },
   { id = "fremm-asm", titre = "FREMM ASM", categorie = "navires", priorite = 2, etat = "provisoire" },
   { id = "fremm-da", titre = "FREMM DA", categorie = "navires", priorite = 2, etat = "provisoire" },

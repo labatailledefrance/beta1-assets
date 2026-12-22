@@ -341,42 +341,6 @@ def lru(bm, pres):
 
 
 # ---------------------------------------------------------------------------
-# Navires (dimensions publiques, à vérifier).
-
-
-def eda_r(bm, pres):
-    """EDA-R (engin de débarquement amphibie rapide, CNIM L-CAT) : catamaran à
-    plateforme centrale, rampes avant et arrière, timonerie sur le flotteur
-    tribord. 30 m de long, 12,8 m de large, tirant d'eau 1,3 m."""
-    a = 0.08 if pres else 0.0
-    lg, larg_flotteur, ecart = 30.0, 2.6, 5.1
-    for y in (-ecart, ecart):
-        v = boite(bm, -lg / 2, lg / 2, y - larg_flotteur / 2, y + larg_flotteur / 2, -1.3, 2.0, arrondi=a)
-        # Étrave : le bas de l'avant reculé (coque relevée vers la plage).
-        for s in v:
-            if s.co.x > 0 and s.co.z < 0:
-                s.co.x -= 2.5
-    pont = 0.9
-    boite(bm, -11.0, 13.0, -ecart + larg_flotteur / 2, ecart - larg_flotteur / 2, 0.2, pont, arrondi=a)
-    # Rampes relevées : avant (grande), arrière (petite).
-    for longueur, x, angle in ((4.0, 13.0, 75), (-2.5, -11.0, 80)):
-        x0, x1 = sorted((0.0, longueur))
-        v = boite(bm, x0, x1, -3.2, 3.2, -0.25, 0.0, arrondi=a)
-        tourner(bm, v, Matrix.Rotation(math.radians(-angle if longueur > 0 else angle), 3, 'Y'))
-        bmesh.ops.translate(bm, vec=(x, 0, pont), verts=v)
-    # Timonerie sur le flotteur tribord (-Y), à l'arrière, toit débordant, mât.
-    yt = -ecart
-    boite(bm, -13.5, -8.5, yt - 1.1, yt + 1.1, 2.0, 4.6, arrondi=a)
-    boite(bm, -13.8, -8.2, yt - 1.3, yt + 1.3, 4.6, 4.8, arrondi=a)
-    cylindre(bm, -11.0, yt, 4.8, 8.0, 0.12)
-    boite(bm, -14.0, -11.0, ecart - 0.9, ecart + 0.9, 2.0, 3.0, arrondi=a)
-    if pres:
-        for x in (-13.0, 13.0):
-            for y in (-ecart, ecart):
-                cylindre(bm, x, y, 2.0, 2.4, 0.15, 8)
-
-
-# ---------------------------------------------------------------------------
 # Munitions en vol (dimensions publiques approchées, formes à vérifier).
 
 
@@ -1476,18 +1440,6 @@ def batiment_simple(bm, pres, L, l, tirant, fb, x0, x1, h, mat_=None, rampe=Fals
         caisson(bm, L / 2 - 0.5, L / 2, -l * 0.4, l * 0.4, fb, fb + 2.5, m=1)
 
 
-def chaland(bm, pres, L, l, tirant):
-    """Engin de débarquement (EDA-S, CTM) : coque plate, radier, rampe avant relevée,
-    timonerie à l'arrière."""
-    a = 0.05 if pres else 0.0
-    boite(bm, -L / 2, L / 2, -l / 2, l / 2, -tirant, 0.8, arrondi=a)
-    for y0, y1 in ((-l / 2, -l / 2 + 0.4), (l / 2 - 0.4, l / 2)):
-        boite(bm, -L / 2, L / 2 - 1.0, y0, y1, 0.8, 2.6)
-    caisson(bm, L / 2 - 0.4, L / 2, -l / 2 + 0.5, l / 2 - 0.5, 0.8, 3.4, m=2)
-    boite(bm, -L / 2, -L / 2 + 4.5, -l / 2 + 0.4, -l / 2 + 2.6, 2.6, 5.0, arrondi=a)
-    boite(bm, -L / 2 + 2.5, -L / 2 + 4.5, -l / 2 + 0.4, -l / 2 + 2.6, 4.0, 4.8, m=1)
-
-
 def drone_de_surface(bm, pres):
     """Drone de surface de déminage : 12 × 3,5 m, tirant d'eau 0,8 m (à vérifier)."""
     coque(bm, 12.0, 3.5, 0.8, 1.0, etrave=0.3)
@@ -1985,7 +1937,6 @@ OBJETS = 'objets-provisoires.p24v'
 ARMES = 'armes-provisoires.p24v'
 EPAVES = 'epaves-provisoires.p24v'
 MODELES = [
-    ('eda-r', NAVIRE, VEHICULES, eda_r, 1.0, [('damier', GRIS_MARINE)]),
     ('vbl', TERRESTRE, VEHICULES, vbl, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('serval-vpb', TERRESTRE, VEHICULES, serval, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('lru', TERRESTRE, VEHICULES, lru, 0.5, [('damier', OLIVE), ('unie', NOIR)]),
@@ -2155,10 +2106,6 @@ MODELES = [
     ('dash8-q400mr', AVION, VEHICULES, lambda bm, p: cargo(bm, p, 32.8, 28.4, 8.3, 1.35, (4.2,), 2.05, 6), 0.5,
      [('damier', JAUNE), ('unie', NOIR)]),
     # Navires.
-    ('eda-s', NAVIRE, VEHICULES, lambda bm, p: chaland(bm, p, 28.0, 7.8, 1.3), 1.0,
-     [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', GRIS_FONCE)]),
-    ('ctm', NAVIRE, VEHICULES, lambda bm, p: chaland(bm, p, 23.8, 6.35, 1.25), 1.0,
-     [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', GRIS_FONCE)]),
     ('fremm-asm', NAVIRE, VEHICULES, lambda bm, p: fremm(bm, p, False), 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),
     ('fremm-da', NAVIRE, VEHICULES, lambda bm, p: fremm(bm, p, True), 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),
     ('fdi', NAVIRE, VEHICULES, fdi, 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),
