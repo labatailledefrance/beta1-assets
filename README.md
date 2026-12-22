@@ -22,10 +22,11 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │   │                      provisoires/ : sons, icônes, effets et textures provisoires
 │   └── publication.rs     publication complète, servie aux joueurs
 ├── blender/               scripts Blender : véhicules, personnages animés, matériel militaire,
-│                          A400M, PHA Mistral, engins de débarquement, ferry, roulier, arbres
-│                          et effets (feu, fumée) modélisés par le projet (outils communs dans
-│                          nappes.py et navires.py), modèles, personnages et animations
-│                          provisoires (damier magenta)
+│                          A400M, PHA Mistral, engins de débarquement, ferry, roulier,
+│                          constructions d'une base, arbres et effets (feu, fumée) modélisés
+│                          par le projet (outils communs dans nappes.py, formes.py et
+│                          navires.py), modèles, personnages et animations provisoires
+│                          (damier magenta)
 ├── essais/                essai de conversion sans Blender et empreintes attendues
 └── Dockerfile             image ghcr.io/labatailledefrance/beta1-assets, Blender compris
 ```

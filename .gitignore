@@ -2,3 +2,5 @@
 /essai/
 # Tuile de bruit que Blender écrit dans le dossier courant (rendu des effets).
 /waveletNoiseTile.bin
+# Modules Python compilés par Blender.
+__pycache__/

@@ -1,0 +1,47 @@
+# Constructions d'une base (E-01) -> modeles/constructions-projet.p24v, format de militaires.py.
+#
+# Modélisées par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers, aux dimensions de
+# leur emprise (mod `base`, constructions/*.toml) ; formes relevées sur des photographies
+# (approchées, à vérifier). Le client lit ce fichier après constructions.p24v (militaires.py)
+# et avant constructions-provisoires.p24v (provisoires.py).
+#
+# Construction et peinture : nappes.py et formes.py ; un module par famille. Repère : mètres,
+# +X longueur, +Y gauche, +Z haut, origine au sol, au centre de l'emprise.
+#
+# blender -b --factory-startup -P blender/constructions.py -- <racine> <sortie> [nom…]
+# (<racine> n'est pas lue ; des noms : seulement ces modèles, pour un essai).
+import sys, os
+
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import bpy
+import nappes
+from aires import emplacement_chasseur, emplacement_gros_porteur, zone_de_poser
+from defenses import barbeles, chevaux_de_frise, mur_de_sacs, tour
+from toiles import filet, hopital, tente
+
+_RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
+
+# (nom servi, construction, atlas en texels, portée de l'occlusion ambiante en mètres).
+MODELES = [
+    ('sacs-de-sable', mur_de_sacs, (1024, 1024), 0.35),
+    ('reseau-barbeles', barbeles, (256, 256), 0.5),
+    ('chevaux-de-frise', chevaux_de_frise, (1024, 512), 0.5),
+    ('tour-de-guet', tour, (2048, 1536), 1.0),
+    ('tente', tente, (2048, 1536), 1.2),
+    ('hopital-de-campagne', hopital, (3072, 2048), 1.4),
+    ('filet-de-camouflage', filet, (1536, 1536), 0.3),
+    ('zone-de-poser-helicoptere', zone_de_poser, (2048, 2304), 0.4),
+    ('emplacement-avion', emplacement_chasseur, (2048, 1536), 0.4),
+    ('emplacement-avion-gros-porteur', emplacement_gros_porteur, (2560, 2656), 0.4),
+]
+
+faits = []
+for nom, construire, taille, ombre in MODELES:
+    if SEULS and nom not in SEULS:
+        continue
+    bpy.ops.wm.read_factory_settings(use_empty=True)
+    nappes.vider()
+    nappes.atlas(*taille)
+    peintres = construire()
+    faits.append(nappes.assembler(nom, nappes.CONSTRUCTION, (1.0, 0.0, 0.0), peintres, ombre=ombre, sol=True))
+nappes.ecrire_modeles('constructions-projet.p24v', SORTIE, faits)
