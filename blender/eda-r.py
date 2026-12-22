@@ -119,7 +119,7 @@ def rouf():
     d = 0.92
     loft([(PONT, rectangle(-14.2, 9.2, YI, YI + d)), (TOIT - 0.1, rectangle(-14.2, 9.2, YI, YI + d))], 'rouf',
          plan='rouf')
-    bloc(-14.4, 9.35, YI - 0.03, YI + 1.42, TOIT - 0.1, TOIT, 'clair', 'toit')
+    bloc(-14.4, 9.35, YI - 0.03, YI + 1.42, TOIT - 0.1, TOIT, 'clair', 'toit', dessous='dessous')
     for x in (-10.2, -5.4, -0.6, 3.8):          # potelets de l'auvent
         barre((x, YI + 1.36, PONT), (x, YI + 1.36, TOIT - 0.1), 0.045, 'barre', 6)
     for x, l, h in ((-12.4, 1.2, 0.32), (-8.6, 0.8, 0.24), (-4.0, 1.4, 0.3), (0.4, 0.8, 0.24), (4.4, 1.0, 0.3)):
@@ -140,10 +140,11 @@ def levage(x, s):
     for k, r in ((0.0, 0.13), (0.42, 0.1)):
         barre((x + s * k, YI - 0.2, PLATE_FORME), (x + s * k, YI - 0.2, 3.4), r, 'bleute', 14, pas=(1, 3))
         barre((x + s * k, YI - 0.2, 3.4), (x + s * k, YI - 0.2, 4.85), r * 0.62, 'chrome', 12)
-        bloc(x + s * k - 0.18, x + s * k + 0.18, YI - 0.42, YI, 4.85, 5.0, 'gris', pas=(0, 0), densite=0.5)
+        bloc(x + s * k - 0.18, x + s * k + 0.18, YI - 0.42, YI, 4.85, 5.0, 'gris', pas=(0, 0), densite=0.5,
+             dessous='gris')
     # Guide : montant en caisson, console, tuyaux.
     bloc(x - s * 0.95 - 0.17, x - s * 0.95 + 0.17, YI - 0.5, YI - 0.12, PLATE_FORME, 3.55, 'gris', densite=0.8)
-    bloc(x - s * 0.95 - 0.3, x - s * 0.95 + 0.3, YI - 0.55, YI, 3.55, 3.75, 'gris', densite=0.6)
+    bloc(x - s * 0.95 - 0.3, x - s * 0.95 + 0.3, YI - 0.55, YI, 3.55, 3.75, 'gris', densite=0.6, dessous='gris')
     for k in range(5):
         a = x - s * (0.32 + 0.09 * k)
         barre((a, YI - 0.06, PLATE_FORME), (a, YI - 0.06, 4.7 - 0.12 * k), 0.028, 'barre', 6)
@@ -152,14 +153,14 @@ def levage(x, s):
     X = x + s * (0.95 + 0.38 * np.where(t < 0.5, 0, 1) + 0 * t)
     Z = np.where(t < 0.5, 4.9 - 2 * t * 3.0, 1.9 + (2 * t - 1) * 2.4)
     Z[5] = 1.72; X[5] = x + s * 1.14
-    A = np.array([[(a, YI - 0.03, z), (a, YI - 0.16, z)] for a, z in zip(X, Z)])
-    u = cumul(np.linalg.norm(np.diff(A[:, 0], axis=0), axis=1))
-    for g in (1, -1):
-        B = A + np.array([0.05 * g * s, 0, 0]) * np.where(t < 0.5, -1, 1)[:, None, None]
-        nappe(B, [[(w, 0), (w, 0.13)] for w in u], plan_neuf('chaine'), 'chaine',
-              np.array([x + s * 1.14, YI, 3.3]) + 0 * A[:, 0]
-              if g < 0 else np.stack([2 * X - (x + s * 1.14), 0 * X + YI, Z], 1), (1, 1),
-              q=[[(w, 0, 0), (w, 0.13, 0)] for w in u], densite=0.6)
+    e = np.array([(0.05, -0.03), (0.05, -0.16), (-0.05, -0.16), (-0.05, -0.03), (0.05, -0.03)])
+    v = np.array([0, 0.13, 0.23, 0.36, 0.46])
+    for brin in (slice(0, 6), slice(5, 11)):    # descente, puis remontée
+        x_, z_ = X[brin], Z[brin]
+        u = cumul(np.hypot(np.diff(x_), np.diff(z_)))
+        nappe([[(a + ex, YI + ey, z) for ex, ey in e] for a, z in zip(x_, z_)], [[(w, k) for k in v] for w in u],
+              plan_neuf('chaine'), 'chaine', np.stack([x_, 0 * x_ + YI - 0.095, z_], 1), (5, 1),
+              q=[[(w, k, 0) for k in v] for w in u], densite=0.6)
     # Échelle.
     e = x - s * 1.55
     for k in (-0.2, 0.2):
@@ -173,11 +174,13 @@ def levage(x, s):
 
 
 def plate_forme():
-    bloc(-12.9, 12.5, -YI + 0.05, YI - 0.05, -0.4, PLATE_FORME, 'chassis', 'pont', densite=1.0, plan='plate-forme')
+    bloc(-12.9, 12.5, -YI + 0.05, YI - 0.05, -0.4, PLATE_FORME, 'chassis', 'pont', densite=1.0, plan='plate-forme',
+         dessous='dessous')
     n = len(NAPPES)
     for x, s in ((12.2, 1), (-12.4, -1)):       # bajoyers des rampes, feux, élingues
         r = lambda d: rectangle(*sorted((x, x + s * d)), 3.62, 4.48)
-        loft([(-0.45, r(1.05)), (1.2, r(0.78)), (1.95, r(0.55))], 'bajoyer', 'gris', plan='bajoyer' + str(s))
+        loft([(-0.45, r(1.05)), (1.2, r(0.78)), (1.95, r(0.55))], 'bajoyer', 'gris', dessous='dessous',
+             plan='bajoyer' + str(s))
         loft([(1.5, rectangle(*sorted((x + s * 0.68, x + s * 0.8)), 4.0, 4.34)),
               (1.8, rectangle(*sorted((x + s * 0.6, x + s * 0.8)), 4.0, 4.34))], 'phare', 'noir', dessous='noir',
              pas=(0, 0))
@@ -199,7 +202,7 @@ def plate_forme():
     symetriser(n)
     # Portiques.
     for x in (12.0, -12.35):
-        bloc(x, x + 0.5, -YI, YI, 4.5, 5.06, 'poutre', densite=1.0)
+        bloc(x, x + 0.5, -YI, YI, 4.5, 5.06, 'poutre', densite=1.0, dessous='dessous')
     for a in (-1.62, 0.06):
         bloc(12.5, 12.66, a, a + 1.56, 4.66, 4.84, 'lampe', pas=(0, 0), densite=0.8)
         bloc(12.5, 12.72, a - 0.02, a + 1.58, 4.84, 4.92, 'poutre', pas=(0, 0), densite=0.4)
@@ -516,7 +519,7 @@ PEINTRES = pieces_communes(701) | {
     'toit': peindre_toit, 'coffre': gris(ALU * 0.82, 933, 1.4), 'bleute': gris(BLEUTE,
         935), 'metal': gris(METAL * 0.45, 937, 1.5),
     'chrome': gris(np.array((186, 190, 192)) / 255, 939, 0.6), 'chaine': peindre_chaine,
-    'chassis': murs(941, base=GRIS * 0.72, toles_=9.0), 'pont': peindre_pont,
+    'dessous': gris(GRIS * 0.55, 943, 1.8), 'chassis': murs(941, base=GRIS * 0.72, toles_=9.0), 'pont': peindre_pont,
     'bajoyer': murs(943, base=GRIS * 0.8, toles_=9.0, decor=decor_bajoyer, force=1.4),
     'phare': gris(np.array((226, 228, 214)) / 255, 945, 0.5), 'lampe': gris(np.array((236, 236, 224)) / 255, 947, 0.3),
     'sangle': gris(np.array((186, 132, 40)) / 255, 949,
