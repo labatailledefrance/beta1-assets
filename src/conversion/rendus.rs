@@ -6,9 +6,9 @@
 //! l'image change ; sans cache, tout serait rendu à nouveau pour une ligne du
 //! manifeste.
 //!
-//! Chaque rendu a une **clé** : le hash de ses seules entrées (le script, le
-//! module qu'il importe, la version de Blender et, s'il lit des sources, leurs
-//! empreintes au manifeste).
+//! Chaque rendu a une **clé** : le hash de ses seules entrées (le script, les
+//! modules du dossier qu'il importe, la version de Blender et, s'il lit des
+//! sources, leurs empreintes au manifeste).
 //! Il est rangé sous `<cache>/<clé>/` ; un rendu dont la clé existe est repris
 //! (lien physique, copie à défaut) au lieu d'être refait. Comme un cache de
 //! build : on ne recompile que ce dont une entrée a changé. Le rendu n'a pas à
@@ -28,23 +28,41 @@ const VERSION: &str = "rendus 1";
 const FAIT: &str = "FAIT";
 
 /// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 4] = ["a400m.py", "effets.py", "pha-mistral.py", "provisoires.py"];
+pub const SANS_SOURCES: [&str; 7] =
+    ["a400m.py", "ctm.py", "eda-r.py", "eda-s.py", "effets.py", "pha-mistral.py", "provisoires.py"];
 
-/// Outils communs des modèles faits par le projet, et les scripts qui les importent.
-const NAPPES: &str = "nappes.py";
-const AVEC_NAPPES: [&str; 2] = ["a400m.py", "pha-mistral.py"];
-
-/// Texte dont dépend un rendu : le script, puis le module qu'il importe.
-pub fn contenu(scripts: &Path, script: &str) -> Result<Vec<u8>, String> {
-    let lire = |nom: &str| {
-        let chemin = scripts.join(nom);
-        fs::read(&chemin).map_err(|e| format!("{}: {e}", chemin.display()))
+/// Modules nommés par une ligne d'import Python (`from x import …`, `import x, y as z`).
+fn importes(ligne: &str) -> Vec<&str> {
+    let noms = if let Some(suite) = ligne.strip_prefix("from ") {
+        suite.split(" import ").next().unwrap_or_default()
+    } else {
+        ligne.strip_prefix("import ").unwrap_or_default()
     };
-    let mut texte = lire(script)?;
-    if AVEC_NAPPES.contains(&script) {
-        texte.extend(lire(NAPPES)?);
+    noms.split(',').filter_map(|n| n.split_whitespace().next()).collect()
+}
+
+/// Fichiers dont dépend un rendu : le script, puis les modules du même dossier
+/// qu'il importe, de proche en proche.
+fn fichiers(scripts: &Path, script: &str) -> Result<Vec<(String, String)>, String> {
+    let mut noms = vec![script.to_string()];
+    let mut lus: Vec<(String, String)> = Vec::new();
+    while let Some(nom) = noms.get(lus.len()).cloned() {
+        let chemin = scripts.join(&nom);
+        let texte = fs::read_to_string(&chemin).map_err(|e| format!("{}: {e}", chemin.display()))?;
+        for module in texte.lines().flat_map(importes) {
+            let module = format!("{module}.py");
+            if !noms.contains(&module) && scripts.join(&module).is_file() {
+                noms.push(module);
+            }
+        }
+        lus.push((nom, texte));
     }
-    Ok(texte)
+    Ok(lus)
+}
+
+/// Texte dont dépend un rendu : le script et les modules qu'il importe.
+pub fn contenu(scripts: &Path, script: &str) -> Result<Vec<u8>, String> {
+    Ok(fichiers(scripts, script)?.into_iter().flat_map(|(_, texte)| texte.into_bytes()).collect())
 }
 
 /// Clé d'un rendu : script, version de Blender, et empreintes des sources s'il en lit.
@@ -145,15 +163,29 @@ mod tests {
         }
     }
 
-    /// Un script qui importe les outils communs les a dans sa clé, et lui seul.
     #[test]
-    fn module_importe_dans_la_cle() {
+    fn imports_python() {
+        assert_eq!(importes("from navires import *"), ["navires"]);
+        assert_eq!(importes("import bpy, sys, numpy as np"), ["bpy", "sys", "numpy"]);
+        assert!(importes("# import nappes").is_empty());
+        assert!(importes("from").is_empty());
+    }
+
+    /// Un script qui importe des outils communs les a dans sa clé, de proche en proche, et lui seul.
+    #[test]
+    fn modules_importes_dans_la_cle() {
         let scripts = Path::new(env!("CARGO_MANIFEST_DIR")).join("blender");
         for script in crate::conversion::SCRIPTS {
-            let seul = fs::read_to_string(scripts.join(script)).unwrap();
-            let importe = seul.contains("from nappes import") || seul.contains("import nappes");
-            assert_eq!(importe, AVEC_NAPPES.contains(&script), "{script}");
-            assert_eq!(contenu(&scripts, script).unwrap().len() > seul.len(), importe, "{script}");
+            let communs: &[&str] = match script {
+                "a400m.py" => &["nappes.py"],
+                "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" => &["navires.py", "nappes.py"],
+                _ => &[],
+            };
+            let lus = fichiers(&scripts, script).unwrap();
+            let noms: Vec<&str> = lus.iter().map(|(nom, _)| nom.as_str()).collect();
+            assert_eq!(noms, [&[script][..], communs].concat(), "{script}");
+            let taille: usize = lus.iter().map(|(_, texte)| texte.len()).sum();
+            assert_eq!(contenu(&scripts, script).unwrap().len(), taille, "{script}");
         }
     }
 

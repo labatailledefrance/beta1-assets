@@ -6,7 +6,7 @@
 # profil à l'échelle et sur des photographies (approché, à vérifier). Marques du
 # Mistral (L9013), communes aux trois navires.
 #
-# Construction et peinture : nappes.py. Repère : mètres, +X avant, +Y gauche (bâbord),
+# Construction et peinture : nappes.py et navires.py. Repère : mètres, +X avant, +Y gauche (bâbord),
 # +Z haut, origine à la flottaison, au milieu de la coque. Le pont d'envol est plat :
 # sa hauteur et ses spots sont ceux du catalogue (mod base, navires/pha-mistral.toml).
 #
@@ -17,7 +17,7 @@ import numpy as np
 
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from nappes import *
+from navires import *
 
 _RACINE, SORTIE = sys.argv[sys.argv.index('--') + 1:][:2]
 
@@ -26,110 +26,6 @@ POUPE, PROUE = -99.5, 99.5
 GENOU = 8.6                 # arête de la coque, au-dessous de laquelle elle se resserre
 LISSE = 25.2                # toit du premier niveau de l'îlot
 SPOTS = [(84.0, 0.0), (53.0, 7.0), (22.0, 7.0), (-9.0, 7.0), (-40.0, 7.0), (-72.0, 0.0)]
-BABORD, TRIBORD = 1, -1
-
-# ---------------------------------------------------------------------------
-# Formes simples.
-
-ICI = [0]
-
-
-def plan_neuf(nom):
-    ICI[0] += 1
-    return f'{nom}-{ICI[0]}'
-
-
-def quad(a, b, c, d, sens, sorte, pas=(1, 1), densite=1.0, plan=None, q=None):
-    """Rectangle a, b, c, d (tour du bord), vu du côté de `sens`."""
-    a, b, c, d = (np.asarray(x, float) for x in (a, b, c, d))
-    l, h = np.linalg.norm(b - a), np.linalg.norm(d - a)
-    nappe([[a, b], [d, c]], [[(0, 0), (l, 0)], [(0, h), (l, h)]], plan or plan_neuf(sorte), sorte, sens, pas, q=q,
-          densite=densite)
-
-
-def loft(niveaux, sorte, toit=None, dessous=None, pas=(1, 1), densite=1.0, plan=None):
-    """Volume à pans : `niveaux` = [(z, contour)], contours convexes de mêmes sommets, dans le
-    sens direct vu de dessus. Peinture des murs : q = (abscisse sur le pan, z, 1000 × pan +
-    longueur du pan). `toit`, `dessous` : sorte de la face du haut, du bas (aucune : ouverte)."""
-    plan = plan or plan_neuf(sorte)
-    Z = [z for z, _ in niveaux]
-    C = [np.asarray(c, float) for _, c in niveaux]
-    n = len(C[0])
-    L = np.array([[np.linalg.norm(c[(k + 1) % n] - c[k]) for k in range(n)] for c in C]).max(axis=0)
-    A, Q, U = [], [], []
-    v = cumul([math.hypot(Z[i + 1] - Z[i], np.abs(C[i + 1] - C[i]).max()) for i in range(len(Z) - 1)])
-    depart = cumul(L)
-    for i, (z, c) in enumerate(zip(Z, C)):
-        a, q, u = [], [], []
-        for k in range(n):
-            for t, p in ((0, c[k]), (1, c[(k + 1) % n])):
-                a.append((p[0], p[1], z)); q.append((t * L[k], z, 1000 * k + L[k])); u.append((depart[k] + t * L[k],
-                    v[i]))
-        A.append(a); Q.append(q); U.append(u)
-    A = np.array(A)
-    nappe(A, U, plan, sorte, A.mean(axis=1), pas, q=np.array(Q), densite=densite)
-    for face, i, s in ((toit, -1, 1), (dessous, 0, -1)):
-        if face:
-            c = C[i]
-            t = np.concatenate([c, c[:1]])
-            P = np.stack([np.concatenate([np.full((n + 1, 1), x) for x in c.mean(axis=0)], axis=1), t])
-            z = np.full(P.shape[:2] + (1,), Z[i])
-            nappe(np.concatenate([P, z], axis=2), P, plan + f'-{face}{i}', face, (0, 0, s),
-                  (1, 1) if pas[0] else (0, 0),
-                  densite=densite)
-
-
-def rectangle(x0, x1, y0, y1):
-    return [(x0, y0), (x1, y0), (x1, y1), (x0, y1)]
-
-
-def bloc(x0, x1, y0, y1, z0, z1, sorte, toit=None, **k):
-    """Boîte ; pans : 0 vers -y (tribord), 1 avant, 2 bâbord, 3 arrière."""
-    loft([(z0, rectangle(x0, x1, y0, y1)), (z1, rectangle(x0, x1, y0, y1))], sorte, toit or sorte, **k)
-
-
-def barre(a, b, r, sorte='barre', n=3, pas=(0, 0), r2=None):
-    """Tige : toutes celles d'une sorte partagent la même tache de peinture."""
-    a, b = np.asarray(a, float), np.asarray(b, float)
-    d = (b - a) / np.linalg.norm(b - a)
-    p = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0)); p /= np.linalg.norm(p)
-    q = np.cross(d, p)
-    t = np.linspace(0, 2 * math.pi, n + 1)
-    c = np.cos(t)[:, None] * p + np.sin(t)[:, None] * q
-    A = [a + 0 * c, a + r * c, b + (r if r2 is None else r2) * c, b + 0 * c]
-    u = np.stack([np.repeat(np.array([[0.0], [0.05], [0.95], [1.0]]), n + 1, 1),
-                  np.repeat(t[None] / (2 * math.pi) * 0.4, 4, 0)], 2)
-    nappe(A, u, 'commun-' + sorte, sorte, [a, a, b, b], pas)
-
-
-def boule(c, r, sorte='dome', n=16, pas=(2, 2), bas=-0.8):
-    """Dôme : sphère coupée en bas."""
-    a = np.linspace(math.asin(bas), math.pi / 2, n // 2 + 2)
-    t = np.linspace(0, 2 * math.pi, n + 1)
-    A = [np.stack([c[0] + r * math.cos(x) * np.cos(t), c[1] + r * math.cos(x) * np.sin(t),
-                   0 * t + c[2] + r * math.sin(x)], 1)
-         for x in a]
-    u = np.stack([np.repeat((a / math.pi)[:, None], n + 1, 1), np.repeat(t[None] / math.pi, len(a), 0)], 2)
-    nappe(A, u * 1.2, 'commun-' + sorte, sorte, np.repeat([c], len(a), 0), pas)
-
-
-def garde(points, h=1.1, ecart=2.4, r=0.035, ferme=False):
-    """Garde-corps le long d'une ligne brisée : montants et trois lisses, de près seulement."""
-    P = [np.asarray(p, float) for p in points]
-    if ferme:
-        P.append(P[0])
-    haut = np.array([0, 0, 1.0])
-    for a, b in zip(P, P[1:]):
-        l = np.linalg.norm(b - a)
-        if l < 0.2:
-            continue
-        for k in (0.36, 0.7, 1.0):
-            barre(a + haut * h * k, b + haut * h * k, r * (1.2 if k == 1 else 0.8))
-        m = max(1, round(l / ecart))
-        for i in range(m + 1):
-            p = a + (b - a) * i / m
-            barre(p, p + haut * h, r)
-
 
 # ---------------------------------------------------------------------------
 # Coque.
@@ -290,12 +186,6 @@ def niche(c, x0, x1, z0, z1, p):
         radeau((x0 + x1) / 2, c * 15.4, (z0 + z1) / 2 - 0.1, 0.6, 1.9)
 
 
-def radeau(x, y, z, r=0.36, l=1.4, axe=0):
-    d = np.zeros(3); d[axe] = l / 2
-    p = np.array([x, y, z], float)
-    barre(p - d, p + d, r, 'radeau', 12)
-
-
 def encoches(c, nom):
     """Planchers et parois des encoches du pont, avec leur matériel."""
     for a, b, bords, z in ENCOCHES[c]:
@@ -329,11 +219,6 @@ def encoches(c, nom):
         barre((x - 0.8, y + k, z + 1.5), (x + 1.2, y + k, z + 1.75), 0.11, 'noire', 6)
 
 
-def octogone(x, y, r, rx=None):
-    a = np.radians(np.arange(8) * 45 + 22.5)
-    return np.stack([x + (rx or r) * np.cos(a), y + r * np.sin(a)], 1)
-
-
 # ---------------------------------------------------------------------------
 # Poupe : hangar sous l'ascenseur, porte du radier.
 
@@ -365,12 +250,7 @@ def poupe():
     # Mât de pavillon.
     a, b = np.array([-98.8, -8.2, PONT]), np.array([-101.2, -8.2, PONT + 6.2])
     barre(a, b, 0.06, n=4)
-    u, h = np.linspace(0, 1, 9), np.linspace(0, 1, 3)
-    P = np.array([[a + (b - a) * (0.97 - 0.33 * k) + np.array([-3.0 * t, 0.28 * math.sin(t * 7) * t,
-                                                               -0.5 * t * t]) for k in h] for t in u])
-    q = np.array([[(t, k, 0) for k in h] for t in u])
-    for s in (1, -1):
-        nappe(P + (0, 0.01 * s, 0), q[..., :2] * (3, 2), 'pavillon', 'pavillon', (0, s, 0), (0, 0), q=q)
+    pavillon(a, b)
 
 
 # ---------------------------------------------------------------------------
@@ -513,16 +393,6 @@ def ilot():
     grue()
 
 
-def dome(x, y, z, r, pied):
-    barre((x, y, pied), (x, y, z - r * 0.6), r * 0.42, 'pied', 12, pas=(1, 3))
-    boule((x, y, z), r)
-
-
-def tronc(z0, r0, z1, r1, sorte, **k):
-    """Mât à quatre pans : rectangles r0 et r1 (x0, x1, y0, y1)."""
-    loft([(z0, rectangle(*r0)), (z1, rectangle(*r1))], sorte, 'gris', **k)
-
-
 def mats():
     # Échappements : caisson incliné et quatre pots, à l'arrière du grand mât.
     f = [(3.4, 37.4), (3.4, 38.2), (9.3, 41.9), (11.4, 39.0), (11.4, 37.4)]
@@ -614,15 +484,6 @@ def grue():
 # ---------------------------------------------------------------------------
 # Peinture.
 
-GRIS = np.array((147, 155, 160)) / 255
-CLAIR = np.array((178, 184, 187)) / 255
-CARENE = np.array((112, 48, 40)) / 255
-SOL = np.array((92, 91, 92)) / 255
-SOMBRE = np.array((30, 33, 37)) / 255
-ROUILLE = np.array((128, 84, 56)) / 255
-BLANC = np.array((214, 215, 211)) / 255
-VERT_MER = np.array((92, 100, 92)) / 255
-
 # Ouvertures et portes des flancs : sorte, x arrière, x avant, bas, haut.
 COMMUN = ([('trou', x, x + 1.9, 7.8, 9.3) for x in (-96.6, -93.8, -91.2, -88.8)]
           + [('trou', a, b, c, d) for a, b, c, d, _ in BAIES] + [('porte', -88.8, -87.0, 10.5, 14.2),
@@ -648,43 +509,6 @@ OUVERTURES = {
         ('trou', 21.0, 29.8, 6.4, 8.4)]
     + [('porte', x, x + 1.3, 12.8, 14.2) for x in np.linspace(-35.1, -22.5, 6)],
 }
-
-
-def coulures(t, a, z, graine, force=1.0, ou=1.0):
-    """Coulures verticales : sel et suie, puis rouille, plus rare."""
-    k = np.clip(bruit(np.stack([a * 2.6, z * 0.16, 0 * a + graine], 1), graine), 0, 1) ** 2
-    t.eclat(-0.13 * k * force * ou)
-    k = np.clip(bruit(np.stack([a * 3.7, z * 0.21, 0 * a + 7], 1), graine + 3) - 0.7, 0, 1) * 1.6 * force * ou
-    t.c += (ROUILLE.astype(np.float32) - t.c) * np.clip(k, 0, 0.32)[:, None].astype(np.float32)
-
-
-def vieillir(t, q, graine, force=1.0):
-    """Grandes nuances, retouches de peinture, grain."""
-    k = 0.045 * bruit(q * 0.09, graine) + 0.03 * bruit(q * np.array((0.4, 0.4, 0.8)),
-                                                       graine + 1) + 0.02 * bruit(q * 4.5, graine + 2)
-    t.eclat(k * force)
-
-
-def ouverture(t, d, sorte, a, z, force=1.0):
-    """Peint une ouverture dont `d` est la distance signée."""
-    if sorte == 'trou':
-        t.trait(d - 0.12, CLAIR, l=0.09, force=0.55 * force)
-        t.pose(d, SOMBRE * 0.8)
-        t.pose(d + 0.3, SOMBRE * 0.5, 0.7)
-    elif sorte == 'porte':
-        t.pose(d, GRIS * 0.86, 0.75)
-        t.trait(d, JOINT * 0.8, l=0.05, force=0.8)
-    elif sorte == 'grille':
-        t.pose(d - 0.1, GRIS * 0.8)
-        t.pose(np.where(np.sin(z * 2 * math.pi / 0.42) > -0.3, np.maximum(d,
-            0.11 - np.abs((a / 3.0) % 1 - 0.5) * 3.0), 9.0), np.array((74, 66, 58)) / 255)
-
-
-def ecrire(t, chaine, h, a, z, a0, z0, couleur, ou=1.0, force=0.95):
-    """Texte de hauteur `h`, lu dans le sens de `a` croissant, à partir de (a0, z0)."""
-    lire, _ = texte(chaine, h, ppm=60, flou=0.02)
-    m = lire(a - a0, z - z0) * ou * force
-    t.c += (np.asarray(couleur, np.float32) - t.c) * m[:, None].astype(np.float32)
 
 
 def peindre_flanc(cote):
@@ -895,52 +719,6 @@ def peindre_pont(q, flou):
     return t.c
 
 
-def murs(graine, details=(), base=GRIS, portes=(), vitres=(), force=1.0, toles_=2.6):
-    """Murs d'un `loft`. `details` : (sorte, pan, début, fin, bas, haut), en mètres sur le pan ;
-    `vitres` : (pans, bas, haut, largeur d'une vitre)."""
-    def f(q, flou):
-        a, z, k = q.T
-        pan, l = np.floor(k / 1000), k % 1000
-        t = Toile(len(q), base, flou)
-        p = np.stack([a + pan * 31.7, z, pan * 5.3], 1)
-        i, j = np.floor(a / 4.8), np.floor(z / toles_)
-        h = np.sin(i * 127.1 + j * 311.7 + pan * 74.7 + graine) * 43758.5453
-        t.eclat((h - np.floor(h) - 0.5) * 0.05)
-        t.trait((z / toles_ - np.round(z / toles_)) * toles_, l=0.015, force=0.3)
-        t.trait((a / 4.8 - np.round(a / 4.8)) * 4.8, l=0.015, force=0.22)
-        vieillir(t, p, graine, force)
-        coulures(t, p[:, 0], z, graine + 5, 0.8 * force)
-        for n in portes:
-            for b, c in n[1]:           # porte étanche : cadre, poignée
-                d = np.where(pan == n[0], boite(a, z, b, b + 0.85, c + 0.2, c + 2.05, 0.18), 9.0)
-                t.pose(d, GRIS * 0.72, 0.85)
-                t.trait(d, JOINT * 0.7, l=0.045, force=0.9)
-        for s, n, b, c, d, e in details:
-            ouverture(t, np.where(pan == n, boite(a, z, b, c, d, e, 0.2 if s == 'trou' else 0.08), 9.0), s, a, z)
-        for ns, b, c, larg in vitres:
-            ici = np.isin(pan, ns)
-            n = np.maximum(np.round((l - 0.3) / larg), 1)
-            pas = (l - 0.3) / n
-            u = np.clip((a - 0.15), 0, None) % pas
-            dans = (a > 0.15) & (a < l - 0.15)
-            d = np.where(ici & dans, boite(u, z, 0.09 + 0 * u, pas - 0.09, b, c, 0.1), 9.0)
-            t.pose(np.where(ici, np.maximum(b - 0.16 - z, z - c - 0.16), 9.0), GRIS * 0.8)
-            t.pose(d, VITRE)
-            ciel = np.clip((z - b) / (c - b), 0, 1)
-            m = np.clip(0.5 - (d + 0.05) / flou, 0, 1) * (0.1 + 0.3 * ciel ** 2)
-            t.c += (np.array((132, 152, 166), np.float32) / 255 - t.c) * m[:, None].astype(np.float32)
-        return t.c
-    return f
-
-
-def gris(couleur, graine, force=1.0, grain=0.04):
-    def f(q, flou):
-        t = Toile(len(q), couleur, flou)
-        t.eclat(force * (0.06 * bruit(q * 0.6, graine) + grain * bruit(q * 5.0, graine + 1)))
-        return t.c
-    return f
-
-
 def peindre_toit(q, flou):
     x, y, z = q.T
     t = Toile(len(q), np.array((104, 110, 114)) / 255, flou)
@@ -966,15 +744,6 @@ def peindre_caisson(q, flou):
     a = np.abs(((x * 0.85 + z * 0.53) / 2.6) % 1 - 0.5) * 2.6
     t.pose(np.maximum(c + 0.4, 0.2 - a), SOMBRE)       # treillis : barres claires sur le vide
     t.eclat(0.06 * bruit(q * 1.5, 531))
-    return t.c
-
-
-def peindre_pavillon(q, flou):
-    u, _, _ = q.T
-    t = Toile(len(q), BLEU_FR, flou / 3)
-    t.pose(1 / 3 - u, BLANC_FR)
-    t.pose(2 / 3 - u, ROUGE_FR)
-    t.eclat(0.07 * np.sin(u * 14))
     return t.c
 
 
