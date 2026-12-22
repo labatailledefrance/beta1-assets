@@ -141,7 +141,7 @@ modeles = [
   { id = "guepard-terre", titre = "Guépard (H160M), armée de Terre", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
   { id = "guepard-air", titre = "Guépard (H160M), armée de l'Air et de l'Espace", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
   { id = "guepard-marine", titre = "Guépard (H160M), Marine", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
-  { id = "a400m", titre = "A400M Atlas", categorie = "aeronefs", priorite = 2, etat = "provisoire" },
+  { id = "a400m", titre = "A400M Atlas", categorie = "aeronefs", priorite = 2, etat = "integre" },
   { id = "c-130h", titre = "C-130H", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
   { id = "c-130j", titre = "C-130J", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
   { id = "kc-130j", titre = "KC-130J (ravitailleur)", categorie = "aeronefs", priorite = 3, etat = "provisoire" },
