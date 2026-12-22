@@ -22,7 +22,7 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │   │                      provisoires/ : sons, icônes, effets et textures provisoires
 │   └── publication.rs     publication complète, servie aux joueurs
 ├── blender/               scripts Blender : véhicules, personnages animés, matériel militaire,
-│                          arbres et effets (feu, fumée) modélisés par le projet, modèles,
+│                          A400M, arbres et effets (feu, fumée) modélisés par le projet, modèles,
 │                          personnages et animations provisoires (damier magenta)
 ├── essais/                essai de conversion sans Blender et empreintes attendues
 └── Dockerfile             image ghcr.io/labatailledefrance/beta1-assets, Blender compris
@@ -59,7 +59,7 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 Règles pour contribuer :
 
 - Licences acceptées : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, CC-BY-NC-4.0, OFL-1.1**. `cargo test` refuse toute autre licence, un hôte de téléchargement inconnu (HTTPS seul : Poly Pizza, Poly Haven, OpenGameArt, GitHub ; Sketchfab par son API) et un ATTRIBUTIONS.md qui n'est pas à jour.
-- **Pas de modèles 3D générés par IA.**
+- Modèles 3D faits par IA acceptés, aux mêmes conditions de licence et de qualité que les autres ; le dire dans la PR.
 - Ajouter un asset : un `[[asset]]` dans `manifeste.toml` (champs décrits en tête du fichier), avec la taille et le SHA-256 donnés par `assets empreinte`, puis `assets attributions --ecrire`, `cargo test` et une PR, relue comme un ajout de dépendance.
 - Remplacer un provisoire : sa ligne de `inventaire.toml` passe à `integre`, et sa ligne de `blender/provisoires.py` ou `blender/personnages.py` (ou sa recette) est retirée ; `cargo test` vérifie que les deux concordent.
 
@@ -79,4 +79,4 @@ La CI lance l'essai de conversion à chaque PR. Après fusion, elle publie l'ima
 
 ## Licence
 
-Code et scripts sous AGPL-3.0-or-later ([LICENSE](LICENSE)). Chaque asset tiers garde sa licence, citée dans [ATTRIBUTIONS.md](ATTRIBUTIONS.md) ; les assets produits par le projet (arbres, effets et provisoires) sont sous CC-BY-SA-4.0. Contribuer : [CONTRIBUTING.md](https://github.com/labatailledefrance/.github/blob/main/CONTRIBUTING.md).
+Code et scripts sous AGPL-3.0-or-later ([LICENSE](LICENSE)). Chaque asset tiers garde sa licence, citée dans [ATTRIBUTIONS.md](ATTRIBUTIONS.md) ; les assets produits par le projet (A400M, arbres, effets et provisoires) sont sous CC-BY-SA-4.0. Contribuer : [CONTRIBUTING.md](https://github.com/labatailledefrance/.github/blob/main/CONTRIBUTING.md).

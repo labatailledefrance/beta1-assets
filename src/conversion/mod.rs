@@ -133,8 +133,8 @@ pub struct Blender {
 }
 
 /// Scripts Blender, dans l'ordre de la conversion.
-pub const SCRIPTS: [&str; 6] =
-    ["vehicules.py", "personnages.py", "arbres.py", "militaires.py", "effets.py", "provisoires.py"];
+pub const SCRIPTS: [&str; 7] =
+    ["vehicules.py", "personnages.py", "arbres.py", "militaires.py", "a400m.py", "effets.py", "provisoires.py"];
 
 fn ecrire(chemin: &Path, contenu: &[u8]) -> Result<(), String> {
     fs::write(chemin, contenu).map_err(|e| format!("{}: {e}", chemin.display()))

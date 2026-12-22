@@ -27,7 +27,7 @@ const VERSION: &str = "rendus 1";
 const FAIT: &str = "FAIT";
 
 /// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 2] = ["effets.py", "provisoires.py"];
+pub const SANS_SOURCES: [&str; 3] = ["a400m.py", "effets.py", "provisoires.py"];
 
 /// Clé d'un rendu : script, version de Blender, et empreintes des sources s'il en lit.
 pub fn cle(script: &str, contenu: &[u8], blender: &str, assets: &[Asset]) -> String {

@@ -270,16 +270,6 @@ def roue(bm, x, y, z, rayon, largeur, cotes=12, m=0):
     return v
 
 
-def helice(bm, x, y, z, rayon, pales, cotes, m=0):
-    """Hélice d'axe X, plan des pales en x : cône de l'hélice et pales calées."""
-    fuseau(bm, [(x + 0.75, 0, 0, z), (x + 0.3, 0.38, 0.38, z), (x - 0.15, 0.5, 0.5, z)], cotes, m, y)
-    for k in range(pales):
-        v = boite(bm, -0.03, 0.03, -0.17, 0.17, 0.4, rayon, m)
-        tourner(bm, v, Matrix.Rotation(math.radians(35), 3, 'Z'))
-        tourner(bm, v, Matrix.Rotation(2 * math.pi * k / pales, 3, 'X'))
-        bmesh.ops.translate(bm, vec=(x, y, z), verts=v)
-
-
 # ---------------------------------------------------------------------------
 # Véhicules terrestres (dimensions publiques, formes approchées, à vérifier) : au sol, au
 # centre de la caisse.
@@ -423,61 +413,6 @@ def pha_mistral(bm, pres):
         x = -80.0 + k * 30.0
         boite(bm, x - 4.0, x + 4.0, 4.0, 12.0, 15.6, 15.65, m=2)
         boite(bm, x - 3.4, x + 3.4, 4.6, 11.4, 15.65, 15.66, m=0)
-
-
-# ---------------------------------------------------------------------------
-# Avions (dimensions publiques, formes et positions approchées, à vérifier).
-
-
-def a400m(bm, pres):
-    """A400M Atlas : 45,1 m de long, 42,4 m d'envergure, 14,7 m de haut ; aile
-    haute, quatre turbopropulseurs à hélices de huit pales (5,3 m de diamètre),
-    empennage en T, trains principaux dans des carénages latéraux. Modélisé
-    roues au sol, puis centré (origine au centre du modèle)."""
-    c = 16 if pres else 12
-    a = 0.1 if pres else 0.0
-    corps = fuseau(bm, [
-        (22.55, 0, 0, 3.3),
-        (22.2, 0.7, 0.6, 3.35),
-        (21.3, 1.7, 1.6, 3.45),
-        (20.6, 2.1, 2.05, 3.52),
-        (19.5, 2.5, 2.5, 3.6),
-        (17.0, 2.85, 2.85, 3.8),
-        (-8.0, 2.85, 2.85, 3.8),
-        (-13.0, 2.55, 2.35, 4.35),
-        (-18.0, 1.7, 1.45, 5.45),
-        (-21.6, 0.5, 0.45, 6.2),
-        (-21.9, 0, 0, 6.25),
-    ], c)
-    # Vitrage du poste : le haut du nez, en couleur unie.
-    for f in faces_de(corps):
-        centre = f.calc_center_median()
-        if 19.4 < centre.x < 20.7 and centre.z > 4.7:
-            f.material_index = 1
-    # Aile haute, en flèche au bord d'attaque.
-    for s in (-1, 1):
-        surface(bm, ((3.0, 0.0, 6.75), (-3.6, 0.0, 6.75), 0.9), ((-1.9, s * 21.2, 6.55), (-4.5, s * 21.2, 6.55), 0.3),
-                (0, 0, 1))
-    # Nacelles sous l'aile (intérieures, extérieures) et hélices.
-    for y, dx in ((7.3, 0.0), (13.5, -1.43)):
-        for s in (-1, 1):
-            fuseau(bm, [(4.2 + dx, 0.55, 0.6, 6.05), (3.6 + dx, 0.75, 0.85, 6.05), (-1.0 + dx, 0.7, 0.8, 6.15),
-                        (-3.4 + dx, 0.25, 0.25, 6.4)], c, y=s * y)
-            helice(bm, 4.45 + dx, s * y, 6.05, 2.66, 8, c, m=1)
-    # Dérive et empennage horizontal en T.
-    surface(bm, ((-13.2, 0.0, 6.2), (-22.0, 0.0, 6.2), 0.9), ((-18.6, 0.0, 14.5), (-22.55, 0.0, 14.5), 0.4), (0, 1, 0))
-    for s in (-1, 1):
-        surface(bm, ((-17.8, 0.0, 14.5), (-22.4, 0.0, 14.5), 0.4),
-                ((-20.6, s * 9.8, 14.5), (-22.5, s * 9.8, 14.5), 0.15), (0, 0, 1))
-    # Trains principaux : carénages latéraux, trois roues de chaque côté ; train avant.
-    for s in (-1, 1):
-        boite(bm, -4.2, 4.2, *sorted((s * 2.2, s * 3.4)), 0.55, 2.6, arrondi=a)
-        for x in (-2.6, 0.0, 2.6):
-            roue(bm, x, s * 3.05, 0.62, 0.62, 0.45, c, m=1)
-    boite(bm, 16.8, 17.2, -0.12, 0.12, 0.4, 1.3)
-    for y in (-0.3, 0.3):
-        roue(bm, 17.0, y, 0.45, 0.45, 0.3, c, m=1)
-    bmesh.ops.translate(bm, vec=(0.0, 0.0, -14.7 / 2), verts=bm.verts[:])
 
 
 # ---------------------------------------------------------------------------
@@ -2092,7 +2027,6 @@ MODELES = [
     ('eda-r', NAVIRE, VEHICULES, eda_r, 1.0, [('damier', GRIS_MARINE)]),
     ('pha-mistral', NAVIRE, VEHICULES, pha_mistral, 4.0,
      [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', BLANC)]),
-    ('a400m', AVION, VEHICULES, a400m, 1.0, [('damier', GRIS_AVION), ('unie', NOIR)]),
     ('vbl', TERRESTRE, VEHICULES, vbl, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('serval-vpb', TERRESTRE, VEHICULES, serval, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('lru', TERRESTRE, VEHICULES, lru, 0.5, [('damier', OLIVE), ('unie', NOIR)]),
