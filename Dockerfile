@@ -16,7 +16,9 @@ RUN --mount=type=cache,target=/root/.cargo/registry \
 # Blender officiel (sorties identiques à P-26 avec la 5.3.0), vérifié par le
 # SHA-256 publié sur download.blender.org (miroirs officiels en repli). Même sans fenêtre (`-b`), il charge
 # X11, xkbcommon, Vulkan et GL : paquets du dépôt de DHI, versions exactes
-# (init-system-helpers : `update-rc.d`, appelé par x11-common).
+# (init-system-helpers : `update-rc.d`, appelé par x11-common). curl et libgl1
+# exigent leurs bibliothèques à la même version : épinglées avec eux, sinon apt
+# prend la plus récente et l'installation échoue.
 FROM dhi.io/debian-base:trixie-dev@sha256:c0157ccf600227f3f7dd2e58136f4b924f32292773284d13496913ca43fd3258 AS blender
 ARG BLENDER_VERSION=5.3.0
 ARG BLENDER_SHA256=dacb8264197a3f7fda6001285a5a506fc97ee943881261c2c3bd63c882f22e05
@@ -25,7 +27,8 @@ RUN apt-get update \
  && apt-get install -y --no-install-recommends \
       init-system-helpers=1.69~deb13u1+dhi1 \
       ca-certificates=20250419+deb13u1+dhi0 \
-      curl=8.14.1-2+deb13u7+dhi4 \
+      curl=8.14.1-2+deb13u7+dhi5 \
+      libcurl4t64=8.14.1-2+deb13u7+dhi5 \
       xz-utils=5.8.1-1+deb13u2+dhi0 \
       libx11-6=2:1.8.12-1+deb13u0+dhi1 \
       libxrender1=1:0.9.12-1+deb13u0+dhi1 \
@@ -38,6 +41,8 @@ RUN apt-get update \
       libsm6=2:1.2.6-1+deb13u0+dhi0 \
       libice6=2:1.1.1-1+deb13u0+dhi0 \
       libgl1=1.7.0-1+deb13u0+dhi1 \
+      libglvnd0=1.7.0-1+deb13u0+dhi1 \
+      libglx0=1.7.0-1+deb13u0+dhi1 \
       libxau6=1:1.0.11-1+deb13u0+dhi0 \
       libxdmcp6=1:1.1.5-1+deb13u0+dhi0 \
       libuuid1=2.41.5-0+deb13u1+dhi3 \
