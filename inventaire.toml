@@ -64,7 +64,7 @@ modeles = [
   { id = "mmp", titre = "Poste de tir Akeron MP", categorie = "vehicules", priorite = 3, etat = "integre" },
   { id = "gbc-180", titre = "Camion GBC 180", categorie = "vehicules", priorite = 1, etat = "integre" },
   { id = "ppt", titre = "Camion PPT (porteur polyvalent terrestre)", categorie = "vehicules", priorite = 1, etat = "provisoire" },
-  { id = "ppld", titre = "Camion PPLD (porteur polyvalent logistique)", categorie = "vehicules", priorite = 1, etat = "provisoire" },
+  { id = "pplog", titre = "Camion PPLOG (porteur polyvalent logistique, bras hydraulique)", categorie = "vehicules", priorite = 1, etat = "provisoire" },
   { id = "trm-10000", titre = "Camion TRM 10000", categorie = "vehicules", priorite = 1, etat = "provisoire" },
   { id = "camion-citerne", titre = "Camion-citerne militaire", categorie = "vehicules", priorite = 1, etat = "provisoire" },
   { id = "fardier", titre = "Fardier", categorie = "vehicules", priorite = 3, etat = "provisoire" },
