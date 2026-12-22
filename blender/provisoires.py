@@ -1448,16 +1448,6 @@ def drone_de_surface(bm, pres):
     boite(bm, -5.6, -4.4, -1.2, 1.2, 1.0, 1.8, m=1)
 
 
-def ferry(bm, pres):
-    """Ferry : 186 × 31 m, tirant d'eau 6,8 m ; superstructure haute sur les deux tiers."""
-    a = 0.4 if pres else 0.0
-    coque(bm, 186.0, 31.0, 6.8, 12.0, etrave=0.15)
-    boite(bm, -70.0, 78.0, -15.0, 15.0, 12.0, 34.0, arrondi=a)
-    boite(bm, -60.0, 74.0, -15.1, 15.1, 18.0, 30.0, m=1)
-    boite(bm, 60.0, 78.0, -15.5, 15.5, 34.0, 37.0, arrondi=a)
-    boite(bm, -40.0, -24.0, -4.0, 4.0, 34.0, 44.0, m=2)
-
-
 def paquebot(bm, pres):
     """Paquebot : 290 × 36 m, tirant d'eau 8,5 m ; ponts en terrasses."""
     a = 0.5 if pres else 0.0
@@ -1486,15 +1476,6 @@ def vraquier(bm, pres, petrolier=False):
             boite(bm, x, x + (L - 60.0) / n - 4.0, -l * 0.35, l * 0.35, fb, fb + 2.0, m=2)
             if k % 2 == 0:
                 cylindre(bm, x - 2.0, 0.0, fb, fb + 20.0, 0.8, 8)
-
-
-def roulier(bm, pres):
-    """Roulier : 200 × 32 m, tirant d'eau 8 m ; coque haute et carrée, passerelle à l'avant."""
-    a = 0.4 if pres else 0.0
-    coque(bm, 200.0, 32.0, 8.0, 10.0, etrave=0.1)
-    boite(bm, -98.0, 85.0, -15.5, 15.5, 10.0, 36.0, arrondi=a)
-    boite(bm, 75.0, 85.0, -16.0, 16.0, 36.0, 40.0, m=1)
-    caisson(bm, -101.0, -98.0, -8.0, 8.0, 10.0, 16.0, m=2)
 
 
 def voilier(bm, pres):
@@ -2126,12 +2107,10 @@ MODELES = [
     ('vedette-fluviale', NAVIRE, VEHICULES,
      lambda bm, p: batiment_simple(bm, p, 12.0, 3.6, 0.8, 1.0, -1.5, 2.5, 2.0, mat_=2.0), 0.4,
      [('damier', GRIS_MARINE), ('unie', NOIR)]),
-    ('ferry', NAVIRE, VEHICULES, ferry, 4.0, [('damier', BLANC), ('unie', NOIR), ('unie', BLEU)]),
     ('paquebot', NAVIRE, VEHICULES, paquebot, 4.0, [('damier', BLANC), ('unie', NOIR), ('unie', ROUGE)]),
     ('vraquier', NAVIRE, VEHICULES, vraquier, 4.0, [('damier', BRUN), ('unie', NOIR), ('unie', BLANC)]),
     ('petrolier', NAVIRE, VEHICULES, lambda bm, p: vraquier(bm, p, True), 4.0,
      [('damier', ROUGE), ('unie', NOIR), ('unie', BLANC)]),
-    ('roulier', NAVIRE, VEHICULES, roulier, 4.0, [('damier', BLANC), ('unie', NOIR), ('unie', GRIS_FONCE)]),
     ('bateau-de-peche', NAVIRE, VEHICULES, bateau_de_peche, 0.5, [('damier', BLEU), ('unie', NOIR), ('unie', ORANGE)]),
     ('voilier', NAVIRE, VEHICULES, voilier, 0.3, [('damier', BLANC), ('unie', NOIR)]),
     # Munitions en vol.
