@@ -1,4 +1,4 @@
-# Constructions d'une base (E-01) -> modeles/constructions-projet.p24v, format de militaires.py.
+# Constructions d'une base et largage de fret (E-01) -> modeles/constructions-projet.p24v, format de militaires.py.
 #
 # Modélisées par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers, aux dimensions de
 # leur emprise (mod `base`, constructions/*.toml) ; formes relevées sur des photographies
@@ -17,6 +17,7 @@ import bpy
 import nappes
 from aires import emplacement_chasseur, emplacement_gros_porteur, zone_de_poser
 from defenses import barbeles, chevaux_de_frise, mur_de_sacs, tour
+from largage import elingues, plateforme, plateforme_vide, voile, voile_affalee
 from toiles import filet, hopital, tente
 
 _RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
@@ -33,6 +34,11 @@ MODELES = [
     ('zone-de-poser-helicoptere', zone_de_poser, (2048, 2304), 0.4),
     ('emplacement-avion', emplacement_chasseur, (2048, 1536), 0.4),
     ('emplacement-avion-gros-porteur', emplacement_gros_porteur, (2560, 2656), 0.4),
+    ('plateforme-largage-lourd', plateforme, (2560, 2304), 0.4),
+    ('plateforme-largage-lourd-vide', plateforme_vide, (2048, 1024), 0.3),
+    ('elingues-largage', elingues, (256, 256), 0.3),
+    ('voile-largage', voile, (1024, 1024), 2.5),
+    ('voile-largage-affalee', voile_affalee, (1024, 768), 0.6),
 ]
 
 faits = []

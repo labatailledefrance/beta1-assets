@@ -96,7 +96,7 @@ def boule(c, r, sorte='dome', n=16, pas=(2, 2), bas=-0.8):
     nappe(A, u * 1.2, 'boule-' + sorte, sorte, np.repeat([c], len(a), 0), pas)
 
 
-def tuyau(P, r, sorte, n=3, pas=(0, 0), plan=None, bouts=True, lisse=False):
+def tuyau(P, r, sorte, n=3, pas=(0, 0), plan=None, bouts=True, lisse=False, loin=False):
     """Corde, câble ou tuyau le long de la ligne `P` ; tous ceux d'une sorte partagent la même peinture."""
     P = np.asarray(P, float)
     d = np.gradient(P, axis=0)
@@ -111,7 +111,7 @@ def tuyau(P, r, sorte, n=3, pas=(0, 0), plan=None, bouts=True, lisse=False):
         A, P = [A[0] * 0 + P[0], *A, A[-1] * 0 + P[-1]], np.concatenate([P[:1], P, P[-1:]])
     u = np.abs((np.arange(len(A)) / 4.0) % 2 - 1)       # la même tache, parcourue en aller et retour
     nappe(A, np.stack([np.repeat(u[:, None] * 0.6, n + 1, 1), np.repeat(a[None] / (2 * math.pi) * 0.2, len(A), 0)], 2),
-          plan or 'commun-' + sorte, sorte, P, pas, lisse=lisse)
+          plan or 'commun-' + sorte, sorte, P, (1, 1) if loin else pas, lisse=lisse, loin=loin)
 
 
 def poutre(a, b, l, h, sorte, haut=(0, 0, 1), pas=(1, 1), plan=None, graine=None, densite=1.0):

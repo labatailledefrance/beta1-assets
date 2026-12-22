@@ -64,7 +64,6 @@ BOIS = (135, 104, 72)
 BETON = (150, 150, 145)
 BLANC = (225, 225, 220)
 NOIR = (30, 32, 34)
-SANGLE = (60, 62, 50)
 GRIS_AVION = (132, 138, 144)
 ROUGE = (180, 35, 35)
 JAUNE = (215, 175, 40)
@@ -365,36 +364,6 @@ def obus_155(bm, pres):
 
 # ---------------------------------------------------------------------------
 # Constructions (emprise du catalogue, mod `base`, constructions/*.toml).
-
-
-def plateforme(bm, pres, pleine):
-    """Plateforme de largage lourd, 6,1 × 2,7 m : plateau, nid d'abeille
-    d'amortissement, et pleine, la charge sanglée (1,2 m en tout)."""
-    a = 0.03 if pres else 0.0
-    boite(bm, -3.05, 3.05, -1.35, 1.35, 0.0, 0.15, arrondi=a)
-    boite(bm, -2.9, 2.9, -1.2, 1.2, 0.15, 0.35, m=1, arrondi=a)
-    if pleine:
-        boite(bm, -2.7, 2.7, -1.1, 1.1, 0.35, 1.2, m=2, arrondi=a)
-        for x in (-2.0, -0.7, 0.7, 2.0):
-            boite(bm, x - 0.05, x + 0.05, -1.13, 1.13, 0.33, 1.22, m=3)
-
-
-def voile(bm, pres):
-    """Voile ronde d'une plateforme de largage, 15 m de diamètre, ouverte :
-    origine au centre de sa jupe, dôme vers le haut ; cheminée au sommet."""
-    n_tour, n_lat = (24, 6) if pres else (12, 3)
-    rayon, haut = 7.5, 4.5
-    anneaux = []
-    for i in range(n_lat + 1):
-        t = 0.08 + 0.92 * i / n_lat  # de la cheminée à la jupe
-        a = t * math.pi / 2
-        r, z = rayon * math.sin(a), haut * math.cos(a)
-        anneaux.append([bm.verts.new((r * math.cos(2 * math.pi * k / n_tour), r * math.sin(2 * math.pi * k / n_tour),
-                                      z)) for k in range(n_tour)])
-    for a1, a2 in zip(anneaux, anneaux[1:]):
-        for k in range(n_tour):
-            j = (k + 1) % n_tour
-            bm.faces.new((a1[k], a1[j], a2[j], a2[k])).material_index = (k // 2) % 2
 
 
 def croix_rouge(bm, x, y, z, cote, normale):
@@ -1774,11 +1743,6 @@ MODELES = [
      [('damier', OLIVE), ('unie', ROUGE), ('damier', GRIS_AVION)]),
     ('obus-155-explosif', AVION, VEHICULES, obus_155, 0.02,
      [('damier', OLIVE), ('unie', JAUNE), ('unie', METAL), ('unie', CUIVRE)]),
-    ('plateforme-largage-lourd', CONSTRUCTION, CONSTRUCTIONS, lambda bm, p: plateforme(bm, p, True), 0.5,
-     [('damier', METAL), ('unie', KAKI), ('damier', OLIVE), ('unie', SANGLE)]),
-    ('plateforme-largage-lourd-vide', CONSTRUCTION, CONSTRUCTIONS, lambda bm, p: plateforme(bm, p, False), 0.5,
-     [('damier', METAL), ('unie', KAKI)]),
-    ('voile-largage', CONSTRUCTION, CONSTRUCTIONS, voile, 1.0, [('damier', OLIVE), ('unie', OLIVE)]),
     ('incinerateur', CONSTRUCTION, CONSTRUCTIONS, incinerateur, 0.5,
      [('damier', METAL), ('unie', NOIR), ('damier', OLIVE), ('unie', NOIR)]),
     # Véhicules terrestres.
