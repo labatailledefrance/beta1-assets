@@ -204,9 +204,16 @@ mod tests {
                     "formes.py",
                 ],
                 "munitions.py" => &["nappes.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
-                "objets.py" => {
-                    &["nappes.py", "colis.py", "formes.py", "conteneurs.py", "defenses.py", "largage.py", "toiles.py"]
-                }
+                "objets.py" => &[
+                    "nappes.py",
+                    "colis.py",
+                    "piles.py",
+                    "formes.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "largage.py",
+                    "toiles.py",
+                ],
                 _ => &[],
             };
             let lus = fichiers(&scripts, script).unwrap();

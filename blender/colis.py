@@ -1,5 +1,5 @@
-# Cargaison (E-01, D-05) : caisse et boîte de munitions, palette vide et palettes chargées. Importé
-# par objets.py. Ne se lance pas seul.
+# Cargaison (E-01, D-05) : caisse et boîte de munitions, palette vide, palettes de caisses, de
+# cartons et d'obus. Importé par objets.py et piles.py. Ne se lance pas seul.
 #
 # Dimensions accordées aux emballages du jeu (mod `base`, emballages/emballages.toml) : une caisse de
 # 60 × 40 × 25 cm fait 60 l, contient trois boîtes métalliques, et se pose à quatre par couche sur une
@@ -22,6 +22,7 @@ ENCRE = np.array((44, 42, 40)) / 255
 CLAIR = np.array((206, 200, 172)) / 255
 OBUS = np.array((80, 84, 56)) / 255
 BLANC = np.array((228, 226, 216)) / 255
+FEUILLARD = np.array((92, 96, 100)) / 255
 
 L, B, H = 0.60, 0.40, 0.25              # caisse, hors tout
 LB, BB, HB = 0.295, 0.155, 0.178        # boîte métallique, sans sa poignée
@@ -367,9 +368,15 @@ CARTOUCHES = ((0, '5,56 MM', 0.03, 0.17, 0.125), (0, '2520 CARTOUCHES', 0.018, 0
 HAUT = (('MUNITIONS', 0.05, -0.17, 0.03), ('5,56 MM', 0.036, -0.17, -0.055))
 
 
-def peintres_caisse(sorte, couleur, graine, encre, peint):
-    return {sorte: peindre_corps(couleur, graine, encre, peint, CARTOUCHES, '1.4'),
-            sorte + '-dessus': peindre_dessus(couleur, graine + 10, encre, peint, HAUT),
+# Caisse d'une autre munition : ni calibre ni nombre.
+SANS_CALIBRE = ((0, 'MUNITIONS', 0.027, 0.165, 0.125), (0, 'LOT 3-29', 0.018, 0.165, 0.072),
+                (0, '40 KG', 0.018, 0.46, 0.035), (2, 'MUNITIONS', 0.027, 0.165, 0.125))
+HAUT_SANS_CALIBRE = (('MUNITIONS', 0.05, -0.17, -0.01),)
+
+
+def peintres_caisse(sorte, couleur, graine, encre, peint, marques=CARTOUCHES, haut=HAUT):
+    return {sorte: peindre_corps(couleur, graine, encre, peint, marques, '1.4'),
+            sorte + '-dessus': peindre_dessus(couleur, graine + 10, encre, peint, haut),
             sorte + '-chant': peindre_tasseau(couleur * 1.02, graine + 20, peint)}
 
 
@@ -588,7 +595,35 @@ def peindre_fiche(titre, lignes, danger=None):
 COUCHES = 5
 
 
-def palette_munitions():
+def peindre_pile_caisses(couleur, encre, cerclee, fiche=None):
+    """Pile de caisses vue de loin, à plat : ses flancs ; `fiche` : son rectangle sur le devant."""
+    def f(q, flou):
+        a, h, k = q.T
+        pan = k % 10
+        l = np.where(pan % 2 == 0, L, B)
+        i, j = np.floor(a / l), np.floor(h / H)
+        u, v = a - i * l, h - j * H
+        t = Toile(len(q), couleur * 0.9, flou)
+        t.eclat((hasard(i + 3 * j + 11 * pan, 5.0) - 0.5) * 0.16 + 0.05 * bruit(q * (4.0, 60.0, 1), 1101))
+        t.pose(np.where(pan % 2 == 0, 9.0, np.maximum(np.abs(u - l / 2) - 0.19, np.abs(v - 0.11) - 0.04)),
+               couleur * 0.5)
+        t.pose(v - PATIN, NOIR * 1.5, 0.75)
+        t.trait(v - COUVERCLE, NOIR, l=0.003, force=0.6)
+        t.trait(np.minimum(u, l - u), NOIR, l=0.004, force=0.7)
+        c = np.maximum(np.abs(np.abs(u - l / 2) - 0.175) - 0.016, np.abs(v - 0.18) - 0.06)
+        t.pose(np.where(pan % 2 == 0, c, 9.0), GALVA * 0.85)
+        t.pose(np.where(pan % 2 == 0, np.maximum(np.abs(u - 0.29) - 0.12, np.abs(v - 0.12) - 0.045), 9.0), encre, 0.35)
+        if cerclee:
+            t.trait(np.where(pan % 2 == 0, np.minimum(np.abs(np.abs(a - 0.6) - 0.565), np.abs(a - 0.6)),
+                             np.abs(a - 0.4) - 0.335), FEUILLARD, l=0.0095, force=1.0)
+        if fiche:
+            t.pose(np.where(pan == 0, boite(a, h, *fiche), 9.0), BLANC)
+        return t.c
+    return f
+
+
+def palette_munitions(marques=CARTOUCHES, haut=HAUT,
+                      fiche=('CART. 5,56 MM', ('20 CAISSES', '50400 COUPS', '800 KG'))):
     """Vingt caisses de bois brut, cerclées sur la palette."""
     p = repere()
     palette_nue(p)
@@ -613,26 +648,6 @@ def palette_munitions():
     pave(p, -LP / 2, LP / 2, -BP / 2, BP / 2, HP, z, 'pile-loin', 'pile-loin-dessus', plan='pile-loin', pas=(1, 1),
          densite=0.35, loin=True)
 
-    def pile(q, flou):
-        a, h, k = q.T
-        pan = k % 10
-        l = np.where(pan % 2 == 0, L, B)
-        i, j = np.floor(a / l), np.floor(h / H)
-        u, v = a - i * l, h - j * H
-        t = Toile(len(q), PIN * 0.9, flou)
-        t.eclat((hasard(i + 3 * j + 11 * pan, 5.0) - 0.5) * 0.16 + 0.05 * bruit(q * (4.0, 60.0, 1), 1101))
-        t.pose(np.where(pan % 2 == 0, 9.0, np.maximum(np.abs(u - l / 2) - 0.19, np.abs(v - 0.11) - 0.04)), PIN * 0.5)
-        t.pose(v - PATIN, NOIR * 1.5, 0.75)
-        t.trait(v - COUVERCLE, NOIR, l=0.003, force=0.6)
-        t.trait(np.minimum(u, l - u), NOIR, l=0.004, force=0.7)
-        c = np.maximum(np.abs(np.abs(u - l / 2) - 0.175) - 0.016, np.abs(v - 0.18) - 0.06)
-        t.pose(np.where(pan % 2 == 0, c, 9.0), GALVA * 0.85)
-        t.pose(np.where(pan % 2 == 0, np.maximum(np.abs(u - 0.29) - 0.12, np.abs(v - 0.12) - 0.045), 9.0), ENCRE, 0.35)
-        t.trait(np.where(pan % 2 == 0, np.minimum(np.abs(np.abs(a - 0.6) - 0.565), np.abs(a - 0.6)),
-                         np.abs(a - 0.4) - 0.335), np.array((92, 96, 100)) / 255, l=0.0095, force=1.0)
-        t.pose(np.where(pan == 0, boite(a, h, 0.685, 0.895, 0.79, 0.938), 9.0), BLANC)
-        return t.c
-
     def pile_dessus(q, flou):
         x, y, _ = q.T
         t = Toile(len(q), PIN * 0.96, flou)
@@ -640,11 +655,12 @@ def palette_munitions():
         t.trait(np.minimum(np.abs(x), np.abs(y)), NOIR, l=0.004, force=0.7)
         t.pose(np.abs(np.abs(y) - 0.335) - 0.045, PALETTE)
         t.trait(np.min([np.abs(np.abs(x) - 0.565), np.abs(x), np.abs(np.abs(y) - 0.335)], 0),
-                np.array((92, 96, 100)) / 255, l=0.0095, force=1.0)
+                FEUILLARD, l=0.0095, force=1.0)
         return t.c
-    return {**peintres_palette(), **peintres_caisse('brute', PIN, 1021, ENCRE, 0), **communs(PIN * 0.97, 0),
-            'feuillard': peindre_feuillard, 'pile-loin': pile, 'pile-loin-dessus': pile_dessus,
-            'fiche': peindre_fiche('CART. 5,56 MM', ('20 CAISSES', '50400 COUPS', '800 KG'), '1.4')}
+    return {**peintres_palette(), **peintres_caisse('brute', PIN, 1021, ENCRE, 0, marques, haut),
+            **communs(PIN * 0.97, 0), 'feuillard': peindre_feuillard,
+            'pile-loin': peindre_pile_caisses(PIN, ENCRE, True, (0.685, 0.895, 0.79, 0.938)),
+            'pile-loin-dessus': pile_dessus, 'fiche': peindre_fiche(*fiche, '1.4')}
 
 
 # ---------------------------------------------------------------------------
@@ -653,8 +669,80 @@ def palette_munitions():
 LC, BC, HC, RANGS = 0.3, 0.4, 0.2, 6
 
 
-def palette_vivres():
-    """Quarante-huit cartons de rations, cornières de carton, feuillards de plastique."""
+RATIONS = (('RATIONS', 0.023, 0.125), ('DE COMBAT', 0.023, 0.085), ('6 X 24 H', 0.018, 0.045))
+
+
+def peindre_carton(marques):
+    """Flancs d'un carton ; `marques` : (texte, hauteur, z). Peinture : voir `pave`."""
+    def f(q, flou):
+        a, h, k = q.T
+        pan, g = k % 10, np.floor(k / 10)
+        l = np.where(pan % 2 == 0, 0.298, 0.398)
+        t = Toile(len(q), KRAFT * 1.08, flou)
+        r = np.stack([a + pan * 1.9 + g * 3.3, h, 0 * a], 1)
+        t.eclat((hasard(g, 41.0) - 0.5) * 0.13 + 0.035 * bruit(r * 7.0, 1111) + 0.03 * np.sin(a * 2 * math.pi / 0.0068))
+        t.pose(np.abs(a - l / 2) - 0.026, KRAFT * 1.3, 0.35)                                 # adhésif
+        for quel, x0 in ((0, 0.062), (1, 0.075), (3, 0.075)):
+            m = (pan == quel) * 1.0
+            if m.any():
+                for texte, haut, z in marques:
+                    ecrire(t, texte, haut, a, h, x0, z, ENCRE, ou=m, force=0.85, flou=0.0008)
+        for x in (0.028, 0.052):                # « haut » : deux flèches
+            d = np.minimum(np.maximum(np.abs(a - l + x) - 0.0022, np.abs(h - 0.045) - 0.018),
+                           np.maximum(np.abs(a - l + x) - (0.076 - h) * 0.6, np.abs(h - 0.068) - 0.008))
+            t.pose(d, ENCRE, 0.85)
+        u = np.minimum(np.minimum(a, l - a), np.minimum(h, 0.198 - h))
+        t.eclat(-0.3 * np.exp(-u / 0.0035) - 0.14 * np.clip(bruit(r * 5.0, 1113) - 0.35, 0, 1))
+        return t.c
+    return f
+
+
+def peindre_carton_dessus(q, flou):
+    x, y, g = q.T
+    t = Toile(len(q), KRAFT * 1.12, flou)
+    r = np.stack([x + g, y, 0 * x], 1)
+    t.eclat((hasard(g / 10, 43.0) - 0.5) * 0.1 + 0.04 * bruit(r * 6.0, 1115))
+    t.pose(np.abs(x) - 0.026, KRAFT * 1.32, 0.6)
+    t.trait(x, KRAFT * 0.5, l=0.0012, force=0.7)
+    t.eclat(-0.3 * np.exp(-np.minimum(0.149 - np.abs(x), 0.199 - np.abs(y)) / 0.004))
+    return t.c
+
+
+def peindre_cartons_loin(filee):
+    """Pile de cartons vue de loin, à plat ; `filee` : ses cornières, ses feuillards et sa fiche."""
+    def f(q, flou):
+        a, h, k = q.T
+        pan = k % 10
+        l = np.where(pan % 2 == 0, LC, BC)
+        i, j = np.floor(a / l), np.floor(h / HC)
+        u, v = a - i * l, h - j * HC
+        t = Toile(len(q), KRAFT * 1.06, flou)
+        t.eclat((hasard(i + 5 * j + 13 * pan, 7.0) - 0.5) * 0.15)
+        t.pose(boite(u, v, 0.03, 0.17, 0.045, 0.15), ENCRE, 0.3)
+        t.trait(np.minimum(np.minimum(u, l - u), np.minimum(v, HC - v)), KRAFT * 0.35, l=0.003, force=0.8)
+        if filee:
+            n = np.where(pan % 2 == 0, LP, BP)
+            t.pose(np.minimum(a, n - a) - 0.05, np.array((192, 176, 146)) / 255)
+            t.trait(np.where(pan % 2 == 0, np.abs(a - 0.6) - 0.33, a - 0.4), NOIR, l=0.0075, force=0.9)
+            t.pose(np.where(pan == 0, boite(a, h, 0.495, 0.705, 0.62, 0.768), 9.0), BLANC)
+        return t.c
+    return f
+
+
+def peindre_cartons_loin_dessus(filee):
+    def f(q, flou):
+        x, y, _ = q.T
+        t = Toile(len(q), KRAFT * 1.12, flou)
+        u = np.abs((x + 0.6) / LC - np.round((x + 0.6) / LC)) * LC
+        t.trait(np.minimum(u, np.abs(y)), KRAFT * 0.35, l=0.003, force=0.8)
+        if filee:
+            t.trait(np.minimum(np.abs(np.abs(x) - 0.33), np.abs(y)), NOIR, l=0.0075, force=0.9)
+        return t.c
+    return f
+
+
+def palette_vivres(marques=RATIONS, fiche=('RATIONS', ('48 CARTONS', '288 JOURS', '580 KG'))):
+    """Quarante-huit cartons, cornières de carton, feuillards de plastique."""
     p = repere()
     palette_nue(p)
     k = 0
@@ -684,80 +772,23 @@ def palette_vivres():
     pave(p, -LP / 2, LP / 2, -BP / 2, BP / 2, HP, z, 'cartons-loin', 'cartons-loin-dessus', plan='cartons-loin',
          pas=(1, 1), densite=0.35, loin=True)
 
-    def carton(q, flou):
-        a, h, k = q.T
-        pan, g = k % 10, np.floor(k / 10)
-        l = np.where(pan % 2 == 0, 0.298, 0.398)
-        t = Toile(len(q), KRAFT * 1.08, flou)
-        r = np.stack([a + pan * 1.9 + g * 3.3, h, 0 * a], 1)
-        t.eclat((hasard(g, 41.0) - 0.5) * 0.13 + 0.035 * bruit(r * 7.0, 1111) + 0.03 * np.sin(a * 2 * math.pi / 0.0068))
-        t.pose(np.abs(a - l / 2) - 0.026, KRAFT * 1.3, 0.35)                                 # adhésif
-        for quel, x0 in ((0, 0.062), (1, 0.075), (3, 0.075)):
-            m = (pan == quel) * 1.0
-            if m.any():
-                ecrire(t, 'RATIONS', 0.023, a, h, x0, 0.125, ENCRE, ou=m, force=0.85, flou=0.0008)
-                ecrire(t, 'DE COMBAT', 0.023, a, h, x0, 0.085, ENCRE, ou=m, force=0.85, flou=0.0008)
-                ecrire(t, '6 X 24 H', 0.018, a, h, x0, 0.045, ENCRE, ou=m, force=0.85, flou=0.0008)
-        for x in (0.028, 0.052):                # « haut » : deux flèches
-            d = np.minimum(np.maximum(np.abs(a - l + x) - 0.0022, np.abs(h - 0.045) - 0.018),
-                           np.maximum(np.abs(a - l + x) - (0.076 - h) * 0.6, np.abs(h - 0.068) - 0.008))
-            t.pose(d, ENCRE, 0.85)
-        u = np.minimum(np.minimum(a, l - a), np.minimum(h, 0.198 - h))
-        t.eclat(-0.3 * np.exp(-u / 0.0035) - 0.14 * np.clip(bruit(r * 5.0, 1113) - 0.35, 0, 1))
-        return t.c
-
-    def carton_dessus(q, flou):
-        x, y, g = q.T
-        t = Toile(len(q), KRAFT * 1.12, flou)
-        r = np.stack([x + g, y, 0 * x], 1)
-        t.eclat((hasard(g / 10, 43.0) - 0.5) * 0.1 + 0.04 * bruit(r * 6.0, 1115))
-        t.pose(np.abs(x) - 0.026, KRAFT * 1.32, 0.6)
-        t.trait(x, KRAFT * 0.5, l=0.0012, force=0.7)
-        t.eclat(-0.3 * np.exp(-np.minimum(0.149 - np.abs(x), 0.199 - np.abs(y)) / 0.004))
-        return t.c
-
     def corniere_(q, flou):
         t = Toile(len(q), np.array((192, 176, 146)) / 255, flou)
         t.eclat(0.06 * bruit(q * 9.0, 1117))
         return t.c
 
-    def cartons_loin(q, flou):
-        a, h, k = q.T
-        pan = k % 10
-        l = np.where(pan % 2 == 0, LC, BC)
-        i, j = np.floor(a / l), np.floor(h / HC)
-        u, v = a - i * l, h - j * HC
-        t = Toile(len(q), KRAFT * 1.06, flou)
-        t.eclat((hasard(i + 5 * j + 13 * pan, 7.0) - 0.5) * 0.15)
-        t.pose(boite(u, v, 0.03, 0.17, 0.045, 0.15), ENCRE, 0.3)
-        t.trait(np.minimum(np.minimum(u, l - u), np.minimum(v, HC - v)), KRAFT * 0.35, l=0.003, force=0.8)
-        n = np.where(pan % 2 == 0, LP, BP)
-        t.pose(np.minimum(a, n - a) - 0.05, np.array((192, 176, 146)) / 255)
-        t.trait(np.where(pan % 2 == 0, np.abs(a - 0.6) - 0.33, a - 0.4), NOIR, l=0.0075, force=0.9)
-        t.pose(np.where(pan == 0, boite(a, h, 0.495, 0.705, 0.62, 0.768), 9.0), BLANC)
-        return t.c
-
-    def cartons_loin_dessus(q, flou):
-        x, y, _ = q.T
-        t = Toile(len(q), KRAFT * 1.12, flou)
-        u = np.abs((x + 0.6) / LC - np.round((x + 0.6) / LC)) * LC
-        t.trait(np.minimum(u, np.abs(y)), KRAFT * 0.35, l=0.003, force=0.8)
-        t.trait(np.minimum(np.abs(np.abs(x) - 0.33), np.abs(y)), NOIR, l=0.0075, force=0.9)
-        return t.c
-    return {**peintres_palette(), 'carton': carton, 'carton-dessus': carton_dessus, 'corniere': corniere_,
-            'plastique': gris(NOIR * 1.5, 1121, 2.0), 'galva': peindre_galva, 'cartons-loin': cartons_loin,
-            'cartons-loin-dessus': cartons_loin_dessus,
-            'fiche': peindre_fiche('RATIONS', ('48 CARTONS', '288 JOURS', '580 KG'))}
+    return {**peintres_palette(), 'carton': peindre_carton(marques), 'carton-dessus': peindre_carton_dessus,
+            'corniere': corniere_, 'plastique': gris(NOIR * 1.5, 1121, 2.0), 'galva': peindre_galva,
+            'cartons-loin': peindre_cartons_loin(True), 'cartons-loin-dessus': peindre_cartons_loin_dessus(True),
+            'fiche': peindre_fiche(*fiche)}
 
 
 # ---------------------------------------------------------------------------
 # Palette d'obus.
 
-PROFIL = ((0.0, 0.0), (0.0, 0.069), (0.012, 0.0745), (0.055, 0.0765), (0.058, 0.0772), (0.075, 0.0772), (0.082, 0.0795),
-          (0.108, 0.0795), (0.114, 0.0772), (0.36, 0.0772), (0.45, 0.0735), (0.54, 0.065), (0.62, 0.0525),
-          (0.69, 0.037), (0.70, 0.0335))
-BOUCHON = ((0.70, 0.0365), (0.722, 0.0365), (0.73, 0.03), (0.733, 0.0))
-LO, BO, SOCLE = 0.76, 0.40, 0.1
+PROFIL = ((0.0, 0.069), (0.012, 0.0745), (0.055, 0.0772), (0.36, 0.0772), (0.54, 0.065), (0.70, 0.0335))
+BOUCHON = ((0.70, 0.0365), (0.722, 0.0365), (0.733, 0.0))
+FILES, PASX, PASY = 7, 0.168, 0.21
 
 
 def revolution(p, c, profil, sorte, n, plan):
@@ -770,35 +801,31 @@ def revolution(p, c, profil, sorte, n, plan):
 
 
 def palette_obus():
-    """Huit obus de 155 mm debout, leur bouchon de levage, serrés entre un socle et un plateau."""
+    """Vingt et un obus de 155 mm debout, une tonne, bouchon de levage vissé, serrés sous un plateau."""
     p = repere()
-    for i, x in enumerate((-0.33, 0.0, 0.33)):
-        planche(p, (x, -BO / 2, 0.039), (x, BO / 2, 0.039), 0.09, 0.078, 'lame', 'chevron', 21 + i % 2, c=0.008)
-    for i in range(4):
-        y = -0.15 + 0.1 * i
-        planche(p, (-LO / 2, y, 0.089), (LO / 2, y, 0.089), 0.094, 0.022, 'lame', f'socle-{i % 2}', 23 + i % 2)
-    for i in range(4):
-        for j in range(2):
-            c = (-0.2775 + 0.185 * i, -0.0925 + 0.185 * j, SOCLE)
-            revolution(p, c, PROFIL, 'obus', 16, 'obus')
-            revolution(p, c, BOUCHON, 'bouchon', 12, 'bouchon')
-            g = np.linspace(0.1, math.pi - 0.1, 7)
+    palette_nue(p)
+    for i in range(FILES):
+        for j in range(3):
+            c = (PASX * (i - 3), PASY * (j - 1), HP)
+            revolution(p, c, PROFIL, 'obus', 12, 'obus')
+            revolution(p, c, BOUCHON, 'bouchon', 10, 'bouchon')
+            g = np.linspace(0.1, math.pi - 0.1, 6)
             tuyau(p(np.stack([c[0] + 0.024 * np.cos(g), 0 * g + c[1], c[2] + 0.728 + 0.034 * np.sin(g)], 1)), 0.0062,
-                  'bouchon-anneau', 6, bouts=False, lisse=True)
-    z = SOCLE + 0.548
-    for i in range(3):                          # plateau : les ogives le traversent
-        y = -0.127 + 0.127 * i
-        planche(p, (-LO / 2, y, z + 0.011), (LO / 2, y, z + 0.011), 0.12, 0.022, 'lame', f'plateau-{i % 2}', 25 + i % 2)
-    for x in (-0.185, 0.185):
-        cerclage(p, 'x', x, 0.202, 0.075, z + 0.022)
-    cerclage(p, 'y', 0.0, 0.382, 0.075, z + 0.022)
-    pave(p, -0.36, 0.36, -0.17, 0.17, SOCLE, z, 'obus-loin', plan='obus-loin', pas=(1, 1), densite=0.5, loin=True)
-    pave(p, -LO / 2, LO / 2, -BO / 2, BO / 2, z, z + 0.022, 'lame-loin', 'plateau-loin', plan='plateau-loin',
-         pas=(1, 1), densite=0.5, loin=True)
-    pave(p, -LO / 2, LO / 2, -BO / 2, BO / 2, 0, SOCLE, 'socle-loin', plan='socle-loin', pas=(1, 1), densite=0.5,
-         loin=True)
-    pave(p, -0.31, 0.31, -0.125, 0.125, z + 0.022, SOCLE + 0.733, 'ogives-loin', 'ogives-dessus', plan='ogives-loin',
-         pas=(1, 1), densite=0.5, loin=True)
+                  'bouchon-anneau', 4, bouts=False, lisse=True)
+    z = HP + 0.548
+    x, y = 0.595, 0.3
+    for i, v in enumerate((-0.2025, 0.0, 0.2025)):      # plateau : les ogives le traversent
+        planche(p, (-x, v, z + 0.011), (x, v, z + 0.011), 0.195, 0.022, 'lame', f'plateau-{i % 2}', 25 + i % 2)
+    for a in (-0.42, 0.0, 0.42):
+        cerclage(p, 'x', a, y + 0.002, 0.119, z + 0.022)
+    cerclage(p, 'y', 0.105, x + 0.002, 0.119, z + 0.022)
+    etiquette(p, -0.32, -y - 0.006, HP + 0.33)
+    x, y = PASX * 3.45, PASY * 1.37
+    pave(p, -x, x, -y, y, HP, z, 'obus-loin', plan='obus-loin', pas=(1, 1), densite=0.5, loin=True)
+    pave(p, -0.595, 0.595, -0.3, 0.3, z, z + 0.022, 'lame-loin', 'plateau-loin', plan='plateau-loin', pas=(1, 1),
+         densite=0.5, loin=True)
+    pave(p, -PASX * 3.3, PASX * 3.3, -PASY * 1.2, PASY * 1.2, z + 0.022, HP + 0.733, 'ogives-loin', 'ogives-dessus',
+         plan='ogives-loin', pas=(1, 1), densite=0.5, loin=True)
     vert = OBUS * 0.92
 
     def obus(q, flou):
@@ -820,18 +847,22 @@ def palette_obus():
         return t.c
 
     def obus_loin(q, flou):
-        a, h, _ = q.T
+        a, h, k = q.T
         t = Toile(len(q), vert, flou)
-        u = np.abs((a / 0.18) % 1 - 0.5) * 2
+        pas = np.where(k % 2 == 0, PASX, PASY)
+        w = (a - np.where(k % 2 == 0, PASX * 3.45, PASY * 1.37)) / pas + 0.5
+        u = np.abs(w % 1 - 0.5) * 2             # 0 au milieu d'un obus, 1 entre deux
         t.eclat(0.12 - 0.75 * u ** 3)
         t.pose(np.abs(h - 0.095) - 0.0155, CUIVRE * 0.9)
-        t.pose(np.maximum(np.abs((a / 0.18 % 1 - 0.5) * 0.18) - 0.04, np.abs(h - 0.31) - 0.05), JAUNE, 0.45)
+        t.pose(np.maximum((u - 0.45) * 0.08, np.abs(h - 0.31) - 0.05), JAUNE, 0.45)
+        t.pose(np.where(k == 0, boite(a, h, 0.26, 0.47, 0.33, 0.478), 9.0), BLANC)
         return t.c
 
     def ogives(q, flou):
-        a, z, _ = q.T
+        a, z, k = q.T
         t = Toile(len(q), vert * 0.9, flou)     # ogives vertes, bouchons jaunes
-        u = np.abs(((a + 0.03) / 0.185) % 1 - 0.5) * 2
+        pas, m = np.where(k % 2 == 0, PASX, PASY), np.where(k % 2 == 0, PASX * 3.3, PASY * 1.2)
+        u = np.abs(((a - m) / pas + 0.5) % 1 - 0.5) * 2
         t.eclat(0.1 - 0.7 * u ** 2)
         t.pose(np.maximum(0.108 - z, (u - 0.55) * 0.09), JAUNE * 0.9)
         return t.c
@@ -839,12 +870,12 @@ def palette_obus():
     def ogives_dessus(q, flou):
         x, y, _ = q.T
         t = Toile(len(q), vert * 0.55, flou)
-        u, v = (np.abs((c / 0.185 + d) % 1 - 0.5) * 0.185 for c, d in ((x, 0.0), (y, 0.0)))
+        u, v = (np.abs((c / pas + 0.5) % 1 - 0.5) * pas for c, pas in ((x, PASX), (y, PASY)))
         t.pose(np.hypot(u, v) - 0.045, JAUNE)
         return t.c
 
-    bois = {k: gris(PALETTE * f, 1141 + i, 1.5) for i, (k, f) in enumerate((('lame-loin', 0.95), ('plateau-loin', 1.0),
-                                                                            ('socle-loin', 0.6)))}
-    return {'lame': peindre_bois_palette, 'obus': obus, 'bouchon': gris(JAUNE, 1151, 2.0),
+    bois = {k: gris(PALETTE * f, 1141 + i, 1.5) for i, (k, f) in enumerate((('lame-loin', 0.95), ('plateau-loin', 1.0)))}
+    return {**peintres_palette(), 'obus': obus, 'bouchon': gris(JAUNE, 1151, 2.0),
             'bouchon-anneau': gris(JAUNE * 0.95, 1153, 2.0), 'feuillard': peindre_feuillard, 'galva': peindre_galva,
-            'obus-loin': obus_loin, 'ogives-loin': ogives, 'ogives-dessus': ogives_dessus, **bois}
+            'obus-loin': obus_loin, 'ogives-loin': ogives, 'ogives-dessus': ogives_dessus, **bois,
+            'fiche': peindre_fiche('OBUS DE 155 MM', ('21 COUPS', 'EXPLOSIF', '1000 KG'), '1.1')}
