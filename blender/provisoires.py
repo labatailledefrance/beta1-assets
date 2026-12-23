@@ -1367,21 +1367,6 @@ def fosse_commune(bm, pres):
 # --- Objets : cargaison et mobilier urbain (au sol, au centre) -------------------
 
 
-def fut(bm, pres):
-    """Fût de 200 l : 0,585 m de diamètre, 0,88 m de haut, deux cerclages."""
-    c = 16 if pres else 10
-    cylindre(bm, 0.0, 0.0, 0.0, 0.88, 0.29, c)
-    for z in (0.29, 0.59):
-        cylindre(bm, 0.0, 0.0, z - 0.01, z + 0.01, 0.295, c, m=1)
-
-
-def jerrican(bm, pres):
-    """Jerrican de 20 l : 0,47 × 0,17 × 0,345 m, poignées et bec."""
-    boite(bm, -0.235, 0.235, -0.085, 0.085, 0.0, 0.32, arrondi=0.01 if pres else 0.0)
-    boite(bm, -0.2, 0.1, -0.03, 0.03, 0.32, 0.345)
-    cylindre(bm, 0.17, 0.0, 0.32, 0.36, 0.025, 8, m=1)
-
-
 def citerne_souple(bm, pres):
     """Citerne souple, 6 × 3 × 1,2 m : un coussin."""
     loft(bm, [(-3.0, 1.1, 0.5, 0.0, 0.9), (-2.4, 1.5, 1.2, 0.0, 1.2), (2.4, 1.5, 1.2, 0.0, 1.2), (3.0, 1.1, 0.5, 0.0, 0.9)])
@@ -1767,8 +1752,6 @@ MODELES = [
      [('damier', OLIVE), ('unie', NOIR), ('damier', BLEU)]),
     ('fosse-commune', CONSTRUCTION, CONSTRUCTIONS, fosse_commune, 0.5, [('damier', TERRE), ('unie', NOIR)]),
     # Objets : cargaison et mobilier urbain.
-    ('fut', CONSTRUCTION, OBJETS, fut, 0.05, [('damier', BLEU), ('unie', NOIR)]),
-    ('jerrican', CONSTRUCTION, OBJETS, jerrican, 0.03, [('damier', OLIVE), ('unie', NOIR)]),
     ('citerne-souple', CONSTRUCTION, OBJETS, citerne_souple, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('sac-vivres', CONSTRUCTION, OBJETS, lambda bm, p: sac(bm, p, 0.6, 0.4, 0.3), 0.04, [('damier', KAKI)]),
     ('sac-de-sable', CONSTRUCTION, OBJETS, lambda bm, p: sac(bm, p, 0.5, 0.32, 0.14), 0.03, [('damier', KAKI)]),

@@ -206,7 +206,9 @@ mod tests {
                 "munitions.py" => &["nappes.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
                 "objets.py" => &[
                     "nappes.py",
+                    "bidons.py",
                     "colis.py",
+                    "fils.py",
                     "piles.py",
                     "formes.py",
                     "conteneurs.py",

@@ -10,8 +10,11 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import nappes
+from bidons import (fut_seul, jerrican_eau, jerrican_seul, palette_futs, palette_jerricans, palette_jerricans_eau,
+                    tas_futs, tas_jerricans, tas_jerricans_eau)
 from colis import (boite_munitions, caisse_munitions, caisse_ouverte, palette, palette_munitions, palette_obus,
                    palette_vivres)
+from fils import palette_barbeles, tas_barbeles
 from piles import (palette_autres_munitions, palette_bois, palette_cartons, palette_gabions, palette_sacs,
                    tas_autres_munitions, tas_bois, tas_caisses, tas_cartons, tas_cartons_neutres, tas_gabions,
                    tas_missiles, tas_palettes, tas_sacs)
@@ -24,6 +27,9 @@ MODELES = [
     ('caisse-munitions-ouverte', caisse_ouverte, (1024, 1024), 700.0, 0.15),
     ('boite-munitions', boite_munitions, (512, 512), 900.0, 0.08),
     ('palette', palette, (1024, 1024), 500.0, 0.15),
+    ('fut', fut_seul, (1024, 1024), 500.0, 0.25),
+    ('jerrican', jerrican_seul, (1024, 512), 700.0, 0.12),
+    ('jerrican-eau', jerrican_eau, (1024, 512), 700.0, 0.12),
     # Piles des dépôts : `palette-<famille>` et `tas-<famille>` (voir piles.py).
     ('palette-cartouches', palette_munitions, (2048, 1536), 500.0, 0.25),
     ('palette-vivres', palette_vivres, (2048, 1536), 500.0, 0.25),
@@ -42,6 +48,14 @@ MODELES = [
     ('tas-bois', tas_bois, (2048, 512), 500.0, 0.25),
     ('tas-gabions', tas_gabions, (2048, 512), 500.0, 0.25),
     ('tas-palettes', tas_palettes, (1024, 1024), 500.0, 0.25),
+    ('palette-futs', palette_futs, (2048, 1024), 500.0, 0.25),
+    ('tas-futs', tas_futs, (1024, 1024), 500.0, 0.25),
+    ('palette-jerricans', palette_jerricans, (1536, 1024), 500.0, 0.25),
+    ('tas-jerricans', tas_jerricans, (1024, 1024), 500.0, 0.25),
+    ('palette-jerricans-eau', palette_jerricans_eau, (1536, 1024), 500.0, 0.25),
+    ('tas-jerricans-eau', tas_jerricans_eau, (1024, 1024), 500.0, 0.25),
+    ('palette-barbeles', palette_barbeles, (1024, 1024), 500.0, 0.25),
+    ('tas-barbeles', tas_barbeles, (512, 512), 500.0, 0.2),
 ]
 
 faits = []

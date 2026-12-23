@@ -291,16 +291,18 @@ def peindre_de(q, flou):
     return t.c
 
 
-def peindre_palette_loin(q, flou):
+def peindre_palette_loin(longueur, largeur):
     """Flancs de la palette vue de loin : planches, dés, vides sombres."""
-    a, z, k = q.T
-    pan = k % 10
-    l = np.where(pan % 2 == 0, LP, BP)
-    t = Toile(len(q), PALETTE * 0.72, flou)
-    vide = np.maximum(np.abs(np.abs(a - l / 2) - l / 4) - (l / 4 - 0.11), np.abs(z - 0.061) - 0.039)
-    bas = np.where(pan % 2 == 0, 9.0, np.maximum(np.abs(np.abs(a - l / 2) - l / 4) - (l / 4 - 0.11), z - 0.022))
-    t.pose(np.minimum(vide, bas), NOIR * 1.3)
-    return t.c
+    def f(q, flou):
+        a, z, k = q.T
+        pan = k % 10
+        l = np.where(pan % 2 == 0, longueur, largeur)
+        t = Toile(len(q), PALETTE * 0.72, flou)
+        vide = np.maximum(np.abs(np.abs(a - l / 2) - l / 4) - (l / 4 - 0.11), np.abs(z - 0.061) - 0.039)
+        bas = np.where(pan % 2 == 0, 9.0, np.maximum(np.abs(np.abs(a - l / 2) - l / 4) - (l / 4 - 0.11), z - 0.022))
+        t.pose(np.minimum(vide, bas), NOIR * 1.3)
+        return t.c
+    return f
 
 
 def peindre_palette_dessus(q, flou):
@@ -540,8 +542,8 @@ def palette_nue(p):
          pas=(1, 1), densite=0.35, loin=True)
 
 
-def peintres_palette():
-    return {'lame': peindre_bois_palette, 'de': peindre_de, 'palette-loin': peindre_palette_loin,
+def peintres_palette(longueur=LP, largeur=BP):
+    return {'lame': peindre_bois_palette, 'de': peindre_de, 'palette-loin': peindre_palette_loin(longueur, largeur),
             'palette-loin-dessus': peindre_palette_dessus}
 
 
