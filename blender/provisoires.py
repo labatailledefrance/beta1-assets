@@ -2,7 +2,7 @@
 # bouchent un trou le temps de trouver un vrai modèle, puis disparaissent (une
 # ligne de MODELES à retirer). Un provisoire par modèle provisoire de
 # l'inventaire (inventaire.toml), que `cargo test` confronte à MODELES.
-# Véhicules terrestres, aéronefs, navires et munitions en vol :
+# Véhicules terrestres, aéronefs et navires :
 # modeles/vehicules/<nom>.p24v ; constructions :
 # modeles/constructions-provisoires.p24v, lu par le client en plus de
 # constructions.p24v ; cargaison et mobilier urbain : objets-provisoires.p24v ;
@@ -10,23 +10,22 @@
 # epaves-provisoires.p24v (64 modèles au plus par fichier, comme le client).
 #
 # Modélisés par le projet, sans source ni IA (CC-BY-SA-4.0) : des volumes
-# simples aux dimensions réelles (véhicules, navires, avions, munitions, objets ;
+# simples aux dimensions réelles (véhicules, navires, avions, objets ;
 # valeurs publiques approchées, à vérifier) ou à celles de l'emprise du
 # catalogue (constructions, mod `base`), qui donnent la silhouette, rien de
 # plus. La plupart sortent de gabarits (blindé à roues, camion, voiture,
-# chenillé, avion, hélicoptère, navire, missile). Leur texture les signale : un
+# chenillé, avion, hélicoptère, navire). Leur texture les signale : un
 # damier magenta et d'une teinte de la pièce, projeté sur chaque face selon son
 # axe dominant (répété), pour qu'on ne les prenne jamais pour un asset fini.
-# Marquages (pont d'envol, croix rouge, bandes des munitions, gyrophares) en
+# Marquages (pont d'envol, croix rouge, gyrophares) en
 # couleur unie.
 #
 # Repère et format : ceux de militaires.py (mètres, +X avant ou longueur,
 # +Y gauche, +Z haut ; véhicules terrestres et hélicoptères : au sol, au centre
-# de la caisse ; navires : à la flottaison, au milieu de la coque ; avions,
-# drones et munitions, qui volent : au centre du modèle, le client relevant un
+# de la caisse ; navires : à la flottaison, au milieu de la coque ; avions
+# et drones, qui volent : au centre du modèle, le client relevant un
 # avion posé sur ses roues ; constructions, objets, épaves : au sol, au centre de
-# l'emprise ; armes : à la poignée, +X vers la bouche). Les munitions en vol
-# (bombes, obus, missiles) sont du genre avion. Une pièce, la caisse, sauf les
+# l'emprise ; armes : à la poignée, +X vers la bouche). Une pièce, la caisse, sauf les
 # hélicoptères : leurs rotors sont des pièces à part, que le client fait tourner
 # (axe Z pour le rotor principal, Y pour le rotor de queue ou le fenestron).
 # Deux niveaux : 0 détaillé (arêtes arrondies), 1 simplifié.
@@ -67,11 +66,9 @@ NOIR = (30, 32, 34)
 GRIS_AVION = (132, 138, 144)
 ROUGE = (180, 35, 35)
 JAUNE = (215, 175, 40)
-CUIVRE = (184, 115, 51)
 BLEU = (40, 70, 160)
 BLEU_NUIT = (32, 42, 82)
 VERT = (45, 120, 60)
-VERT_CLAIR = (150, 200, 120)
 ORANGE = (220, 120, 30)
 GRIS = (110, 112, 116)
 GRIS_CLAIR = (170, 172, 175)
@@ -237,17 +234,6 @@ def surface(bm, racine, bout, normale, m=0):
     return anneaux(bm, s, m)
 
 
-def ailettes(bm, x_ba, x_bf, r0, r1, corde_bout, ep, n=4, angle0=45.0, m=0):
-    """`n` ailettes en étoile autour de l'axe X, du corps (rayon r0) à r1 ; bord de
-    fuite droit en x_bf, bord d'attaque en flèche, de x_ba à x_bf + corde_bout."""
-    for k in range(n):
-        a = math.radians(angle0 + 360.0 * k / n)
-        d = Vector((0.0, math.cos(a), math.sin(a)))
-        normale = Vector((0.0, -math.sin(a), math.cos(a)))
-        surface(bm, (Vector((x_ba, 0, 0)) + d * r0, Vector((x_bf, 0, 0)) + d * r0, ep),
-                (Vector((x_bf + corde_bout, 0, 0)) + d * r1, Vector((x_bf, 0, 0)) + d * r1, ep * 0.5), normale, m)
-
-
 def roue(bm, x, y, z, rayon, largeur, cotes=12, m=0):
     """Roue d'axe Y, centrée en (x, y, z)."""
     v = cylindre(bm, 0.0, 0.0, -largeur / 2, largeur / 2, rayon, cotes, m)
@@ -327,41 +313,6 @@ def lru(bm, pres):
 
 
 # ---------------------------------------------------------------------------
-# Munitions en vol (dimensions publiques approchées, formes à vérifier).
-
-
-def aasm(bm, pres):
-    """AASM Hammer 250 (SBU-38) : corps de bombe de 250 kg (0,27 m), kit de
-    guidage à l'avant (quatre gouvernes canard), kit d'extension de portée à
-    l'arrière (propulseur, deux ailes, quatre ailettes) ; 3,1 m de long. Bande
-    de marquage (matériau 1) : sa couleur fait la variante. Kits en matériau 2."""
-    c = 16 if pres else 12
-    r = 0.137
-    fuseau(bm, [(0.9, r, r, 0.0), (-1.2, r, r, 0.0)], c)
-    fuseau(bm, [(1.55, 0, 0, 0.0), (1.42, 0.06, 0.06, 0.0), (1.25, 0.11, 0.11, 0.0), (1.0, r + 0.002, r + 0.002, 0.0),
-                (0.85, r + 0.002, r + 0.002, 0.0)], c, m=2)
-    fuseau(bm, [(-1.15, r + 0.002, r + 0.002, 0.0), (-1.45, r + 0.002, r + 0.002, 0.0), (-1.55, 0.09, 0.09, 0.0)], c,
-           m=2)
-    fuseau(bm, [(0.45, r + 0.004, r + 0.004, 0.0), (0.33, r + 0.004, r + 0.004, 0.0)], c, m=1)
-    ailettes(bm, 1.05, 0.88, r, r + 0.11, 0.08, 0.012, m=2)
-    ailettes(bm, -1.18, -1.53, r, r + 0.16, 0.15, 0.016, m=2)
-    ailettes(bm, -0.2, -0.95, r, r + 0.5, 0.3, 0.02, n=2, angle0=0.0, m=2)
-
-
-def obus_155(bm, pres):
-    """Obus de 155 mm explosif : fusée (matériau 2), ogive et corps, bande jaune
-    (matériau 1), ceinture de cuivre (matériau 3), culot ; 0,8 m de long avec sa
-    fusée."""
-    c = 16 if pres else 12
-    r = 0.0775
-    fuseau(bm, [(0.40, 0, 0, 0.0), (0.38, 0.01, 0.01, 0.0), (0.33, 0.024, 0.024, 0.0), (0.27, 0.033, 0.033, 0.0)], c,
-           m=2)
-    fuseau(bm, [(0.28, 0.031, 0.031, 0.0), (0.2, 0.052, 0.052, 0.0), (0.1, 0.07, 0.07, 0.0), (0.02, r, r, 0.0),
-                (-0.36, r, r, 0.0), (-0.40, 0.068, 0.068, 0.0)], c)
-    fuseau(bm, [(0.0, r + 0.001, r + 0.001, 0.0), (-0.04, r + 0.001, r + 0.001, 0.0)], c, m=1)
-    fuseau(bm, [(-0.26, r + 0.0025, r + 0.0025, 0.0), (-0.29, r + 0.0025, r + 0.0025, 0.0)], c, m=3)
-
-
 # ---------------------------------------------------------------------------
 # Constructions (emprise du catalogue, mod `base`, constructions/*.toml).
 
@@ -1322,64 +1273,6 @@ def bateau_de_peche(bm, pres):
     boite(bm, -9.0, -8.6, -2.75, 2.75, 6.6, 7.0, m=2)
 
 
-# --- Munitions en vol (au centre ; +X vers l'avant) ------------------------------
-
-
-def missile(L, d, nez=0.12, ailes=None, gouvernes=None, ailettes_=(0.1, 0.6, 4, 45.0), booster=None,
-            bande=None, prises=False, ogive_ronde=False):
-    """Missile d'axe X : corps de diamètre d ; `ailes` (x du bord d'attaque, corde,
-    envergure, nombre), `gouvernes` (canards à l'avant : corde, envergure),
-    `ailettes_` (corde, envergure relative au diamètre, nombre, angle) à l'arrière ;
-    `booster` (longueur, diamètre) ; `bande` (x) : bande de marquage en matériau 1."""
-    def f(bm, pres):
-        c = 16 if pres else 10
-        r = d / 2
-        x1 = L / 2
-        x0 = -L / 2 + (booster[0] if booster else 0.0)
-        pointe = [(x1, 0, 0, 0.0)] if not ogive_ronde else [(x1, r * 0.3, r * 0.3, 0.0)]
-        fuseau(bm, pointe + [(x1 - nez * L * 0.4, r * 0.65, r * 0.65, 0.0), (x1 - nez * L, r, r, 0.0),
-                             (x0 + 0.01, r, r, 0.0), (x0, r * 0.8, r * 0.8, 0.0)], c)
-        if booster:
-            lb, db = booster
-            fuseau(bm, [(x0 + 0.02, db / 2 * 0.7, db / 2 * 0.7, 0.0), (x0 - 0.1 * lb, db / 2, db / 2, 0.0),
-                        (-L / 2, db / 2, db / 2, 0.0)], c, m=2)
-            ailettes(bm, -L / 2 + lb * 0.3, -L / 2, db / 2, db / 2 + d * 0.9, lb * 0.12, 0.01, m=2)
-        if bande is not None:
-            fuseau(bm, [(bande + 0.03 * L, r * 1.02, r * 1.02, 0.0), (bande, r * 1.02, r * 1.02, 0.0)], c, m=1)
-        if prises:
-            for s in (-1, 1):
-                boite(bm, x0 + 0.15 * L, x1 - 0.5 * L, *sorted((s * r * 0.6, s * r * 1.25)), -r * 0.3, r * 0.3)
-        if ailes:
-            xa, corde, env, n = ailes
-            ailettes(bm, xa, xa - corde, r, env / 2, corde * 0.5, max(0.004, d * 0.04), n=n, angle0=0.0 if n == 2 else 45.0)
-        if gouvernes:
-            corde, env = gouvernes
-            xg = x1 - nez * L - 0.02
-            ailettes(bm, xg, xg - corde, r, env / 2, corde * 0.4, max(0.003, d * 0.03))
-        if ailettes_:
-            corde, ev, n, ang = ailettes_
-            ailettes(bm, x0 + corde * L, x0, r, r + ev * d, corde * L * 0.4, max(0.004, d * 0.04), n=n, angle0=ang)
-    return f
-
-
-def obus_variante(bm, pres, guide=False):
-    """Obus de 155 mm : celui de obus_155(), et pour le guidé, quatre gouvernes canard."""
-    obus_155(bm, pres)
-    if guide:
-        ailettes(bm, 0.24, 0.16, 0.06, 0.12, 0.04, 0.006)
-
-
-def gbu(bm, pres):
-    """GBU-12 : 3,27 m, corps de bombe de 0,27 m, tête de guidage, ailettes arrière."""
-    c = 16 if pres else 10
-    r = 0.137
-    fuseau(bm, [(1.0, r, r, 0.0), (-1.1, r, r, 0.0), (-1.4, 0.09, 0.09, 0.0)], c)
-    fuseau(bm, [(1.63, 0, 0, 0.0), (1.5, 0.08, 0.08, 0.0), (1.2, 0.1, 0.1, 0.0), (1.0, r, r, 0.0)], c, m=2)
-    fuseau(bm, [(0.4, r + 0.003, r + 0.003, 0.0), (0.3, r + 0.003, r + 0.003, 0.0)], c, m=1)
-    ailettes(bm, 1.25, 1.1, 0.1, 0.22, 0.06, 0.01, m=2)
-    ailettes(bm, -1.0, -1.6, r, r + 0.3, 0.35, 0.012, m=2)
-
-
 # --- Constructions (au sol, au centre de l'emprise) -----------------------------
 
 
@@ -1738,11 +1631,6 @@ MODELES = [
     ('vbl', TERRESTRE, VEHICULES, vbl, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('serval-vpb', TERRESTRE, VEHICULES, serval, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
     ('lru', TERRESTRE, VEHICULES, lru, 0.5, [('damier', OLIVE), ('unie', NOIR)]),
-    ('aasm-hammer', AVION, VEHICULES, aasm, 0.05, [('damier', OLIVE), ('unie', JAUNE), ('damier', GRIS_AVION)]),
-    ('aasm-hammer-incendiaire', AVION, VEHICULES, aasm, 0.05,
-     [('damier', OLIVE), ('unie', ROUGE), ('damier', GRIS_AVION)]),
-    ('obus-155-explosif', AVION, VEHICULES, obus_155, 0.02,
-     [('damier', OLIVE), ('unie', JAUNE), ('unie', METAL), ('unie', CUIVRE)]),
     ('incinerateur', CONSTRUCTION, CONSTRUCTIONS, incinerateur, 0.5,
      [('damier', METAL), ('unie', NOIR), ('damier', OLIVE), ('unie', NOIR)]),
     # Véhicules terrestres.
@@ -1911,43 +1799,6 @@ MODELES = [
      [('damier', ROUGE), ('unie', NOIR), ('unie', BLANC)]),
     ('bateau-de-peche', NAVIRE, VEHICULES, bateau_de_peche, 0.5, [('damier', BLEU), ('unie', NOIR), ('unie', ORANGE)]),
     ('voilier', NAVIRE, VEHICULES, voilier, 0.3, [('damier', BLANC), ('unie', NOIR)]),
-    # Munitions en vol.
-    ('obus-155-fumigene', AVION, VEHICULES, obus_155, 0.02,
-     [('damier', OLIVE), ('unie', VERT_CLAIR), ('unie', METAL), ('unie', CUIVRE)]),
-    ('obus-155-eclairant', AVION, VEHICULES, obus_155, 0.02,
-     [('damier', OLIVE), ('unie', BLANC), ('unie', METAL), ('unie', CUIVRE)]),
-    ('obus-155-bonus', AVION, VEHICULES, obus_155, 0.02,
-     [('damier', OLIVE), ('unie', ORANGE), ('unie', METAL), ('unie', CUIVRE)]),
-    ('obus-155-guide', AVION, VEHICULES, lambda bm, p: obus_variante(bm, p, True), 0.02,
-     [('damier', OLIVE), ('unie', JAUNE), ('unie', METAL), ('unie', CUIVRE)]),
-    ('gbu', AVION, VEHICULES, gbu, 0.05, [('damier', OLIVE), ('unie', JAUNE), ('damier', GRIS_AVION)]),
-    ('roquette-227', AVION, VEHICULES, missile(3.94, 0.227, gouvernes=(0.08, 0.35)), 0.05,
-     [('damier', OLIVE), ('unie', JAUNE)]),
-    ('akeron-mp', AVION, VEHICULES, missile(1.3, 0.14, ailes=(0.1, 0.12, 0.3, 4)), 0.02,
-     [('damier', OLIVE), ('unie', JAUNE)]),
-    ('hellfire', AVION, VEHICULES, missile(1.63, 0.178, nez=0.08, ailes=(0.2, 0.15, 0.33, 4), ogive_ronde=True),
-     0.02, [('damier', OLIVE), ('unie', JAUNE)]),
-    ('hot', AVION, VEHICULES, missile(1.27, 0.136, ailettes_=(0.12, 1.2, 4, 45.0)), 0.02,
-     [('damier', OLIVE), ('unie', JAUNE)]),
-    ('mistral', AVION, VEHICULES, missile(1.86, 0.09, gouvernes=(0.04, 0.12)), 0.02,
-     [('damier', BLANC), ('unie', BLEU)]),
-    ('vt1', AVION, VEHICULES, missile(2.29, 0.165, nez=0.25), 0.03, [('damier', BLANC), ('unie', BLEU)]),
-    ('mica', AVION, VEHICULES, missile(3.1, 0.16, ailes=(0.6, 0.9, 0.56, 4)), 0.04,
-     [('damier', BLANC), ('unie', BLEU)]),
-    ('meteor', AVION, VEHICULES, missile(3.65, 0.178, prises=True), 0.04, [('damier', BLANC), ('unie', BLEU)]),
-    ('aster-15', AVION, VEHICULES, missile(4.2, 0.18, booster=(2.0, 0.36)), 0.05,
-     [('damier', BLANC), ('unie', BLEU), ('damier', GRIS_AVION)]),
-    ('aster-30', AVION, VEHICULES, missile(4.9, 0.18, booster=(2.6, 0.54)), 0.05,
-     [('damier', BLANC), ('unie', BLEU), ('damier', GRIS_AVION)]),
-    ('exocet', AVION, VEHICULES, missile(5.8, 0.35, ailes=(0.4, 0.7, 1.1, 4)), 0.08,
-     [('damier', GRIS_AVION), ('unie', BLEU)]),
-    ('mdcn', AVION, VEHICULES, missile(6.5, 0.5, ailes=(0.5, 0.4, 2.5, 2), prises=True, booster=(1.4, 0.5)), 0.1,
-     [('damier', GRIS_AVION), ('unie', BLEU), ('damier', GRIS_MARINE)]),
-    ('scalp', AVION, VEHICULES, missile(5.1, 0.6, nez=0.18, ailes=(0.4, 0.5, 2.84, 2)), 0.1,
-     [('damier', GRIS_AVION), ('unie', BLEU)]),
-    ('asmp-a', AVION, VEHICULES, missile(5.38, 0.38, prises=True), 0.08, [('damier', BLANC), ('unie', ROUGE)]),
-    ('m51', AVION, VEHICULES, missile(12.0, 2.3, nez=0.18, ailettes_=None, ogive_ronde=True), 0.25,
-     [('damier', BLANC), ('unie', ROUGE)]),
     # Constructions.
     ('champ-de-mines', CONSTRUCTION, CONSTRUCTIONS, champ_de_mines, 0.5, [('damier', BOIS), ('unie', ROUGE)]),
     ('eclairage-perimetre', CONSTRUCTION, CONSTRUCTIONS, eclairage_perimetre, 0.25,

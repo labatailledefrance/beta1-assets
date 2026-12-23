@@ -28,7 +28,7 @@ const VERSION: &str = "rendus 1";
 const FAIT: &str = "FAIT";
 
 /// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 10] = [
+pub const SANS_SOURCES: [&str; 11] = [
     "a400m.py",
     "constructions.py",
     "ctm.py",
@@ -36,6 +36,7 @@ pub const SANS_SOURCES: [&str; 10] = [
     "eda-s.py",
     "effets.py",
     "ferry.py",
+    "munitions.py",
     "pha-mistral.py",
     "provisoires.py",
     "roulier.py",
@@ -192,6 +193,7 @@ mod tests {
                     &["navires.py", "formes.py", "nappes.py"]
                 }
                 "constructions.py" => &["nappes.py", "aires.py", "defenses.py", "largage.py", "toiles.py", "formes.py"],
+                "munitions.py" => &["nappes.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
                 _ => &[],
             };
             let lus = fichiers(&scripts, script).unwrap();
