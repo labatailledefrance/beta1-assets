@@ -20,6 +20,8 @@ AVION, NAVIRE, CONSTRUCTION = 2, 4, 5
 CAISSE, ROTOR = 0, 3
 AUCUN = 255
 LARGEUR, HAUTEUR = 4096, 2048
+DENSITE_MAX = 200.0     # texels par mètre, au plus (fixée par `atlas`)
+SOUDURE = 2000.0        # sommets soudés à 1 / SOUDURE mètre près (fixée par `atlas`)
 MARGE = 6           # texels entre deux plans de l'atlas
 QUALITE = 90
 ANGLE_LISSAGE = math.radians(38)
@@ -62,10 +64,11 @@ def vider():
     SORTES.clear()
 
 
-def atlas(largeur, hauteur):
-    """Taille de l'atlas des modèles à venir (texels, paire)."""
-    global LARGEUR, HAUTEUR
-    LARGEUR, HAUTEUR = largeur, hauteur
+def atlas(largeur, hauteur, densite=200.0, soudure=2000.0):
+    """Taille de l'atlas des modèles à venir (texels, paire), sa densité au plus (texels par mètre) et la
+    finesse de la soudure des sommets (par mètre) : un petit objet demande plus que les valeurs par défaut."""
+    global LARGEUR, HAUTEUR, DENSITE_MAX, SOUDURE
+    LARGEUR, HAUTEUR, DENSITE_MAX, SOUDURE = largeur, hauteur, densite, soudure
 
 
 def nappe(P, uv, plan, sorte, sens, pas=(1, 1), q=None, piece=0, miroir=False, densite=1.0, trous=None, loin=False,
@@ -184,7 +187,7 @@ def ranger():
                 places[n] = (MARGE, bas); bas += h + MARGE
         return places
 
-    a, b = 5.0, 200.0
+    a, b = 5.0, DENSITE_MAX
     for _ in range(24):
         m = (a + b) / 2
         a, b = (m, b) if essai(m) else (a, m)
@@ -425,7 +428,8 @@ def maillage(nom, nappes, saut, places, densite, origine=(0, 0, 0)):
         n0 += len(F)
     V, T, U = np.concatenate(V), np.concatenate(T), np.concatenate(U)
     # Sommets soudés par position : normales continues d'une nappe à l'autre.
-    _, premier, inverse = np.unique(np.round(V * 2000).astype(np.int64), axis=0, return_index=True, return_inverse=True)
+    soudes = np.round(V * SOUDURE).astype(np.int64)
+    _, premier, inverse = np.unique(soudes, axis=0, return_index=True, return_inverse=True)
     inverse = inverse.reshape(-1)
     W = inverse[T]
     bon = (W[:, 0] != W[:, 1]) & (W[:, 1] != W[:, 2]) & (W[:, 0] != W[:, 2])

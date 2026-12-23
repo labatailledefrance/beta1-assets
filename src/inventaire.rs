@@ -428,12 +428,14 @@ mod tests {
     }
 
     /// Les vrais modèles convertis par `militaires.py` (véhicules, aéronefs, navires,
-    /// constructions), et ceux que fait `constructions.py`, sont intégrés à l'inventaire.
+    /// constructions), et ceux que font `constructions.py` et `munitions.py`, sont intégrés à
+    /// l'inventaire.
     #[test]
     fn modeles_integres_convertis() {
         let inv = inventaire();
         let script = include_str!("../blender/militaires.py");
-        let projet = tuples(include_str!("../blender/constructions.py"), "MODELES");
+        let projet = [include_str!("../blender/constructions.py"), include_str!("../blender/munitions.py")];
+        let projet = projet.into_iter().flat_map(|s| tuples(s, "MODELES"));
         for (id, _) in tuples(script, "MODELES").into_iter().chain(tuples(script, "CONSTRUCTIONS")).chain(projet) {
             let nom = id.split_once('-').map_or(id.as_str(), |(auteur, reste)| {
                 if ["rran81", "lafayette50", "matte0", "javierfernandez"].contains(&auteur) {
