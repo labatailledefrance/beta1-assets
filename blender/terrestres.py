@@ -11,9 +11,16 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import nappes
+from caesar import caesar_mk2
 from camions import pplog
+from centaure import centaure
+from griffon import griffon_genie, griffon_vss
 from lru import lru
+from porte_char import porte_char
+from porteurs import ppld, ppt
 from serval import serval_ge, serval_genie, serval_lad, serval_mct, serval_mistral, serval_nrbc, serval_vpb
+from trm import camion_citerne, trm_10000
+from vbci import vbci_vpc
 from vbl import vb2l, vbl, vbl_porte_missiles, vbl_ultima
 
 _RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
@@ -26,7 +33,17 @@ MODELES = [
     ('vbl-ultima', vbl_ultima, (2048, 2048), 0.5),
     ('vbl-porte-missiles', vbl_porte_missiles, (2048, 2048), 0.5),
     ('vb2l', vb2l, (2048, 2048), 0.5),
+    ('caesar-mk2', caesar_mk2, (3072, 3072), 0.8),
     ('pplog', pplog, (3072, 3072), 0.8),
+    ('ppt', ppt, (3072, 3072), 0.8),
+    ('depanneur-roues', ppld, (3072, 3072), 0.8),
+    ('porte-char', porte_char, (4096, 3072), 0.8),
+    ('trm-10000', trm_10000, (3072, 3072), 0.8),
+    ('camion-citerne', camion_citerne, (3072, 3072), 0.8),
+    ('vbmr-griffon-vss', griffon_vss, (3072, 2560), 0.7),
+    ('vbmr-griffon-genie', griffon_genie, (3072, 2560), 0.7),
+    ('vbci-vpc', vbci_vpc, (3072, 2560), 0.7),
+    ('centaure', centaure, (3072, 2560), 0.7),
     ('serval-vpb', serval_vpb, (2048, 3072), 0.7),
     ('serval-mct', serval_mct, (2048, 3072), 0.7),
     ('serval-lad', serval_lad, (2048, 3072), 0.7),
