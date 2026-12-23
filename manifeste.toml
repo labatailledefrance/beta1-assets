@@ -960,6 +960,11 @@ url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_planks_02/old
 nom = "old_planks_02.jpg"
 octets = 334200
 sha256 = "fda6019406a61ce5eb0ccb1cb92fd8f196eca6421cb2e118791ffa51ea005d45"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/old_planks_02/old_planks_02_nor_gl_1k.jpg"
+nom = "old_planks_02_nor.jpg"
+octets = 557304
+sha256 = "751ead379865a80c03df8e893afe6dfd918acdaaaa5c3a486b006716bbddbe74"
 
 [[asset]]
 id = "polyhaven-corrugated-iron"
@@ -973,6 +978,11 @@ url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/c
 nom = "corrugated_iron.jpg"
 octets = 719557
 sha256 = "7f3649dd0d056a55a910146f09b1d5298370696a90f511a255fb4c5715bb4b58"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/corrugated_iron/corrugated_iron_nor_gl_1k.jpg"
+nom = "corrugated_iron_nor.jpg"
+octets = 755185
+sha256 = "e98b839ae681ba929eb80f07348c70d0731b48239abe69268effab18420cd271"
 
 [[asset]]
 id = "polyhaven-concrete"
@@ -988,6 +998,395 @@ octets = 543902
 sha256 = "046c0e2aebe31e6043a6bc074e779f6a345f1d823d0ca1c69446c5cabadefa8a"
 
 # --- Police ---
+
+# --- Matières des bâtiments vus de près : Poly Haven (CC0-1.0), couleur et normales en 1k,
+# et polices des inscriptions (`src/conversion/matieres.rs`) ---
+
+[[asset]]
+id = "polyhaven-castle-wall-varriation"
+titre = "Castle Wall Variation"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/castle_wall_varriation"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/castle_wall_varriation/castle_wall_varriation_diff_1k.jpg"
+nom = "castle_wall_varriation.jpg"
+octets = 619014
+sha256 = "30e573c0240ee63e8c4eb6ad5d58247e501938664639888169211d96ab11c2bb"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/castle_wall_varriation/castle_wall_varriation_nor_gl_1k.jpg"
+nom = "castle_wall_varriation_nor.jpg"
+octets = 970942
+sha256 = "b574f8bfab6669250a1e8ad53e71c2c963cf3b0c2dec25f6472687966f1b84ef"
+
+[[asset]]
+id = "polyhaven-medieval-blocks-03"
+titre = "Medieval Blocks 03"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/medieval_blocks_03"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_03/medieval_blocks_03_diff_1k.jpg"
+nom = "medieval_blocks_03.jpg"
+octets = 954113
+sha256 = "3852b4a60e0f62d2914c895f884df8d58d8d12d788851d814859dae05b7620cf"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/medieval_blocks_03/medieval_blocks_03_nor_gl_1k.jpg"
+nom = "medieval_blocks_03_nor.jpg"
+octets = 1352681
+sha256 = "52350ed4b577c9fd6b03effda069181ca0ed39ee99d88b912685266f6270c943"
+
+[[asset]]
+id = "polyhaven-yellow-stone-wall"
+titre = "Yellow Stone Wall"
+auteur = "Sơn Nguyễn"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/yellow_stone_wall"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_stone_wall/yellow_stone_wall_diff_1k.jpg"
+nom = "yellow_stone_wall.jpg"
+octets = 918708
+sha256 = "91f57b58546be8dccc4921d79d166983a4d8a5dcb77075ab792afb13b4eb1efb"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/yellow_stone_wall/yellow_stone_wall_nor_gl_1k.jpg"
+nom = "yellow_stone_wall_nor.jpg"
+octets = 1140665
+sha256 = "8c9d573cc4886079251a0a60f5bbf45004df09e6ecb01d3fa9a3a5a8f2395afb"
+
+[[asset]]
+id = "polyhaven-white-sandstone-bricks-03"
+titre = "White Sandstone Bricks 03"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/white_sandstone_bricks_03"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_bricks_03/white_sandstone_bricks_03_diff_1k.jpg"
+nom = "white_sandstone_bricks_03.jpg"
+octets = 572227
+sha256 = "c0a4a186abd95a96f8cfc6ff13cecbea513e1712f482220abc71b48832d6dd52"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_sandstone_bricks_03/white_sandstone_bricks_03_nor_gl_1k.jpg"
+nom = "white_sandstone_bricks_03_nor.jpg"
+octets = 610903
+sha256 = "12a7d032cda08b25b68408a7ad185c4a8b4cce1bef8aaa429c0a03b419831922"
+
+[[asset]]
+id = "polyhaven-red-brick"
+titre = "Red Brick"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/red_brick"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick/red_brick_diff_1k.jpg"
+nom = "red_brick.jpg"
+octets = 766044
+sha256 = "6dea3a2b5a3185ff48d299d182c405a9f787129d79677792db6de4afd81c47f6"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/red_brick/red_brick_nor_gl_1k.jpg"
+nom = "red_brick_nor.jpg"
+octets = 1052038
+sha256 = "99bd2c60dfdb02b011cc3551bd9ab51d9b0be2807e3ba8f7a53c8a4c945b2f87"
+
+[[asset]]
+id = "polyhaven-plastered-wall-03"
+titre = "Plastered Wall 03"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/plastered_wall_03"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_03/plastered_wall_03_diff_1k.jpg"
+nom = "plastered_wall_03.jpg"
+octets = 555233
+sha256 = "3d60687bae1d9cd2c14a46c4b2673e0fe753cf4b5eb82c22cc399271e16d8d5b"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/plastered_wall_03/plastered_wall_03_nor_gl_1k.jpg"
+nom = "plastered_wall_03_nor.jpg"
+octets = 530434
+sha256 = "c913b9c5f04e499b11f5f5a0214c0a388038f850ccf1084ca84087e1c59dd304"
+
+[[asset]]
+id = "polyhaven-worn-mossy-plasterwall"
+titre = "Worn Mossy Plasterwall"
+auteur = "Amal Kumar"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/worn_mossy_plasterwall"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_mossy_plasterwall/worn_mossy_plasterwall_diff_1k.jpg"
+nom = "worn_mossy_plasterwall.jpg"
+octets = 964249
+sha256 = "415cbcbe8f70269569aa4f2f1efc13ca1bd5f2fabc791dff428ef0fa243e1e9e"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_mossy_plasterwall/worn_mossy_plasterwall_nor_gl_1k.jpg"
+nom = "worn_mossy_plasterwall_nor.jpg"
+octets = 870753
+sha256 = "0fdf1e22066c4f6fc2c820ae9b11aa5f9ea6ea131ccf3abb65f37251ab9f6a5d"
+
+[[asset]]
+id = "polyhaven-concrete-layers-02"
+titre = "Concrete Layers 02"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/concrete_layers_02"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_layers_02/concrete_layers_02_diff_1k.jpg"
+nom = "concrete_layers_02.jpg"
+octets = 598800
+sha256 = "cca314fbb793e3928111912f1d6d4d79edf4420402e56019d70fec0bdc2efca5"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_layers_02/concrete_layers_02_nor_gl_1k.jpg"
+nom = "concrete_layers_02_nor.jpg"
+octets = 734532
+sha256 = "ee35d817b5fa26f824479ef9d3a5ab308f4f33846c7d62d6583457dc900c6049"
+
+[[asset]]
+id = "polyhaven-concrete-wall-008"
+titre = "Concrete Wall 008"
+auteur = "Dario Barresi, Charlotte Baglioni"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/concrete_wall_008"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_008/concrete_wall_008_diff_1k.jpg"
+nom = "concrete_wall_008.jpg"
+octets = 623051
+sha256 = "a203166d280d3cfc6a91bbc9ffdae406eb9555b4a4f658cd92619063eb17c147"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_wall_008/concrete_wall_008_nor_gl_1k.jpg"
+nom = "concrete_wall_008_nor.jpg"
+octets = 511519
+sha256 = "83cd3fa2c7cbf4c81402386065daf8fa6f72e1f1f77e02ccb1eedb28496909ae"
+
+[[asset]]
+id = "polyhaven-weathered-plank-siding"
+titre = "Weathered Plank Siding"
+auteur = "Dimitrios Savva"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/weathered_plank_siding"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_plank_siding/weathered_plank_siding_diff_1k.jpg"
+nom = "weathered_plank_siding.jpg"
+octets = 567956
+sha256 = "dad0442114f1efd9a25195f2e2ac480693c2a6199f3987f4cfac4002b2820fbd"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/weathered_plank_siding/weathered_plank_siding_nor_gl_1k.jpg"
+nom = "weathered_plank_siding_nor.jpg"
+octets = 609905
+sha256 = "229440bb21992d7f97bbbe03f6488e21cc061119ab3774ad0c30e352c9690a74"
+
+[[asset]]
+id = "polyhaven-white-planks-clean"
+titre = "White Planks Clean"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/white_planks_clean"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_planks_clean/white_planks_clean_diff_1k.jpg"
+nom = "white_planks_clean.jpg"
+octets = 473124
+sha256 = "1be65e3940b59a4e7eb902f47da5d00ddb2b427b5ef18e7959fd82f17a3afb2c"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/white_planks_clean/white_planks_clean_nor_gl_1k.jpg"
+nom = "white_planks_clean_nor.jpg"
+octets = 512902
+sha256 = "8d9ceef61dbc4bd567ba1b10691c890caf74cddb9861b576f194533b7089ff7e"
+
+[[asset]]
+id = "polyhaven-clay-roof-tiles-02"
+titre = "Clay Roof Tiles 02"
+auteur = "Amal Kumar"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/clay_roof_tiles_02"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_diff_1k.jpg"
+nom = "clay_roof_tiles_02.jpg"
+octets = 903929
+sha256 = "227a062b38b170e02c27eaa513dae45dc8bc893a62cbd8d0c08e2c32b381fc25"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_02/clay_roof_tiles_02_nor_gl_1k.jpg"
+nom = "clay_roof_tiles_02_nor.jpg"
+octets = 990101
+sha256 = "1548d3ebce335a4590d9e421556c4189a7b63852c793a568c71b9e533f8b62d5"
+
+[[asset]]
+id = "polyhaven-clay-roof-tiles-03"
+titre = "Clay Roof Tiles 03"
+auteur = "Amal Kumar"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/clay_roof_tiles_03"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_03/clay_roof_tiles_03_diff_1k.jpg"
+nom = "clay_roof_tiles_03.jpg"
+octets = 970368
+sha256 = "6719293429932a27c8ed3526b22cd65d1cd1d43194ce30fa5f4590bb3c513844"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/clay_roof_tiles_03/clay_roof_tiles_03_nor_gl_1k.jpg"
+nom = "clay_roof_tiles_03_nor.jpg"
+octets = 974757
+sha256 = "7db087939613b6b0ef1d0c21a3956eafcf7e9d0f146267290e409448f1adc17b"
+
+[[asset]]
+id = "polyhaven-ceramic-roof-01"
+titre = "Ceramic Roof 01"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/ceramic_roof_01"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/ceramic_roof_01/ceramic_roof_01_diff_1k.jpg"
+nom = "ceramic_roof_01.jpg"
+octets = 547031
+sha256 = "d16264943b3a052a6b91f4ad7c9c1f37c09f2a9e9c503bdb3477f4705c03ff8c"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/ceramic_roof_01/ceramic_roof_01_nor_gl_1k.jpg"
+nom = "ceramic_roof_01_nor.jpg"
+octets = 675803
+sha256 = "e845af7ee8587e1452e5c2ed2780d9aaf827e21a88a59d074db66bf270ef58dd"
+
+[[asset]]
+id = "polyhaven-roof-slates-03"
+titre = "Roof Slates 03"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/roof_slates_03"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_diff_1k.jpg"
+nom = "roof_slates_03.jpg"
+octets = 654296
+sha256 = "ad7caff0fae22a67c2429021129840d3d9247ec4370bafadc2c031e1693fe8a9"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/roof_slates_03/roof_slates_03_nor_gl_1k.jpg"
+nom = "roof_slates_03_nor.jpg"
+octets = 788841
+sha256 = "0eb010215ea6e2de800adf6cf86fd5fb9e9a24b0d12d1297bb4b8d56b205c87d"
+
+[[asset]]
+id = "polyhaven-worn-corrugated-iron"
+titre = "Worn Corrugated Iron"
+auteur = "Jenelle van Heerden, Dimitrios Savva"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/worn_corrugated_iron"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_diff_1k.jpg"
+nom = "worn_corrugated_iron.jpg"
+octets = 868207
+sha256 = "8980bec97815510c828cb6b3d840c05345eb44212e34c212c39ec54c0abecaa3"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/worn_corrugated_iron/worn_corrugated_iron_nor_gl_1k.jpg"
+nom = "worn_corrugated_iron_nor.jpg"
+octets = 1032507
+sha256 = "e3972aa29ba1443f44f51a0fd5e5ca178cdbaf0b24b1af93d9e71c7b81c34d95"
+
+[[asset]]
+id = "polyhaven-box-profile-metal-sheet"
+titre = "Box Profile Metal Sheet"
+auteur = "Amal Kumar"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/box_profile_metal_sheet"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/box_profile_metal_sheet/box_profile_metal_sheet_diff_1k.jpg"
+nom = "box_profile_metal_sheet.jpg"
+octets = 346711
+sha256 = "c2c3643bb2e07554f805f56525ec2ffbc23117be95e324af46ac98f56fa7961f"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/box_profile_metal_sheet/box_profile_metal_sheet_nor_gl_1k.jpg"
+nom = "box_profile_metal_sheet_nor.jpg"
+octets = 550993
+sha256 = "9cc5ca3135164dbc4eef21cf12ea488b02ce7ec252dc2b803be14eb7c3719fcb"
+
+[[asset]]
+id = "polyhaven-gravel-concrete-02"
+titre = "Gravel Concrete 02"
+auteur = "Dario Barresi, Charlotte Baglioni"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/gravel_concrete_02"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete_02/gravel_concrete_02_diff_1k.jpg"
+nom = "gravel_concrete_02.jpg"
+octets = 998590
+sha256 = "33b2e975dee169d7c8e994415d3957d6c311698f72106ac664880d9e0b5021bf"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/gravel_concrete_02/gravel_concrete_02_nor_gl_1k.jpg"
+nom = "gravel_concrete_02_nor.jpg"
+octets = 1337650
+sha256 = "0b68289d1f2ac5f1f8bb5bf9195cd9415b0638b3040a6574ff5c597ba20bee30"
+
+[[asset]]
+id = "polyhaven-patterned-cobblestone"
+titre = "Patterned Cobblestone"
+auteur = "Rob Tuytel"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/patterned_cobblestone"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/patterned_cobblestone/patterned_cobblestone_diff_1k.jpg"
+nom = "patterned_cobblestone.jpg"
+octets = 794976
+sha256 = "755dd4224a6a901da31fe144c57a426f9aa92516fe72e2aa1617ca802fb25063"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/patterned_cobblestone/patterned_cobblestone_nor_gl_1k.jpg"
+nom = "patterned_cobblestone_nor.jpg"
+octets = 1184304
+sha256 = "9cc463ce9dcdcd9f1955fa1a97fc08f296eb0b6ae6b4826f47694460cfff637f"
+
+[[asset]]
+id = "polyhaven-concrete-block-wall"
+titre = "Concrete Block Wall"
+auteur = "Charlotte Baglioni"
+licence = "CC0-1.0"
+page = "https://polyhaven.com/a/concrete_block_wall"
+modifications = "512 px, détail autour de la moyenne, grandes taches effacées"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_diff_1k.jpg"
+nom = "concrete_block_wall.jpg"
+octets = 848947
+sha256 = "cf80ccec877fc8d18e81b03479a8cd60763a51975de1735fb429af52d8e82421"
+[[asset.fichier]]
+url = "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/1k/concrete_block_wall/concrete_block_wall_nor_gl_1k.jpg"
+nom = "concrete_block_wall_nor.jpg"
+octets = 1099782
+sha256 = "9a890d5ff2d8ccf8bf692d43ac5f643b2d63876fb05eed7229bdda5e3015f656"
+
+[[asset]]
+id = "oldstandardtt"
+titre = "Old Standard TT"
+auteur = "The Old Standard Project Authors"
+licence = "OFL-1.1"
+page = "https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/oldstandardtt"
+modifications = "inscriptions des façades, dessinées en image"
+[[asset.fichier]]
+url = "https://raw.githubusercontent.com/google/fonts/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/oldstandardtt/OldStandard-Bold.ttf"
+nom = "OldStandard-Bold.ttf"
+octets = 267128
+sha256 = "7d831e9d799ad23ee98e889381a9db2a283b2dac7f228dd5c06071decb9c54db"
+
+[[asset]]
+id = "anton"
+titre = "Anton"
+auteur = "The Anton Project Authors"
+licence = "OFL-1.1"
+page = "https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/anton"
+modifications = "inscriptions des façades, dessinées en image"
+[[asset.fichier]]
+url = "https://raw.githubusercontent.com/google/fonts/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/anton/Anton-Regular.ttf"
+nom = "Anton-Regular.ttf"
+octets = 170812
+sha256 = "a4ba3a92350ebb031da0cb47630ac49eb265082ca1bc0450442f4a83ab947cab"
 
 [[asset]]
 id = "dotgothic16"

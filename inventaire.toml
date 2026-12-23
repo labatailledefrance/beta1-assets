@@ -694,7 +694,7 @@ effets = [
 ]
 
 # --- Textures du monde (tuilables, ramenées autour de leur moyenne) ----------
-# Intégrées : modeles/batiments.p24t et modeles/sol.p24t (Poly Haven).
+# Intégrées : modeles/batiments.p24t, modeles/matieres.p24m et modeles/sol.p24t (Poly Haven).
 # Provisoires : modeles/textures-provisoires.p24t, une couche de 256 px chacune,
 # dans l'ordre ci-dessous : damier de la teinte et magenta.
 textures = [

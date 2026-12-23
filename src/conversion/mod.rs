@@ -5,7 +5,8 @@
 //!   `arbres.p24a` et `arbres.p24t` (modélisés par `blender/arbres.py`, sans source), véhicules, aéronefs et navires militaires
 //!   texturés en `vehicules/<nom>.p24v` (un fichier par modèle), constructions en
 //!   `constructions.p24v` et, modélisées par `blender/constructions.py` sans source, en
-//!   `constructions-projet.p24v` (Blender, scripts de `blender/`), `textures.p24t` ; munitions en
+//!   `constructions-projet.p24v` (Blender, scripts de `blender/`), `textures.p24t`, matières des
+//!   bâtiments vus de près en `matieres.p24m` ; munitions en
 //!   vol, modélisées par `blender/munitions.py` sans source, en `vehicules/<nom>.p24v` ; modèles
 //!   provisoires (`blender/provisoires.py`, sans source) en `vehicules/<nom>.p24v`
 //!   (navires, avions) et `constructions-provisoires.p24v`, en attendant un vrai modèle ;
@@ -18,6 +19,8 @@
 //!
 //! Blender ne sert qu'aux maillages et aux animations ; le reste est en Rust.
 
+pub mod dessin;
+pub mod matieres;
 pub mod mt;
 pub mod provisoires;
 pub mod rendus;
@@ -113,6 +116,7 @@ pub fn entrees() -> Vec<(&'static str, &'static str)> {
             e.push((id, nom));
         }
     }
+    e.extend(matieres::entrees().into_iter().filter(|x| !e.contains(x)).collect::<Vec<_>>());
     e.extend(sons::ENTREES);
     e.extend(POLICES.iter().map(|(id, nom, _)| (*id, *nom)));
     e
@@ -175,6 +179,8 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     println!("textures : {} couches", textures::COUCHES.len());
     ecrire(&modeles.join("batiments.p24t"), &textures::convertir_batiments(racine)?)?;
     println!("grain des bâtiments : {} couches", textures::BATIMENTS.len());
+    ecrire(&modeles.join("matieres.p24m"), &matieres::convertir(racine)?)?;
+    println!("matières des bâtiments : {} opaques, {} ajourées", matieres::OPAQUES, matieres::AJOUREES);
     ecrire(&modeles.join("sol.p24t"), &textures::convertir_sol(racine)?)?;
     println!("grain du sol : {} couches", textures::SOL.len());
     let s = sons::convertir(racine, &sortie.join("sons"))?;
