@@ -7,7 +7,8 @@
 //!   `constructions.p24v` et, modélisées par `blender/constructions.py` sans source, en
 //!   `constructions-projet.p24v` (Blender, scripts de `blender/`), `textures.p24t`, matières des
 //!   bâtiments vus de près en `matieres.p24m` ; munitions en
-//!   vol, modélisées par `blender/munitions.py` sans source, en `vehicules/<nom>.p24v` ; modèles
+//!   vol, modélisées par `blender/munitions.py` sans source, en `vehicules/<nom>.p24v` ; cargaison,
+//!   modélisée par `blender/objets.py` sans source, en `objets-projet.p24v` ; modèles
 //!   provisoires (`blender/provisoires.py`, sans source) en `vehicules/<nom>.p24v`
 //!   (navires, avions) et `constructions-provisoires.p24v`, en attendant un vrai modèle ;
 //! - `sons/` : WAV mono 16 bits et deux OGG, et les sons provisoires ;
@@ -138,7 +139,7 @@ pub struct Blender {
 }
 
 /// Scripts Blender, dans l'ordre de la conversion.
-pub const SCRIPTS: [&str; 15] = [
+pub const SCRIPTS: [&str; 16] = [
     "vehicules.py",
     "personnages.py",
     "arbres.py",
@@ -152,6 +153,7 @@ pub const SCRIPTS: [&str; 15] = [
     "roulier.py",
     "constructions.py",
     "munitions.py",
+    "objets.py",
     "effets.py",
     "provisoires.py",
 ];

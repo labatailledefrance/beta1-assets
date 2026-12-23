@@ -1367,24 +1367,6 @@ def fosse_commune(bm, pres):
 # --- Objets : cargaison et mobilier urbain (au sol, au centre) -------------------
 
 
-def caisse_munitions(bm, pres):
-    """Caisse de munitions, 0,75 × 0,45 × 0,4 m, poignées."""
-    boite(bm, -0.375, 0.375, -0.225, 0.225, 0.0, 0.4, arrondi=0.01 if pres else 0.0)
-    for x in (-0.39, 0.38):
-        boite(bm, x, x + 0.01, -0.08, 0.08, 0.25, 0.3, m=1)
-    boite(bm, -0.2, 0.2, -0.226, -0.225, 0.15, 0.3, m=2)
-
-
-def palette(bm, pres, chargee):
-    """Palette (1,2 × 0,8 × 0,144 m), chargée : un lot filmé de 1,1 m."""
-    for x in (-0.55, 0.0, 0.55):
-        boite(bm, x - 0.05, x + 0.05, -0.4, 0.4, 0.0, 0.1)
-    for y in (-0.35, -0.12, 0.12, 0.35):
-        boite(bm, -0.6, 0.6, y - 0.05, y + 0.05, 0.1, 0.144)
-    if chargee:
-        boite(bm, -0.58, 0.58, -0.38, 0.38, 0.144, 1.25, m=1, arrondi=0.02 if pres else 0.0)
-
-
 def fut(bm, pres):
     """Fût de 200 l : 0,585 m de diamètre, 0,88 m de haut, deux cerclages."""
     c = 16 if pres else 10
@@ -1785,11 +1767,6 @@ MODELES = [
      [('damier', OLIVE), ('unie', NOIR), ('damier', BLEU)]),
     ('fosse-commune', CONSTRUCTION, CONSTRUCTIONS, fosse_commune, 0.5, [('damier', TERRE), ('unie', NOIR)]),
     # Objets : cargaison et mobilier urbain.
-    ('caisse-munitions', CONSTRUCTION, OBJETS, caisse_munitions, 0.05,
-     [('damier', OLIVE), ('unie', NOIR), ('unie', JAUNE)]),
-    ('palette', CONSTRUCTION, OBJETS, lambda bm, p: palette(bm, p, False), 0.05, [('damier', BOIS)]),
-    ('palette-chargee', CONSTRUCTION, OBJETS, lambda bm, p: palette(bm, p, True), 0.1,
-     [('damier', BOIS), ('damier', GRIS_CLAIR)]),
     ('fut', CONSTRUCTION, OBJETS, fut, 0.05, [('damier', BLEU), ('unie', NOIR)]),
     ('jerrican', CONSTRUCTION, OBJETS, jerrican, 0.03, [('damier', OLIVE), ('unie', NOIR)]),
     ('citerne-souple', CONSTRUCTION, OBJETS, citerne_souple, 0.25, [('damier', OLIVE), ('unie', NOIR)]),
