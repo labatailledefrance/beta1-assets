@@ -69,7 +69,7 @@ pub const SOL: [(&str, &str, f64); 8] = [
 ];
 
 /// RGB 8 bits, (largeur, hauteur, pixels).
-fn decoder(chemin: &Path) -> Result<(usize, usize, Vec<u8>), String> {
+pub(super) fn decoder(chemin: &Path) -> Result<(usize, usize, Vec<u8>), String> {
     let d = fs::read(chemin).map_err(|e| format!("{}: {e}", chemin.display()))?;
     let o = DecoderOptions::default().jpeg_set_out_colorspace(ColorSpace::RGB);
     let mut dec = zune_jpeg::JpegDecoder::new_with_options(ZCursor::new(&d), o);
@@ -120,7 +120,7 @@ fn octet(x: f64) -> u8 {
 
 /// Redimensionnement Lanczos séparable, horizontal puis vertical, avec un
 /// passage intermédiaire en 8 bits, comme PIL.
-fn redimensionner(l: usize, h: usize, px: &[u8], cote: usize) -> Vec<u8> {
+pub(super) fn redimensionner(l: usize, h: usize, px: &[u8], cote: usize) -> Vec<u8> {
     let ch = coefficients(l, cote);
     let mut tmp = vec![0u8; cote * h * 3];
     for y in 0..h {
