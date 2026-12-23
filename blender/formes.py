@@ -174,9 +174,10 @@ def sac(c, l, b, h, cap, graine, sorte='sac', pas=(3, 2), densite=1.0, fin=True)
 # Peinture.
 
 
-def ecrire(t, chaine, h, a, z, a0, z0, couleur, ou=1.0, force=0.95, flou=0.02):
-    """Texte de hauteur `h`, lu dans le sens de `a` croissant, à partir de (a0, z0)."""
-    lire, _ = texte(chaine, h, ppm=max(60, 40 / h), flou=flou)
+def ecrire(t, chaine, h, a, z, a0, z0, couleur, ou=1.0, force=0.95, flou=0.02, points=40):
+    """Texte de hauteur `h`, lu dans le sens de `a` croissant, à partir de (a0, z0) ; `points` : finesse de son
+    masque, dans la hauteur."""
+    lire, _ = texte(chaine, h, ppm=max(60, points / h), flou=flou)
     m = lire(a - a0, z - z0) * ou * force
     t.c += (np.asarray(couleur, np.float32) - t.c) * m[:, None].astype(np.float32)
 

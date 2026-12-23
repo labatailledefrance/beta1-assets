@@ -15,9 +15,13 @@ from bidons import (fut_seul, jerrican_eau, jerrican_seul, palette_futs, palette
 from colis import (boite_munitions, caisse_munitions, caisse_ouverte, palette, palette_munitions, palette_obus,
                    palette_vivres)
 from fils import palette_barbeles, tas_barbeles
+from mobilier import (abribus, banc, feu_tricolore, lampadaire, panneau_cedez, panneau_danger, panneau_direction,
+                      panneau_limite, panneau_priorite, panneau_sens_interdit, panneau_stop, poubelle)
 from piles import (palette_autres_munitions, palette_bois, palette_cartons, palette_gabions, palette_sacs,
                    tas_autres_munitions, tas_bois, tas_caisses, tas_cartons, tas_cartons_neutres, tas_gabions,
                    tas_missiles, tas_palettes, tas_sacs)
+from stocks import (citerne_souple, cuve_eau, cuve_retardant, palette_acier, palette_cuivre, palette_laiton,
+                    palette_plomb, sac_mortuaire, sac_sable, sac_vivres, tas_chenilles, tas_corps, tas_pneus, tas_tubes)
 
 _RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
 
@@ -56,6 +60,33 @@ MODELES = [
     ('tas-jerricans-eau', tas_jerricans_eau, (1024, 1024), 500.0, 0.25),
     ('palette-barbeles', palette_barbeles, (1024, 1024), 500.0, 0.25),
     ('tas-barbeles', tas_barbeles, (512, 512), 500.0, 0.2),
+    ('palette-cuve-eau', cuve_eau, (2048, 1536), 500.0, 0.25),
+    ('palette-cuve-retardant', cuve_retardant, (2048, 1536), 500.0, 0.25),
+    ('palette-acier', palette_acier, (2048, 1536), 500.0, 0.25),
+    ('palette-cuivre', palette_cuivre, (2048, 1536), 500.0, 0.25),
+    ('palette-laiton', palette_laiton, (1536, 1024), 500.0, 0.25),
+    ('palette-plomb', palette_plomb, (1024, 1024), 500.0, 0.25),
+    ('tas-pneus', tas_pneus, (2048, 1536), 400.0, 0.4),
+    ('tas-chenilles', tas_chenilles, (2048, 1024), 400.0, 0.4),
+    ('tas-tubes', tas_tubes, (2048, 1024), 400.0, 0.3),
+    ('tas-corps', tas_corps, (2048, 1536), 400.0, 0.3),
+    ('sac-mortuaire', sac_mortuaire, (1024, 1024), 500.0, 0.2),
+    ('sac-vivres', sac_vivres, (512, 512), 600.0, 0.1),
+    ('sac-de-sable', sac_sable, (512, 512), 600.0, 0.1),
+    ('citerne-souple', citerne_souple, (2048, 2048), 250.0, 0.6),
+    # Mobilier urbain et signalisation.
+    ('lampadaire', lampadaire, (1024, 1024), 300.0, 0.4),
+    ('feu-tricolore', feu_tricolore, (1024, 1024), 400.0, 0.3),
+    ('abribus', abribus, (2048, 2048), 350.0, 0.6),
+    ('poubelle', poubelle, (1024, 1024), 500.0, 0.3),
+    ('banc', banc, (1024, 512), 500.0, 0.3),
+    ('panneau-signalisation', panneau_limite, (1024, 512), 500.0, 0.2),
+    ('panneau-stop', panneau_stop, (1024, 512), 500.0, 0.2),
+    ('panneau-cedez-le-passage', panneau_cedez, (1024, 512), 500.0, 0.2),
+    ('panneau-danger', panneau_danger, (1024, 512), 500.0, 0.2),
+    ('panneau-sens-interdit', panneau_sens_interdit, (1024, 512), 500.0, 0.2),
+    ('panneau-priorite', panneau_priorite, (1024, 512), 500.0, 0.2),
+    ('panneau-direction', panneau_direction, (1024, 1024), 500.0, 0.3),
 ]
 
 faits = []
