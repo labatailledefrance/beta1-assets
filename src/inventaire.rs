@@ -1,11 +1,11 @@
 //! Inventaire des assets : `inventaire.toml`, compilé dans le binaire.
 //!
 //! La liste complète de ce que le jeu affiche ou fait entendre, un asset par
-//! ligne, avec son état : intégré, en attendant (bouche-trou tiers), ou
-//! provisoire (fait par le projet en attendant le vrai). Les provisoires des
-//! sons, des icônes, des effets et des textures sont faits depuis cette liste
-//! ([`crate::conversion::provisoires`]) ; ceux des modèles, des personnages et
-//! des animations par les scripts Blender, que les tests confrontent à la liste.
+//! ligne, avec son état : intégré, en attendant (bouche-trou tiers), provisoire
+//! (fait par le projet en attendant le vrai), ou manquant (animations). Les
+//! provisoires des sons, des icônes, des effets et des textures sont faits depuis
+//! cette liste ([`crate::conversion::provisoires`]) ; les modèles et les personnages
+//! par les scripts Blender, que les tests confrontent à la liste.
 
 use std::collections::HashSet;
 
@@ -24,6 +24,8 @@ pub enum Etat {
     EnAttendant,
     /// Fait par le projet et signalé comme tel, en attendant le vrai.
     Provisoire,
+    /// Ni fait, ni servi, ni attendu par le client : une animation à venir.
+    Manquant,
 }
 
 /// Catégorie d'un modèle : elle fixe son fichier servi.
@@ -273,6 +275,12 @@ impl Inventaire {
                 e.push(format!("icône {} : en double", i.fichier()));
             }
         }
+        // Seule une animation peut manquer : tout le reste a au moins un provisoire.
+        for (sorte, id, _, _, etat) in self.lignes() {
+            if etat == Etat::Manquant && sorte != "animation" {
+                e.push(format!("{sorte} {id} : manquant, sans provisoire"));
+            }
+        }
         for m in &self.modeles {
             if m.categorie == CategorieModele::Arbres && m.etat != Etat::Integre {
                 e.push(format!("modèle {} : un arbre est fait par blender/arbres.py", m.id));
@@ -303,7 +311,7 @@ impl Inventaire {
                     e.push(format!("effet {} : genre {:?} inconnu", f.id, r.genre));
                 }
                 (None, Etat::Provisoire) => e.push(format!("effet {} : provisoire sans recette", f.id)),
-                (Some(_), Etat::Integre | Etat::EnAttendant) => {
+                (Some(_), Etat::Integre | Etat::EnAttendant | Etat::Manquant) => {
                     e.push(format!("effet {} : recette d'un effet qui n'est pas provisoire", f.id));
                 }
                 _ => {}
@@ -324,11 +332,6 @@ impl Inventaire {
             .filter(|m| m.etat == Etat::Provisoire)
             .map(|m| (m.id.as_str(), m.categorie.fichier_provisoire()))
             .collect()
-    }
-
-    /// Identifiants des personnages, ou des animations, provisoires.
-    pub fn provisoires(v: &[Simple]) -> Vec<&str> {
-        v.iter().filter(|a| a.etat == Etat::Provisoire).map(|a| a.id.as_str()).collect()
     }
 
     /// Comptes par état : (intégrés, en attendant, provisoires).
@@ -457,22 +460,17 @@ mod tests {
         }
     }
 
-    /// Personnages et animations provisoires : faits par `personnages.py`, et rien de plus.
+    /// Les personnages de l'inventaire sont faits par `personnages.py`, et rien de plus.
     #[test]
-    fn personnages_provisoires_faits() {
+    fn personnages_faits() {
         let inv = inventaire();
         let script = include_str!("../blender/personnages.py");
-        let faits: Vec<String> = tuples(script, "PROVISOIRES").into_iter().map(|(n, _)| n).collect();
-        let attendus = Inventaire::provisoires(&inv.personnages);
-        for id in &attendus {
-            assert!(faits.iter().any(|f| f == id), "{id} : absent de personnages.py");
-        }
-        for f in &faits {
-            assert!(attendus.contains(&f.as_str()), "{f} : dans personnages.py, pas provisoire à l'inventaire");
-        }
-        let anims: Vec<String> = tuples(script, "ANIMATIONS").into_iter().map(|(n, _)| n).collect();
-        for id in Inventaire::provisoires(&inv.animations) {
-            assert!(anims.iter().any(|a| a == id), "animation {id} : absente de personnages.py");
+        let faits: Vec<String> =
+            ["HUMAINS", "ZOMBIES"].into_iter().flat_map(|l| tuples(script, l)).map(|(n, _)| n).collect();
+        assert_eq!(faits.len(), inv.personnages.len());
+        for p in &inv.personnages {
+            assert_eq!(p.etat, Etat::Integre, "{}", p.id);
+            assert!(faits.contains(&p.id), "{} : absent de personnages.py", p.id);
         }
     }
 

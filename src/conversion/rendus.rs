@@ -259,6 +259,9 @@ mod tests {
                     "largage.py",
                     "toiles.py",
                 ],
+                "personnages.py" => {
+                    &["corps.py", "gens.py", "soldats.py", "zombies.py", "tenues.py", "armes.py"]
+                }
                 _ => &[],
             };
             let lus = fichiers(&scripts, script).unwrap();

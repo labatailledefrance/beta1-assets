@@ -1,7 +1,6 @@
 //! Provisoires faits en Rust, depuis l'inventaire (`inventaire.toml`) : sons,
 //! icônes, planches d'effets et textures du monde de chaque asset provisoire.
-//! Ceux des modèles, des personnages et des animations sont faits par Blender
-//! (`blender/provisoires.py`, `blender/personnages.py`).
+//! Ceux des modèles sont faits par Blender (`blender/provisoires.py`).
 //!
 //! Tous sont faits par le projet, sans IA (CC-BY-SA-4.0) ; les sons tirés des
 //! enregistrements CC0 du manifeste gardent leur source aux crédits. Chacun se

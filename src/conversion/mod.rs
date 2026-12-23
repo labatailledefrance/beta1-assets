@@ -39,19 +39,14 @@ use crate::inventaire::Inventaire;
 use crate::manifeste::Asset;
 
 /// Modèles lus par les scripts Blender (id du manifeste, fichier).
-pub const ENTREES_BLENDER: [(&str, &str); 51] = [
+pub const ENTREES_BLENDER: [(&str, &str); 46] = [
     ("leclerc", "char_leclerc.glb"),
     ("vbci", "vbci_low_poly.glb"),
     ("rafale", "dassault_rafale.glb"),
     ("charles-de-gaulle", "charles_de_gaulle_aircraft_carrier.glb"),
     ("quaternius-truck", "truck2.glb"),
     ("quaternius-tree", "tree.glb"),
-    ("quaternius-casual", "casual.glb"),
-    ("quaternius-worker", "worker.glb"),
-    ("quaternius-farmer", "farmer.glb"),
-    ("quaternius-adventurer", "adv.glb"),
     ("quaternius-swat", "swat.glb"),
-    ("quaternius-assault-rifle", "rifle.glb"),
     // Forces armées (blender/militaires.py).
     ("rran81-caesar", "caesar.glb"),
     ("rran81-crotale-ng", "crotale-ng.glb"),
