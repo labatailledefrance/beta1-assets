@@ -19,6 +19,7 @@ from aires import emplacement_chasseur, emplacement_gros_porteur, zone_de_poser
 from conteneurs import abri_modulaire
 from defenses import barbeles, chevaux_de_frise, mur_de_sacs, tour
 from depots import depot_carburant, depot_munitions
+from incinerateur import incinerateur
 from largage import elingues, plateforme, plateforme_vide, voile, voile_affalee
 from toiles import filet, hopital, tente
 
@@ -44,6 +45,7 @@ MODELES = [
     ('abri-modulaire', abri_modulaire, (2048, 1280), 0.6),
     ('depot-carburant', depot_carburant, (2560, 1536), 0.6),
     ('depot-munitions', depot_munitions, (3072, 2048), 0.8),
+    ('incinerateur', incinerateur, (3072, 2048), 0.8),
 ]
 
 faits = []

@@ -28,8 +28,9 @@ const VERSION: &str = "rendus 1";
 const FAIT: &str = "FAIT";
 
 /// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 12] = [
+pub const SANS_SOURCES: [&str; 14] = [
     "a400m.py",
+    "civils.py",
     "constructions.py",
     "ctm.py",
     "eda-r.py",
@@ -41,6 +42,7 @@ pub const SANS_SOURCES: [&str; 12] = [
     "pha-mistral.py",
     "provisoires.py",
     "roulier.py",
+    "terrestres.py",
 ];
 
 /// Modules nommés par une ligne d'import Python (`from x import …`, `import x, y as z`).
@@ -193,15 +195,30 @@ mod tests {
                 "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" | "ferry.py" | "roulier.py" => {
                     &["navires.py", "formes.py", "nappes.py"]
                 }
+                "civils.py" => &[
+                    "nappes.py",
+                    "routiers.py",
+                    "voitures.py",
+                    "roulants.py",
+                    "formes.py",
+                    "colis.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "largage.py",
+                    "toiles.py",
+                ],
                 "constructions.py" => &[
                     "nappes.py",
                     "aires.py",
                     "conteneurs.py",
                     "defenses.py",
                     "depots.py",
+                    "incinerateur.py",
                     "largage.py",
                     "toiles.py",
                     "formes.py",
+                    "roulants.py",
+                    "colis.py",
                 ],
                 "munitions.py" => &["nappes.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
                 "objets.py" => &[
@@ -209,8 +226,26 @@ mod tests {
                     "bidons.py",
                     "colis.py",
                     "fils.py",
+                    "mobilier.py",
                     "piles.py",
+                    "stocks.py",
                     "formes.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "largage.py",
+                    "roulants.py",
+                    "depots.py",
+                    "toiles.py",
+                ],
+                "terrestres.py" => &[
+                    "nappes.py",
+                    "camions.py",
+                    "lru.py",
+                    "serval.py",
+                    "vbl.py",
+                    "roulants.py",
+                    "formes.py",
+                    "colis.py",
                     "conteneurs.py",
                     "defenses.py",
                     "largage.py",

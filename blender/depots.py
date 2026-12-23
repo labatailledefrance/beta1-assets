@@ -199,6 +199,32 @@ def citerne(n, x, y):
     barre((x - 1.7, y, z + 0.29), (x - 1.7, y, z + 0.34), 0.075, 'rouge', 8, r2=0.05, pas=(1, 2))
 
 
+def peindre_citerne(q, flou):
+    """Toile enduite : lés soudés, marquages du dessus, poussière. q : voir `citerne`."""
+    x, y, z = q.T
+    n = np.floor(z / 10 + 0.05)
+    z = z - 10 * n
+    t = Toile(len(q), CITERNE, flou)
+    p = np.stack([x + 13 * n, y, z], 1)
+    t.eclat(0.06 * bruit(p * 0.6, 731) + 0.05 * bruit(p * (1.0, 5.0, 3.0), 732) + 0.03 * bruit(p * 9.0, 733)
+            + 0.02 * bruit(p * 40.0, 734))
+    for a in np.arange(-3.4, 3.5, 1.36):                    # lés soudés
+        t.trait(x - a, CITERNE * 0.72, l=0.022, force=0.45)
+        t.trait(np.abs(x - a) - 0.03, CITERNE * 0.5, l=0.004, force=0.5)
+    dessus = z > 0.85
+    for k, nom in enumerate(('F-34', 'GAZOLE')):
+        ou = np.where(dessus & (n == k), 0.82 + 0.2 * bruit(p * 8.0, 735), 0.0)
+        ecrire(t, nom, 0.42, x, y, -1.05 if k == 0 else -1.2, -0.05, NOIR * 1.4, ou=ou)
+        ecrire(t, '20 M3 MAX', 0.16, x, y, -1.05 if k == 0 else -1.2, -0.42, NOIR * 1.4, ou=ou)
+    b = np.clip(bruit(p * 1.1, 736) + 0.4 * bruit(p * 4.0, 737) - 0.05, 0, 1) * np.where(dessus, 0.42, 0.2)
+    t.c += (np.array((118, 98, 70), np.float32) / 255 - t.c) * b[:, None].astype(np.float32)
+    d = np.hypot(x - 2.55, y)
+    t.eclat(-0.35 * np.clip(0.55 - d + 0.2 * bruit(p * 4.0, 738), 0, 0.5))       # égouttures à la bride
+    t.trait(np.where(np.abs(y) > 1.1, z - 0.47, 9.0), CITERNE * 0.6, l=0.03, force=0.5)
+    salir(t, z, p, 739, 0.3, 0.7)
+    return t.c
+
+
 def vanne(c, axe=(1, 0, 0)):
     """Vanne à volant sur un tuyau d'axe `axe`."""
     c, d = np.asarray(c, float), np.asarray(axe, float)
@@ -335,30 +361,6 @@ def depot_carburant():
     flexible(courbe([(6.75, 1.45, 0.52), (6.65, 1.7, 0.2), (6.6, 2.05, 0.12), (6.5, 2.2, 0.2)], 8), 0.007, 'jaune', 4,
              lisse=True)
 
-    def citerne_(q, flou):
-        x, y, z = q.T
-        n = np.floor(z / 10 + 0.05)
-        z = z - 10 * n
-        t = Toile(len(q), CITERNE, flou)
-        p = np.stack([x + 13 * n, y, z], 1)
-        t.eclat(0.06 * bruit(p * 0.6, 731) + 0.05 * bruit(p * (1.0, 5.0, 3.0), 732) + 0.03 * bruit(p * 9.0, 733)
-                + 0.02 * bruit(p * 40.0, 734))
-        for a in np.arange(-3.4, 3.5, 1.36):                    # lés soudés
-            t.trait(x - a, CITERNE * 0.72, l=0.022, force=0.45)
-            t.trait(np.abs(x - a) - 0.03, CITERNE * 0.5, l=0.004, force=0.5)
-        dessus = z > 0.85
-        for k, nom in enumerate(('F-34', 'GAZOLE')):
-            ou = np.where(dessus & (n == k), 0.82 + 0.2 * bruit(p * 8.0, 735), 0.0)
-            ecrire(t, nom, 0.42, x, y, -1.05 if k == 0 else -1.2, -0.05, NOIR * 1.4, ou=ou)
-            ecrire(t, '20 M3 MAX', 0.16, x, y, -1.05 if k == 0 else -1.2, -0.42, NOIR * 1.4, ou=ou)
-        b = np.clip(bruit(p * 1.1, 736) + 0.4 * bruit(p * 4.0, 737) - 0.05, 0, 1) * np.where(dessus, 0.42, 0.2)
-        t.c += (np.array((118, 98, 70), np.float32) / 255 - t.c) * b[:, None].astype(np.float32)
-        d = np.hypot(x - 2.55, y)
-        t.eclat(-0.35 * np.clip(0.55 - d + 0.2 * bruit(p * 4.0, 738), 0, 0.5))       # égouttures à la bride
-        t.trait(np.where(np.abs(y) > 1.1, z - 0.47, 9.0), CITERNE * 0.6, l=0.03, force=0.5)
-        salir(t, z, p, 739, 0.3, 0.7)
-        return t.c
-
     def doublure(q, flou):
         x, y, z = q.T
         p = np.stack([x, y, 0 * x], 1)
@@ -454,7 +456,7 @@ def depot_carburant():
         t.eclat(0.1 * bruit(q * 30.0, 795))
         return t.c
 
-    return {'citerne': citerne_, 'doublure': doublure, 'terre': terre, 'tapis': tapis, 'capot': capot,
+    return {'citerne': peindre_citerne, 'doublure': doublure, 'terre': terre, 'tapis': tapis, 'capot': capot,
             'tableau': tableau, 'filtre': filtre_, 'touret': touret_, 'fut': fut, 'cadran': cadran, 'sac': peindre_sac,
             'panneau-feu': peindre_panneau((('DEFENSE DE FUMER', 0.04, 0.12, 0.2), ('ARRET MOTEUR', 0.04, 0.17, 0.11)),
                                            interdit=True),

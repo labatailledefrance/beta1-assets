@@ -476,9 +476,9 @@ def maillage(nom, nappes, saut, places, densite, origine=(0, 0, 0)):
     return o
 
 
-def occlusion(places, densite, distance, sol=False):
+def occlusion(places, densite, distance, sol=False, solidaire=False):
     """Occlusion ambiante de l'atlas, cuite par Cycles à demi-définition ; `sol` : le modèle est
-    posé par terre, qui l'ombre aussi."""
+    posé par terre, qui l'ombre aussi ; `solidaire` : ses pièces mobiles et sa caisse s'ombrent entre elles."""
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -498,7 +498,7 @@ def occlusion(places, densite, distance, sol=False):
         bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.004))
     # Un groupe à la fois : l'hélice, qui tourne, n'ombre pas la nacelle.
     for corps in (True, False):
-        choix = [x for x in NAPPES if (x.piece == 0) == corps and not x.loin]
+        choix = [x for x in NAPPES if (solidaire or x.piece == 0) == corps and not x.loin]
         if not choix:
             continue
         cible = maillage('cible', [x for x in choix if x.premiere], None, places, densite)
@@ -572,12 +572,13 @@ def niveau(o):
             + inverse.reshape(-1).astype('<u2').tobytes()), n
 
 
-def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False):
+def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False, mobiles=()):
     """Range, peint, cuit et rend les nappes : le modèle, dans le format de militaires.py.
 
     `repere` : (sens de X, x et z de l'origine) ; `peintres` : sorte -> fonction (points, flou) ->
     couleurs ; `rotors` : pivots, dans le repère de construction, des pièces 1 et suivantes ;
-    `ombre` : portée de l'occlusion ambiante (m) ; `sol` : posé par terre."""
+    `ombre` : portée de l'occlusion ambiante (m) ; `sol` : posé par terre ; `mobiles` : (rôle, axe, pièce
+    parente, pivot) des pièces 1 et suivantes, à la place des rotors : tourelle, canon."""
     REPERE[:] = repere
     places, densite = ranger()
     print('ATLAS', len(PLANS), 'plans,', round(densite, 1), 'texels par mètre')
@@ -588,16 +589,17 @@ def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False):
         m = S == k
         if m.any():
             C[m] = peintres[sorte](Q[m].astype(np.float64), flou)
-    ao = np.clip(occlusion(places, densite, ombre, sol), 0, 1)
+    ao = np.clip(occlusion(places, densite, ombre, sol, bool(mobiles)), 0, 1)
     C *= (0.42 + 0.58 * ao ** 1.15)[..., None]
     jpeg = en_jpeg(etaler(C, S != 255, MARGE))
-    pieces = [(CAISSE, 2, (0.0, 0.0, 0.0))]
-    pieces += [(ROTOR, 0, vers_modele(np.array(p, float))) for p in rotors]
+    pieces = [(CAISSE, 2, AUCUN, (0.0, 0.0, 0.0))]
+    pieces += [(ROTOR, 0, 0, vers_modele(np.array(p, float))) for p in rotors]
+    pieces += [(role, axe, parent, vers_modele(np.array(p, float))) for role, axe, parent, p in mobiles]
     corps = bytearray(struct.pack('<B', len(pieces)))
     totaux = [0, 0]
     tous = []
-    for k, (role, axe, pivot) in enumerate(pieces):
-        corps += struct.pack('<BBB3f', role, axe, 0 if k else AUCUN, *pivot)
+    for k, (role, axe, parent, pivot) in enumerate(pieces):
+        corps += struct.pack('<BBB3f', role, axe, parent, *pivot)
         for loin in (0, 1):
             dessinees = [x for x in NAPPES if x.piece == k and not x.atelier]
             o = maillage(f'p{k}-{loin}', dessinees, loin, places, densite)
@@ -622,6 +624,7 @@ def ecrire_modeles(chemin, sortie, modeles):
     print(chemin, len(contenu), 'octets')
 
 
-def modele(nom, genre, repere, peintres, sortie, rotors=(), ombre=2.5):
+def modele(nom, genre, repere, peintres, sortie, rotors=(), ombre=2.5, sol=False, mobiles=()):
     """Un modèle dans son fichier, `<sortie>/vehicules/<nom>.p24v` (paramètres : `assembler`)."""
-    ecrire_modeles(f'vehicules/{nom}.p24v', sortie, [assembler(nom, genre, repere, peintres, rotors, ombre)])
+    ecrire_modeles(f'vehicules/{nom}.p24v', sortie, [assembler(nom, genre, repere, peintres, rotors, ombre,
+                                                                    sol, mobiles)])
