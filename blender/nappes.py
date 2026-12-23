@@ -13,6 +13,7 @@
 # Sortie : modeles/vehicules/<nom>.p24v, ou un fichier de plusieurs modèles, format de
 # militaires.py ; mètres, +X avant, +Y gauche, +Z haut.
 import bpy, os, struct, math, tempfile
+from contextlib import contextmanager
 import numpy as np
 
 VERSION = 2
@@ -50,11 +51,13 @@ class Nappe:
         self.P, self.uv, self.plan, self.sorte, self.sens, self.pas = P, uv, plan, sorte, sens, pas
         self.q = P if q is None else q
         self.premiere, self.piece, self.trous, self.loin, self.lisse = premiere, piece, trous, loin, lisse
+        self.atelier = ATELIER
 
 
 NAPPES = []
 PLANS = {}      # nom -> [u0, v0, largeur, hauteur, densité]
 SORTES = []     # numéro -> nom de la sorte de surface, pour la peinture
+ATELIER = False # les nappes ajoutées ne sont pas dessinées (voir `atelier`)
 
 
 def vider():
@@ -62,6 +65,18 @@ def vider():
     NAPPES.clear()
     PLANS.clear()
     SORTES.clear()
+
+
+@contextmanager
+def atelier():
+    """Les nappes ajoutées ici ne sont pas dessinées : elles réservent leur plan et en donnent l'occlusion.
+    Pour un objet répété en pile, cuit seul et à l'écart : sa première copie est souvent la plus enfouie."""
+    global ATELIER
+    ATELIER = True
+    try:
+        yield
+    finally:
+        ATELIER = False
 
 
 def atlas(largeur, hauteur, densite=200.0, soudure=2000.0):
@@ -584,7 +599,8 @@ def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False):
     for k, (role, axe, pivot) in enumerate(pieces):
         corps += struct.pack('<BBB3f', role, axe, 0 if k else AUCUN, *pivot)
         for loin in (0, 1):
-            o = maillage(f'p{k}-{loin}', [x for x in NAPPES if x.piece == k], loin, places, densite)
+            dessinees = [x for x in NAPPES if x.piece == k and not x.atelier]
+            o = maillage(f'p{k}-{loin}', dessinees, loin, places, densite)
             b, n = niveau(o)
             corps += b
             totaux[loin] += n
