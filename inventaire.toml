@@ -25,7 +25,8 @@
 #   constructions                            modeles/constructions.p24v,
 #                                            modeles/constructions-projet.p24v,
 #                                            modeles/constructions-provisoires.p24v
-#   objets (cargaison, mobilier urbain)      modeles/objets-provisoires.p24v
+#   objets (cargaison, mobilier urbain)      modeles/objets-projet.p24v,
+#                                            modeles/objets-provisoires.p24v
 #   armes (armes et outils portés)           modeles/armes-provisoires.p24v
 #   epaves                                   modeles/epaves-provisoires.p24v
 #   arbres (essences, état brûlé compris)    modeles/arbres.p24a
@@ -236,9 +237,13 @@ modeles = [
   { id = "voile-largage-affalee", titre = "Voile ronde de la plateforme, affalée au sol", categorie = "constructions", priorite = 1, etat = "integre" },
   { id = "elingues-largage", titre = "Élingues de la plateforme, en vol", categorie = "constructions", priorite = 1, etat = "integre" },
   # Cargaison et objets.
-  { id = "caisse-munitions", titre = "Caisse de munitions", categorie = "objets", priorite = 2, etat = "provisoire" },
-  { id = "palette", titre = "Palette vide", categorie = "objets", priorite = 2, etat = "provisoire" },
-  { id = "palette-chargee", titre = "Palette chargée", categorie = "objets", priorite = 2, etat = "provisoire" },
+  { id = "caisse-munitions", titre = "Caisse de munitions", categorie = "objets", priorite = 2, etat = "integre" },
+  { id = "caisse-munitions-ouverte", titre = "Caisse de munitions ouverte", categorie = "objets", priorite = 2, etat = "integre" },
+  { id = "boite-munitions", titre = "Boîte métallique de cartouches", categorie = "objets", priorite = 2, etat = "integre" },
+  { id = "palette", titre = "Palette vide", categorie = "objets", priorite = 2, etat = "integre" },
+  { id = "palette-chargee", titre = "Palette de caisses de munitions", categorie = "objets", priorite = 2, etat = "integre" },
+  { id = "palette-vivres", titre = "Palette de rations", categorie = "objets", priorite = 2, etat = "integre" },
+  { id = "palette-obus", titre = "Palette d'obus de 155 mm", categorie = "objets", priorite = 2, etat = "integre" },
   { id = "fut", titre = "Fût", categorie = "objets", priorite = 1, etat = "provisoire" },
   { id = "jerrican", titre = "Jerrican", categorie = "objets", priorite = 1, etat = "provisoire" },
   { id = "citerne-souple", titre = "Citerne souple", categorie = "objets", priorite = 3, etat = "provisoire" },
