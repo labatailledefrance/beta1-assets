@@ -192,7 +192,34 @@ def reservoir(x0, x1, y, z, l, h, sorte='chassis'):
         tuyau([(x, y + a * 1.03, z + b * 1.03) for a, b in C + C[:1]], 0.010, 'galva', 4, plan='tube-galva')
 
 
-def chassis():
+def garde_boue(x, a0, a1):
+    """Arcs de tôle des deux roues de l'essieu `x`, de l'angle `a0` (vers l'avant) à `a1`."""
+    r = 0.745
+    for s in (1, -1):
+        A = [np.array([(x + k * math.cos(b), s * y, R + 0.05 + k * math.sin(b)) for y, k in ((0.80, r), (1.21, r), (1.235, r - 0.03), (1.235, r - 0.075),
+                                                                                     (1.215, r - 0.03), (0.80, r - 0.02), (0.80, r))])
+             for b in np.radians(np.linspace(a0, a1, 11))]
+        peau(A, 'garde-boue', 'chassis', (2, 3))
+
+
+def arriere(x, essieu):
+    """Bout du châssis en `x` : traverse, feux, plaque, bandes de signalisation, bavettes derrière l'`essieu`."""
+    pave(repere(), x, x + 0.12, -1.22, 1.22, 0.66, 0.84, 'plastique', 'plastique', 'plastique', plan='traverse-ar', pas=(1, 1))
+    f = face((x - 0.002, 0.0, 0.75), (0, -1, 0), (0, 0, 1))
+    plaque(f, cadre(-0.62, 0.62, -0.075, -0.035), 0.003, 'jaune', plan='jaune-ar', c=0.001, pas=(2, 1))
+    immatriculation(lambda p: f(np.asarray(p, float) + (0.0, 0.03, 0.0)), 0.055, 0.24)
+    for s in (1, -1):
+        for u, c in ((1.13, 'feu-orange'), (1.02, 'feu-rouge'), (0.91, 'feu-rouge')):
+            plaque(lambda p, u=u: f(np.asarray(p, float) + (s * u, 0.0, 0)), cadre(-0.045, 0.045, -0.055, 0.055, 0.012), 0.03, 'plastique', c, plan='bloc-' + c,
+                   local=0, c=0.004)
+        g = face((x + 0.06, s * 0.92, 0.98), (0, -1, 0), (0, 0, 1))
+        plaque(g, cadre(-0.28, 0.28, -0.11, 0.11), 0.012, 'plastique', 'chevron', plan='chevron', local=0, pas=(2, 1), c=0.002)
+        h = face((essieu - 0.80, s * YR, 0.98), (0, -1, 0), (0.12, 0, 1))
+        for k in (1, -1):
+            plaque(lambda p, k=k: h(np.asarray(p, float) * (k, 1, k)), cadre(-0.22, 0.22, -0.62, 0.0), 0.012, 'plastique', plan='bavette', pas=(2, 1))
+
+
+def chassis(rouleaux=True):
     for s in (1, -1):                           # longerons en U
         pave(repere(), -4.72, 4.50, s * 0.42 - 0.045, s * 0.42 + 0.045, 0.93, 1.22, 'chassis', 'chassis', 'chassis', plan='longeron', pas=(1, 1))
     for x in (-4.66, -2.65, -0.9, 0.5, 2.2):
@@ -204,14 +231,8 @@ def chassis():
         tourne((x, -0.18, R), (0, 1, 0), [(0, 0.0), (0, 0.12), (0.10, 0.21), (0.26, 0.21), (0.36, 0.12), (0.36, 0.0)], 'essieu', 10, 'carter')
         for s in (1, -1):                       # lames de ressort
             tuyau([(x + u, s * 0.52, 0.80 + 0.14 * (abs(u) / 0.62) ** 2) for u in (-0.62, -0.3, 0, 0.3, 0.62)], 0.045, 'essieu', 6, plan='lames')
-    # Garde-boue : arcs de tôle verte.
     for x, a0, a1 in ((AV[1], 2, 178), (AR[0], 8, 176), (AR[1], 4, 172)):
-        for s in (1, -1):
-            t = np.radians(np.linspace(a0, a1, 11))
-            r = 0.745
-            A = [np.array([(x + k * math.cos(b), s * y, R + 0.05 + k * math.sin(b)) for y, k in ((0.80, r), (1.21, r), (1.235, r - 0.03), (1.235, r - 0.075),
-                                                                                         (1.215, r - 0.03), (0.80, r - 0.02), (0.80, r))]) for b in t]
-            peau(A, 'garde-boue', 'chassis', (2, 3))
+        garde_boue(x, a0, a1)
     for s in (1, -1):
         reservoir(-0.95, 0.55, s * 0.86, 0.90, 0.56, 0.50)
         tourne((0.30, s * 0.86, 1.15), (0, 0, 1), [(0, 0.0), (0, 0.06), (0.04, 0.06), (0.04, 0.0)], 'plastique', 10, 'bouchon')
@@ -227,21 +248,8 @@ def chassis():
     tuyau([(2.18, -1.02, 1.15), (2.18, -1.02, 2.55), (2.12, -1.02, 2.72), (2.00, -1.06, 2.80)], 0.065, 'echappement', 9, plan='echappement', pas=(1, 2))
     tourne((2.15, 0.98, 1.60), (0, 0, 1), [(0, 0.0), (0, 0.17), (0.85, 0.17), (0.88, 0.13), (0.93, 0.13), (0.95, 0.19), (1.08, 0.19), (1.12, 0.12), (1.12, 0.0)],
            'plastique', 14, 'filtre', (3, 3))
-    # Arrière : traverse, feux, bandes de signalisation, bavettes, treuil.
-    pave(repere(), -4.86, -4.74, -1.22, 1.22, 0.66, 0.84, 'plastique', 'plastique', 'plastique', plan='traverse-ar', pas=(1, 1))
-    f = face((-4.862, 0.0, 0.75), (0, -1, 0), (0, 0, 1))
-    plaque(f, cadre(-0.62, 0.62, -0.075, -0.035), 0.003, 'jaune', plan='jaune-ar', c=0.001, pas=(2, 1))
-    immatriculation(lambda p: f(np.asarray(p, float) + (0.0, 0.03, 0.0)), 0.055, 0.24)
-    for s in (1, -1):
-        for u, c in ((1.13, 'feu-orange'), (1.02, 'feu-rouge'), (0.91, 'feu-rouge')):
-            plaque(lambda p, u=u: f(np.asarray(p, float) + (s * u, 0.0, 0)), cadre(-0.045, 0.045, -0.055, 0.055, 0.012), 0.03, 'plastique', c, plan='bloc-' + c,
-                   local=0, c=0.004)
-        g = face((-4.80, s * 0.92, 0.98), (0, -1, 0), (0, 0, 1))
-        plaque(g, cadre(-0.28, 0.28, -0.11, 0.11), 0.012, 'plastique', 'chevron', plan='chevron', local=0, pas=(2, 1), c=0.002)
-        h = face((-4.15, s * YR, 0.98), (0, -1, 0), (0.12, 0, 1))
-        for k in (1, -1):
-            plaque(lambda p, k=k: h(np.asarray(p, float) * (k, 1, k)), cadre(-0.22, 0.22, -0.62, 0.0), 0.012, 'plastique', plan='bavette', pas=(2, 1))
-        # Rouleaux de guidage du plateau.
+    arriere(-4.86, AR[1])
+    for s in (1, -1) if rouleaux else ():       # rouleaux de guidage du plateau
         tourne((-4.60, s * 0.62 - 0.14, 1.30), (0, 1, 0), [(0, 0.0), (0, 0.10), (0.03, 0.12), (0.05, 0.075), (0.23, 0.075), (0.25, 0.12), (0.28, 0.10), (0.28, 0.0)],
                'plastique', 14, 'rouleau', (1, 2))
 
@@ -352,17 +360,23 @@ def tactique(q, flou):
     return t.c
 
 
+def peintres(graine, numero):
+    """Peintres de la cabine et du châssis, communs aux porteurs du programme."""
+    c = peindre_caisse(CAMO, graine, details, boue=(0.6, 1.5))
+    P = communs(CAMO, 2500, R, L, RJ, numero, jante=NOIR * 1.9, boulons=10, rb=0.17, trous=0, rm=0.13)
+    P.update({'caisse': c, 'toit': c, 'chassis': peindre_caisse(VERT_CE * 0.92, 2531, boue=(0.7, 1.6)),
+              'chevron': peindre_chevron, 'tactique': tactique, 'jaune': gris(JAUNE * 0.95, 2534, 1.6), 'pastille': pastille('38', 0.075),
+              'optique': peindre_optique(0.075), 'ouie': gris(NOIR * 0.85, 2536, 2.0), 'antiderapant': gris(NOIR * 1.3, 2537, 3.0),
+              'echappement': gris(ROUILLE * 0.6, 2538, 3.0)})
+    return P
+
+
 def pplog():
     chassis(); cabine(); pare_brise(); nez()
     mobiles = tourelleau()
     bras(); plateau()
     antenne((2.50, 1.02, 2.90), 1.9)
-    vert = lambda k, g: gris(VERT_CE * k, g, 1.8)
-    c = peindre_caisse(CAMO, 2501, details, boue=(0.6, 1.5))
-    P = communs(CAMO, 2500, R, L, RJ, '6133 0064', jante=NOIR * 1.9, boulons=10, rb=0.17, trous=0, rm=0.13)
-    P.update({'caisse': c, 'toit': c, 'chassis': peindre_caisse(VERT_CE * 0.92, 2531, boue=(0.7, 1.6)), 'portique': gris(NOIR * 1.5, 2532, 2.0),
-              'plateau': peindre_caisse(CAMO_PLATEAU, 2533, boue=(0.9, 1.7)), 'plancher': peindre_plancher, 'chevron': peindre_chevron, 'tactique': tactique,
-              'jaune': gris(JAUNE * 0.95, 2534, 1.6), 'jaune-crochet': gris(VERT_CE * 1.05, 2535, 1.6), 'pastille': pastille('38', 0.075),
-              'optique': peindre_optique(0.075), 'ouie': gris(NOIR * 0.85, 2536, 2.0), 'antiderapant': gris(NOIR * 1.3, 2537, 3.0),
-              'echappement': gris(ROUILLE * 0.6, 2538, 3.0)})
+    P = peintres(2501, '6133 0064')
+    P.update({'portique': gris(NOIR * 1.5, 2532, 2.0), 'plateau': peindre_caisse(CAMO_PLATEAU, 2533, boue=(0.9, 1.7)), 'plancher': peindre_plancher,
+              'jaune-crochet': gris(VERT_CE * 1.05, 2535, 1.6)})
     return P, mobiles

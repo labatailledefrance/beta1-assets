@@ -261,20 +261,6 @@ def vitrage(verts, x0, x1, z0, m=1):
 # Constructions (emprise du catalogue, mod `base`, constructions/*.toml).
 
 
-def croix_rouge(bm, x, y, z, cote, normale):
-    """Croix rouge sur fond blanc, carré de `cote` centré en (x, y, z), posé à
-    plat (normale 'Z') ou sur un flanc tourné vers -Y (normale '-Y')."""
-    b, e = cote * 0.75 / 2, cote * 0.25 / 2
-    if normale == 'Z':
-        boite(bm, x - cote / 2, x + cote / 2, y - cote / 2, y + cote / 2, z, z + 0.01, m=2)
-        boite(bm, x - b, x + b, y - e, y + e, z + 0.01, z + 0.02, m=3)
-        boite(bm, x - e, x + e, y - b, y + b, z + 0.01, z + 0.02, m=3)
-    else:
-        boite(bm, x - cote / 2, x + cote / 2, y - 0.03, y, z - cote / 2, z + cote / 2, m=2)
-        boite(bm, x - b, x + b, y - 0.04, y - 0.03, z - e, z + e, m=3)
-        boite(bm, x - e, x + e, y - 0.04, y - 0.03, z - b, z + b, m=3)
-
-
 # ---------------------------------------------------------------------------
 # Gabarits : volumes simples paramétrés par les dimensions publiques (à
 # vérifier), dont sortent la plupart des provisoires. Matériau 0 : le damier ;
@@ -303,26 +289,6 @@ def blinde(bm, pres, L, l, h, n, rayon, nez=0.2):
     vitrage(c, L / 2 - L * nez, L / 2 + 0.01, h - L * nez * 0.5)
     roues(bm, essieux(-L / 2 + rayon * 1.4, L / 2 - rayon * 1.7, n), l - 0.45, rayon, 0.42, pres)
     return c
-
-
-def tourelleau(bm, x, z, pres, canon=1.0, y=0.0):
-    """Tourelleau téléopéré et sa mitrailleuse, posé en z."""
-    c = 12 if pres else 8
-    cylindre(bm, x, y, z, z + 0.15, 0.4, c)
-    boite(bm, x - 0.3, x + 0.25, y - 0.25, y + 0.25, z + 0.15, z + 0.45, arrondi=0.03 if pres else 0.0)
-    boite(bm, x + 0.1, x + 0.1 + canon, y - 0.035, y + 0.035, z + 0.27, z + 0.34, m=1)
-
-
-def mat(bm, x, y, z, h, pres, tete=0.25, m=0):
-    """Mât télescopique et sa tête (radar, caméra, antenne)."""
-    cylindre(bm, x, y, z, z + h, 0.06, 8 if pres else 6, m=1)
-    boite(bm, x - tete, x + tete, y - tete, y + tete, z + h, z + h + tete * 1.2, m=m,
-          arrondi=0.02 if pres else 0.0)
-
-
-def antennes(bm, points, z, h, pres):
-    for x, y in points:
-        cylindre(bm, x, y, z, z + h, 0.015, 6 if pres else 4, m=1)
 
 
 def caisson(bm, x0, x1, y0, y1, z0, z1, site=0.0, m=0, pivot=None):
@@ -364,23 +330,12 @@ def plateau(bm, x0, x1, l, z, ridelle=0.5, m=0):
     boite(bm, x0, x0 + 0.06, -l / 2, l / 2, z + 0.12, z + ridelle, m=m)
 
 
-def bache(bm, x0, x1, l, z, h, m=0):
-    """Caisse bâchée : parois, toit arrondi."""
-    a = l / 2
-    loft(bm, [(x0, a, a, z, z + h * 0.75), (x1, a, a, z, z + h * 0.75)], m=m)
-    loft(bm, [(x0, a, a * 0.55, z + h * 0.75, z + h), (x1, a, a * 0.55, z + h * 0.75, z + h)], m=m)
-
-
 def citerne(bm, x0, x1, r, z, pres, m=0, ry=None):
     """Citerne d'axe X, posée en z (section elliptique si ry)."""
     c = 16 if pres else 10
     ry = ry or r
     fuseau(bm, [(x1, ry * 0.8, r * 0.8, z + r), (x1 - 0.25, ry, r, z + r), (x0 + 0.25, ry, r, z + r),
                 (x0, ry * 0.8, r * 0.8, z + r)], c, m=m)
-
-
-def gyrophares(bm, x, z, l, m=2):
-    boite(bm, x - 0.12, x + 0.12, -l * 0.35, l * 0.35, z, z + 0.1, m=m)
 
 
 def epave(construire, affaisse=0.18, roulis=4.0):
@@ -420,58 +375,6 @@ def moto_(bm, pres, L, h, scooter=False):
 # --- Véhicules terrestres -------------------------------------------------------
 
 
-def griffon(bm, pres, variante):
-    """Griffon (VBMR) : 7,8 m de long, 2,55 m de large, 3,3 m de haut ; 6 × 6."""
-    blinde(bm, pres, 7.8, 2.55, 2.85, 3, 0.6, nez=0.18)
-    if variante == 'vss':
-        # Sanitaire : caisse rehaussée à l'arrière, croix rouges.
-        boite(bm, -3.9, 0.4, -1.1, 1.1, 2.85, 3.2, arrondi=0.04 if pres else 0.0)
-        croix_rouge(bm, -1.7, 0.0, 3.2, 1.1, 'Z')
-        croix_rouge(bm, -1.7, -1.28, 2.0, 0.9, '-Y')
-    else:
-        # Génie : tourelleau, lame de déblaiement repliée à l'avant, outils sur le toit.
-        tourelleau(bm, 0.3, 2.85, pres)
-        caisson(bm, 3.9, 4.15, -1.25, 1.25, 0.3, 1.2)
-        boite(bm, -3.5, -0.5, -1.0, 1.0, 2.85, 3.05)
-
-
-def vbci_vpc(bm, pres):
-    """VBCI VPC : 7,6 × 2,98 × 3,0 m ; 8 × 8, sans tourelle, mât et antennes."""
-    blinde(bm, pres, 7.6, 2.98, 2.3, 4, 0.6, nez=0.2)
-    boite(bm, -3.6, 1.0, -1.2, 1.2, 2.3, 2.6, arrondi=0.04 if pres else 0.0)
-    tourelleau(bm, 0.0, 2.6, pres, canon=0.8)
-    antennes(bm, [(-3.4, 1.2), (-3.4, -1.2), (-2.5, 1.2)], 2.6, 2.2, pres)
-    mat(bm, -2.0, 0.0, 2.6, 1.0, pres, tete=0.2)
-
-
-def caesar_mk2(bm, pres):
-    """CAESAR Mk II : 10,0 × 2,55 × 3,7 m (à vérifier) ; 6 × 6 à cabine blindée,
-    canon de 155 mm en route vers l'avant, bêche à l'arrière."""
-    z, xc = camion(bm, pres, 10.0, 2.55, 3.0, 3, 0.62, cab=2.6)
-    boite(bm, -4.6, xc, -1.15, 1.15, z, z + 0.8)
-    caisson(bm, -5.0, -4.6, -1.0, 1.0, 0.3, 1.6, site=-25, pivot=(-4.6, 0.0, 1.6))
-    cylindre(bm, -2.4, 0.0, z + 0.8, z + 1.3, 0.6, 12 if pres else 8)
-    fuseau(bm, [(5.4, 0.1, 0.1, 3.05), (-2.6, 0.12, 0.12, 3.05)], 10 if pres else 6, m=1)
-    boite(bm, -3.2, -1.6, -0.45, 0.45, 2.7, 3.35)
-
-
-def camion_bache(bm, pres, L, l, h_cab, h, n, rayon):
-    z, xc = camion(bm, pres, L, l, h_cab, n, rayon)
-    bache(bm, -L / 2, xc - 0.1, l, z, h - z)
-
-
-def camion_plateau(bm, pres, L, l, h_cab, n, rayon, crochet=False):
-    z, xc = camion(bm, pres, L, l, h_cab, n, rayon)
-    plateau(bm, -L / 2, xc - 0.1, l, z)
-    if crochet:
-        caisson(bm, xc - 1.0, xc - 0.6, -0.3, 0.3, z, z + 1.4, site=-15, pivot=(xc - 0.6, 0.0, z))
-
-
-def camion_citerne_(bm, pres, L, l, h_cab, n, rayon, r):
-    z, xc = camion(bm, pres, L, l, h_cab, n, rayon)
-    citerne(bm, -L / 2 + 0.1, xc - 0.2, r, z, pres)
-
-
 def fardier(bm, pres):
     """Fardier : 2,6 × 1,5 × 1,2 m, petit porteur 4 × 4 à plateau."""
     roues(bm, (-0.85, 0.85), 1.3, 0.33, 0.25, pres)
@@ -497,32 +400,6 @@ def dcl(bm, pres):
     caisson(bm, 4.3, 4.8, -1.8, 1.8, 0.0, 1.2)
     poutre(bm, (-2.5, 0.6, 2.9), (3.2, 0.6, 3.2), 0.35)
     boite(bm, 1.0, 2.6, -1.2, -0.2, 2.3, 2.8, m=1)
-
-
-def depanneur_roues(bm, pres):
-    """Dépanneur à roues : 9,8 × 2,55 × 3,6 m ; 6 × 6, grue arrière repliée."""
-    z, xc = camion(bm, pres, 9.8, 2.55, 3.4, 3, 0.6)
-    boite(bm, -4.9, xc - 0.1, -1.15, 1.15, z, z + 0.9)
-    poutre(bm, (-4.2, 0.0, z + 0.9), (xc - 0.4, 0.0, 3.5), 0.35)
-    caisson(bm, -5.1, -4.9, -0.8, 0.8, 0.4, 1.4)
-
-
-def porte_char(bm, pres):
-    """Tracteur porte-char et sa semi-remorque : 20 × 3,0 × 3,6 m, à vide."""
-    # Tracteur (avant) : 7,5 m.
-    a = 0.04 if pres else 0.0
-    c = loft(bm, [(7.4, 1.27, 1.27, 0.95, 3.6), (9.4, 1.27, 1.22, 0.95, 3.6), (10.0, 1.25, 1.2, 0.95, 2.4)])
-    vitrage(c, 9.4, 10.01, 2.7)
-    boite(bm, 2.5, 10.0, -0.9, 0.9, 0.95, 1.35, m=1)
-    roues(bm, (3.3, 4.8, 6.3, 9.0), 2.1, 0.6, 0.5, pres)
-    # Semi-remorque : col de cygne, plateau surbaissé, rampes.
-    boite(bm, 2.2, 5.0, -1.5, 1.5, 1.35, 1.75, arrondi=a)
-    boite(bm, -10.0, 2.2, -1.5, 1.5, 0.75, 1.05, arrondi=a)
-    for y in (-1.0, 1.0):
-        caisson(bm, -10.6, -10.0, y - 0.35, y + 0.35, 0.75, 0.9, site=-30, pivot=(-10.0, 0.0, 0.9))
-    roues(bm, (-8.8, -7.6, -6.4, -5.2), 2.6, 0.45, 0.6, pres)
-    for x in range(-10, 3, 2):
-        boite(bm, x, x + 0.05, -1.5, 1.5, 1.05, 1.1, m=1)
 
 
 def ebg(bm, pres):
@@ -630,30 +507,6 @@ def rame(bm, pres):
     for x in range(-12, 10, 2):
         boite(bm, x, x + 1.4, -1.46, 1.46, 2.2, 3.0, m=1)
     poutre(bm, (-6.0, 0.0, 3.9), (-4.8, 0.0, 4.5), 0.06, m=1)
-
-
-def centaure(bm, pres):
-    """Centaure (gendarmerie) : 6,3 × 2,55 × 2,9 m ; blindé 4 × 4, lame à l'avant."""
-    blinde(bm, pres, 6.3, 2.55, 2.7, 2, 0.6, nez=0.2)
-    caisson(bm, 3.15, 3.4, -1.3, 1.3, 0.3, 1.1)
-    gyrophares(bm, 0.0, 2.7, 2.55)
-
-
-def pompiers(bm, pres, genre):
-    """Fourgon-pompe (7,6 m), camion-citerne feux de forêts (7,0 m), échelle (10,5 m)."""
-    if genre == 'fpt':
-        z, xc = camion(bm, pres, 7.6, 2.5, 3.0, 2, 0.5, cab=2.6)
-        boite(bm, -3.8, xc - 0.1, -1.25, 1.25, z, 3.2)
-    elif genre == 'ccf':
-        z, xc = camion(bm, pres, 7.0, 2.5, 3.1, 2, 0.55, cab=2.3)
-        boite(bm, -3.5, xc - 0.1, -1.2, 1.2, z, 2.9)
-        citerne(bm, -3.3, xc - 0.4, 0.5, 2.0, pres)
-    else:
-        z, xc = camion(bm, pres, 10.5, 2.5, 3.1, 3, 0.55, cab=2.5)
-        boite(bm, -5.2, xc - 0.1, -1.25, 1.25, z, 2.5)
-        cylindre(bm, -3.6, 0.0, 2.5, 2.9, 0.8, 12 if pres else 8)
-        caisson(bm, -4.2, 5.0, -0.5, 0.5, 2.9, 3.3, m=1)
-    gyrophares(bm, 7.6 / 2 - 1.0 if genre == 'fpt' else 2.6, 3.1, 2.5)
 
 
 def tracteur_agricole(bm, pres):
@@ -1287,24 +1140,10 @@ ARMES = 'armes-provisoires.p24v'
 EPAVES = 'epaves-provisoires.p24v'
 MODELES = [
     # Véhicules terrestres.
-    ('vbmr-griffon-vss', TERRESTRE, VEHICULES, lambda bm, p: griffon(bm, p, 'vss'), 0.3,
-     [('damier', OLIVE), ('unie', NOIR), ('unie', BLANC), ('unie', ROUGE)]),
-    ('vbmr-griffon-genie', TERRESTRE, VEHICULES, lambda bm, p: griffon(bm, p, 'genie'), 0.3,
-     [('damier', OLIVE), ('unie', NOIR)]),
-    ('vbci-vpc', TERRESTRE, VEHICULES, vbci_vpc, 0.3, [('damier', OLIVE), ('unie', NOIR)]),
-    ('caesar-mk2', TERRESTRE, VEHICULES, caesar_mk2, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
-    ('ppt', TERRESTRE, VEHICULES, lambda bm, p: camion_plateau(bm, p, 9.8, 2.55, 3.4, 3, 0.6), 0.4,
-     [('damier', OLIVE), ('unie', NOIR)]),
-    ('trm-10000', TERRESTRE, VEHICULES, lambda bm, p: camion_bache(bm, p, 9.4, 2.48, 3.0, 3.35, 3, 0.55), 0.4,
-     [('damier', OLIVE), ('unie', NOIR)]),
-    ('camion-citerne', TERRESTRE, VEHICULES, lambda bm, p: camion_citerne_(bm, p, 9.0, 2.5, 3.1, 3, 0.55, 0.95), 0.4,
-     [('damier', OLIVE), ('unie', NOIR)]),
     ('fardier', TERRESTRE, VEHICULES, fardier, 0.15, [('damier', OLIVE), ('unie', NOIR)]),
     ('quad', TERRESTRE, VEHICULES, quad, 0.15, [('damier', OLIVE), ('unie', NOIR)]),
     ('moto', TERRESTRE, VEHICULES, lambda bm, p: moto_(bm, p, 2.2, 1.2), 0.15, [('damier', OLIVE), ('unie', NOIR)]),
     ('dcl', TERRESTRE, VEHICULES, dcl, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
-    ('depanneur-roues', TERRESTRE, VEHICULES, depanneur_roues, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
-    ('porte-char', TERRESTRE, VEHICULES, porte_char, 0.5, [('damier', OLIVE), ('unie', NOIR)]),
     ('ebg-vt', TERRESTRE, VEHICULES, ebg, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
     ('egame', TERRESTRE, VEHICULES, egame, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
     ('sprat', TERRESTRE, VEHICULES, lambda bm, p: sprat(bm, p, True), 0.4, [('damier', OLIVE), ('unie', NOIR)]),
@@ -1323,13 +1162,6 @@ MODELES = [
     ('wagon-citerne', TERRESTRE, VEHICULES, lambda bm, p: wagon(bm, p, 'citerne'), 0.5,
      [('damier', GRIS_CLAIR), ('unie', NOIR)]),
     ('rame-electrique', TERRESTRE, VEHICULES, rame, 0.5, [('damier', BLANC), ('unie', NOIR)]),
-    ('centaure', TERRESTRE, VEHICULES, centaure, 0.3, [('damier', BLEU_NUIT), ('unie', NOIR), ('unie', BLEU)]),
-    ('fourgon-pompe', TERRESTRE, VEHICULES, lambda bm, p: pompiers(bm, p, 'fpt'), 0.3,
-     [('damier', ROUGE), ('unie', NOIR), ('unie', BLEU)]),
-    ('camion-citerne-feux-forets', TERRESTRE, VEHICULES, lambda bm, p: pompiers(bm, p, 'ccf'), 0.3,
-     [('damier', ROUGE), ('unie', NOIR), ('unie', BLEU)]),
-    ('echelle-pompiers', TERRESTRE, VEHICULES, lambda bm, p: pompiers(bm, p, 'echelle'), 0.3,
-     [('damier', ROUGE), ('unie', NOIR), ('unie', BLEU)]),
     ('tracteur-agricole', TERRESTRE, VEHICULES, tracteur_agricole, 0.25, [('damier', VERT), ('unie', NOIR)]),
     ('remorque-agricole', TERRESTRE, VEHICULES, remorque_agricole, 0.3, [('damier', ROUGE), ('unie', NOIR)]),
     ('pelle-mecanique', TERRESTRE, VEHICULES, pelle_mecanique, 0.4, [('damier', JAUNE), ('unie', NOIR)]),

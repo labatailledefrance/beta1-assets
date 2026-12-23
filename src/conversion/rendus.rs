@@ -197,6 +197,7 @@ mod tests {
                 }
                 "civils.py" => &[
                     "nappes.py",
+                    "pompiers.py",
                     "routiers.py",
                     "voitures.py",
                     "roulants.py",
@@ -239,9 +240,16 @@ mod tests {
                 ],
                 "terrestres.py" => &[
                     "nappes.py",
+                    "caesar.py",
                     "camions.py",
+                    "centaure.py",
+                    "griffon.py",
                     "lru.py",
+                    "porte_char.py",
+                    "porteurs.py",
                     "serval.py",
+                    "trm.py",
+                    "vbci.py",
                     "vbl.py",
                     "roulants.py",
                     "formes.py",

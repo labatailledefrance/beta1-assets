@@ -11,6 +11,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import nappes
+import pompiers
 import routiers
 from voitures import epave, neuve
 
@@ -31,6 +32,9 @@ VEHICULES = [
     ('camion-porteur', routiers.neuve('camion-porteur'), (2048, 2048), 0.8),
     ('semi-remorque', routiers.neuve('semi-remorque'), (3072, 2048), 0.8),
     ('camion-citerne-civil', routiers.neuve('camion-citerne-civil'), (3072, 2048), 0.8),
+    ('fourgon-pompe', pompiers.neuve('fourgon-pompe'), (3072, 2048), 0.8),
+    ('camion-citerne-feux-forets', pompiers.neuve('camion-citerne-feux-forets'), (3072, 2048), 0.8),
+    ('echelle-pompiers', pompiers.neuve('echelle-pompiers'), (3072, 2560), 0.8),
     ('bus', routiers.neuve('bus'), (3072, 2048), 0.8),
     ('car', routiers.neuve('car'), (3072, 2048), 0.8),
 ]
