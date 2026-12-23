@@ -192,7 +192,16 @@ mod tests {
                 "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" | "ferry.py" | "roulier.py" => {
                     &["navires.py", "formes.py", "nappes.py"]
                 }
-                "constructions.py" => &["nappes.py", "aires.py", "defenses.py", "largage.py", "toiles.py", "formes.py"],
+                "constructions.py" => &[
+                    "nappes.py",
+                    "aires.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "depots.py",
+                    "largage.py",
+                    "toiles.py",
+                    "formes.py",
+                ],
                 "munitions.py" => &["nappes.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
                 _ => &[],
             };
