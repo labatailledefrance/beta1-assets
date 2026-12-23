@@ -318,38 +318,6 @@ def trains(marine):
 # Emports.
 
 
-def emport(construire, prefixe, poses, densite):
-    """Pose un modèle de munition aux points `poses` (s du nez, y, z, roulis en degrés), allégé : son maillage
-    lointain de près, son corps seul au loin. Rend ses peintres, sous des noms à lui."""
-    garde = (list(NAPPES), dict(PLANS), list(SORTES))
-    vider()
-    peintres = construire()
-    pieces, plans, sortes = list(NAPPES), dict(PLANS), list(SORTES)
-    vider()
-    NAPPES.extend(garde[0]); PLANS.update(garde[1]); SORTES.extend(garde[2])
-    for n, (u, v, l, h, d) in plans.items():
-        PLANS[prefixe + n] = [u, v, l, h, d * densite]
-    for o in sortes:
-        SORTES.append(prefixe + o)
-    gros = max(pieces, key=lambda n: np.ptp(n.P[..., 0]) * np.ptp(n.P[..., 2]))
-    for i, (s, y, z, roulis) in enumerate(poses):
-        a = math.radians(roulis)
-        R = np.array([[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]])
-        for n in pieces:
-            if not n.pas[0]:
-                continue
-            pas = (2 * n.pas[0], n.pas[1]) if n is gros else n.pas
-            I, J = (np.unique(np.append(np.arange(0, m, p), m - 1)) for m, p in zip(n.P.shape[:2], pas))
-            c = np.ix_(I, J)
-            sens = n.sens[I] @ R + (s, y, z) if n.sens.ndim == 2 else n.sens @ R
-            x = Nappe(n.P[c] @ R + (s, y, z), n.uv[c], prefixe + n.plan, SORTES.index(prefixe + sortes[n.sorte]), sens,
-                      (3, 4) if n is gros else (0, 0), n.q[c], n.premiere and i == 0, CAISSE_, None, n.loin, n.lisse)
-            if getattr(n, 'interieur', False):
-                x.interieur = True
-            NAPPES.append(x)
-    return {prefixe + k: f for k, f in peintres.items()}
-
-
 def emports():
     pe = {}
     y0 = 2.55

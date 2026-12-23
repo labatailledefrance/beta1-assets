@@ -10,11 +10,11 @@
 # epaves-provisoires.p24v (64 modèles au plus par fichier, comme le client).
 #
 # Modélisés par le projet, sans source ni IA (CC-BY-SA-4.0) : des volumes
-# simples aux dimensions réelles (véhicules, navires, avions, objets ;
+# simples aux dimensions réelles (véhicules, navires, objets ;
 # valeurs publiques approchées, à vérifier) ou à celles de l'emprise du
 # catalogue (constructions, mod `base`), qui donnent la silhouette, rien de
 # plus. La plupart sortent de gabarits (blindé à roues, camion, voiture,
-# chenillé, avion, navire). Leur texture les signale : un
+# chenillé, navire). Leur texture les signale : un
 # damier magenta et d'une teinte de la pièce, projeté sur chaque face selon son
 # axe dominant (répété), pour qu'on ne les prenne jamais pour un asset fini.
 # Marquages (pont d'envol, croix rouge, gyrophares) en
@@ -22,11 +22,9 @@
 #
 # Repère et format : ceux de militaires.py (mètres, +X avant ou longueur,
 # +Y gauche, +Z haut ; véhicules terrestres : au sol, au centre
-# de la caisse ; navires : à la flottaison, au milieu de la coque ; avions
-# et drones, qui volent : au centre du modèle, le client relevant un
-# avion posé sur ses roues ; constructions, objets, épaves : au sol, au centre de
-# l'emprise ; armes : à la poignée, +X vers la bouche). Une pièce, la caisse ;
-# hélices et rotors sont des pièces à part, que le client fait tourner.
+# de la caisse ; navires : à la flottaison, au milieu de la coque ;
+# constructions, objets, épaves : au sol, au centre de
+# l'emprise ; armes : à la poignée, +X vers la bouche). Une pièce, la caisse.
 # Deux niveaux : 0 détaillé (arêtes arrondies), 1 simplifié.
 #
 # blender -b --factory-startup -P blender/provisoires.py -- <racine> <sortie> [nom…]
@@ -62,7 +60,6 @@ BOIS = (135, 104, 72)
 BETON = (150, 150, 145)
 BLANC = (225, 225, 220)
 NOIR = (30, 32, 34)
-GRIS_AVION = (132, 138, 144)
 ROUGE = (180, 35, 35)
 JAUNE = (215, 175, 40)
 BLEU = (40, 70, 160)
@@ -196,19 +193,6 @@ def fuseau(bm, sections, cotes, m=0, y=0.0):
     return anneaux(bm, s, m)
 
 
-def surface(bm, racine, bout, normale, m=0):
-    """Surface portante (aile, dérive, empennage, ailette) au profil en losange :
-    `racine` et `bout` sont (bord d'attaque, bord de fuite, épaisseur), qui suit
-    `normale`."""
-    n = Vector(normale)
-    s = []
-    for ba, bf, ep in (racine, bout):
-        ba, bf = Vector(ba), Vector(bf)
-        c = ba + (bf - ba) * 0.3
-        s.append([ba, c + n * ep / 2, bf, c - n * ep / 2])
-    return anneaux(bm, s, m)
-
-
 def roue(bm, x, y, z, rayon, largeur, cotes=12, m=0):
     """Roue d'axe Y, centrée en (x, y, z)."""
     v = cylindre(bm, 0.0, 0.0, -largeur / 2, largeur / 2, rayon, cotes, m)
@@ -229,11 +213,6 @@ def vitrage(verts, x0, x1, z0, m=1):
         c = f.calc_center_median()
         if x0 < c.x < x1 and c.z > z0:
             f.material_index = m
-
-
-# ---------------------------------------------------------------------------
-# ---------------------------------------------------------------------------
-# Constructions (emprise du catalogue, mod `base`, constructions/*.toml).
 
 
 # ---------------------------------------------------------------------------
@@ -406,7 +385,6 @@ def buffalo(bm, pres):
     poutre(bm, (5.2, -0.9, 2.0), (5.6, -0.9, 0.4), 0.15)
 
 
-# Trains : origine au rail, au milieu du véhicule.
 def tracteur_agricole(bm, pres):
     """Tracteur agricole : 4,5 × 2,3 × 2,9 m ; grandes roues arrière, cabine vitrée."""
     c = 14 if pres else 8
@@ -427,125 +405,6 @@ def remorque_agricole(bm, pres):
     boite(bm, -3.0, -2.95, -1.22, 1.22, 1.15, 2.2)
     boite(bm, 2.55, 2.6, -1.22, 1.22, 1.15, 2.2)
     poutre(bm, (2.6, 0.0, 0.9), (3.25, 0.0, 0.6), 0.1, m=1)
-
-
-# --- Aéronefs (posés sur leur train, puis centrés) ----------------------------
-
-
-def helice_(bm, x, y, z, rayon, pales, cotes, moyeu=1.0, m=1):
-    """Hélice d'axe X à l'échelle du moyeu (1 : celle de l'A400M)."""
-    fuseau(bm, [(x + 0.75 * moyeu, 0, 0, z), (x + 0.3 * moyeu, 0.38 * moyeu, 0.38 * moyeu, z),
-                (x - 0.15 * moyeu, 0.5 * moyeu, 0.5 * moyeu, z)], cotes, m, y)
-    for k in range(pales):
-        v = boite(bm, -0.03 * moyeu, 0.03 * moyeu, -0.17 * moyeu, 0.17 * moyeu, 0.4 * moyeu, rayon, m)
-        tourner(bm, v, Matrix.Rotation(math.radians(35), 3, 'Z'))
-        tourner(bm, v, Matrix.Rotation(2 * math.pi * k / pales, 3, 'X'))
-        bmesh.ops.translate(bm, vec=(x, y, z), verts=v)
-
-
-def aile(bm, x_ba, corde, env, z, fleche=0.0, effile=0.45, y0=0.0, ep=None, m=0, dz=0.0):
-    """Deux demi-ailes, de la racine (y0) au bout (env / 2), bord d'attaque en flèche."""
-    ep = ep or corde * 0.12
-    for s in (-1, 1):
-        surface(bm, ((x_ba, s * y0, z), (x_ba - corde, s * y0, z), ep),
-                ((x_ba - fleche, s * env / 2, z + dz), (x_ba - fleche - corde * effile, s * env / 2, z + dz), ep * 0.5),
-                (0, 0, 1), m)
-
-
-def derive(bm, x_ba, corde, h, z0, fleche, m=0, y=0.0):
-    surface(bm, ((x_ba, y, z0), (x_ba - corde, y, z0), corde * 0.1),
-            ((x_ba - fleche, y, z0 + h), (x_ba - fleche - corde * 0.55, y, z0 + h), corde * 0.05), (0, 1, 0), m)
-
-
-def fuselage(bm, L, r, zc, c, nez=0.1, queue=0.28, monte=0.6, m=0):
-    """Fuselage d'axe X : nez arrondi, queue qui remonte de `monte` × r."""
-    x1, x0 = L / 2, -L / 2
-    return fuseau(bm, [(x1, 0, 0, zc), (x1 - 0.015 * L, r * 0.45, r * 0.4, zc), (x1 - nez * L * 0.5, r * 0.85, r * 0.8, zc),
-                       (x1 - nez * L, r, r, zc), (x0 + queue * L, r, r, zc),
-                       (x0 + 0.05 * L, r * 0.35, r * 0.3, zc + monte * r), (x0, 0, 0, zc + monte * r)], c, m=m)
-
-
-def poste(corps, L, nez, zc, r):
-    """Vitrage du poste de pilotage : le haut du nez."""
-    for f in faces_de(corps):
-        p = f.calc_center_median()
-        if L / 2 - nez * L * 1.1 < p.x < L / 2 - nez * L * 0.35 and p.z > zc + r * 0.35:
-            f.material_index = 1
-
-
-def nacelle(bm, x, y, z, longueur, r, c, m=0):
-    fuseau(bm, [(x, r * 0.75, r * 0.75, z), (x - 0.25 * longueur, r, r, z), (x - longueur, r * 0.3, r * 0.3, z)], c, m, y)
-
-
-def train(bm, pres, avant, arriere, voie, rayon=0.45, z_fus=1.0):
-    """Train d'atterrissage : roue avant, deux principales, jambes jusqu'au fuselage."""
-    c = 12 if pres else 8
-    roue(bm, avant, 0.0, rayon * 0.8, rayon * 0.8, 0.25, c, m=1)
-    boite(bm, avant - 0.06, avant + 0.06, -0.06, 0.06, rayon * 0.8, z_fus, m=1)
-    for s in (-1, 1):
-        roue(bm, arriere, s * voie / 2, rayon, rayon, 0.3, c, m=1)
-        poutre(bm, (arriere, s * voie / 2, rayon), (arriere, s * voie * 0.25, z_fus), 0.08, m=1)
-
-
-def centrer(bm, H):
-    bmesh.ops.translate(bm, vec=(0.0, 0.0, -H / 2), verts=bm.verts[:])
-
-
-def cargo(bm, pres, L, env, H, r, moteurs, r_helice, pales, en_t=True, pods=False, z_aile=None, flotteurs=False):
-    """Avion de transport à aile haute et turbopropulseurs (C-130, Dash 8, Canadair)."""
-    c = 16 if pres else 10
-    zc = r + (0.9 if not flotteurs else 0.3)
-    corps = fuselage(bm, L, r, zc, c)
-    poste(corps, L, 0.1, zc, r)
-    za = z_aile or zc + r * 0.95
-    aile(bm, L * 0.12, env * 0.11, env, za, fleche=env * 0.02, effile=0.55, ep=env * 0.011)
-    for k, y in enumerate(moteurs):
-        for s in (-1, 1):
-            nacelle(bm, L * 0.15, s * y, za - 0.2, env * 0.13, r * 0.28, c)
-            helice_(bm, L * 0.15 + 0.2, s * y, za - 0.2, r_helice, pales, c, moyeu=r * 0.25)
-    if en_t:
-        derive(bm, -L * 0.33, L * 0.15, H - zc - r * 0.6, zc + r * 0.6, fleche=L * 0.08)
-        aile(bm, -L * 0.43, L * 0.08, env * 0.35, H - 0.4, fleche=L * 0.03, effile=0.6)
-    else:
-        derive(bm, -L * 0.33, L * 0.16, H - zc - r * 0.6, zc + r * 0.6, fleche=L * 0.09)
-        aile(bm, -L * 0.36, L * 0.09, env * 0.4, zc + r * 0.6, fleche=L * 0.03, effile=0.6)
-    if pods:
-        for s in (-1, 1):
-            nacelle(bm, L * 0.08, s * env * 0.42, za - 0.6, 3.0, 0.4, c, m=2)
-    if flotteurs:
-        for s in (-1, 1):
-            nacelle(bm, L * 0.05, s * env * 0.42, zc - 0.2, 2.6, 0.35, c)
-            poutre(bm, (L * 0.02, s * env * 0.42, zc - 0.2), (L * 0.02, s * env * 0.42, za), 0.08, m=1)
-    else:
-        train(bm, pres, L * 0.36, -L * 0.02, r * 2.4, 0.6, zc - r * 0.6)
-    centrer(bm, H)
-
-
-def drone_male(bm, pres, L, env, H, propulsif, queue_v):
-    """Drone MALE : fuselage fin, longues ailes, hélice à l'arrière (Reaper) ou à l'avant."""
-    c = 14 if pres else 10
-    r = 0.45
-    zc = 1.4
-    fuselage(bm, L, r, zc, c, nez=0.15, queue=0.3, monte=0.1)
-    aile(bm, L * 0.05, 1.0, env, zc + 0.3, fleche=0.15, effile=0.5, ep=0.12)
-    if queue_v:
-        for s in (-1, 1):
-            surface(bm, ((-L * 0.36, 0, zc + 0.2), (-L * 0.48, 0, zc + 0.2), 0.08),
-                    ((-L * 0.42, s * 1.6, zc + 1.4), (-L * 0.48, s * 1.6, zc + 1.4), 0.04), (0, -s * 0.7, 0.7))
-        derive(bm, -L * 0.36, 1.0, -1.0, zc - 0.2, fleche=0.4)
-    else:
-        derive(bm, -L * 0.35, 1.0, 1.6, zc + 0.3, fleche=0.5)
-        aile(bm, -L * 0.42, 0.6, 3.0, zc + 1.8, fleche=0.2, effile=0.6)
-    if propulsif:
-        helice_(bm, -L / 2 - 0.1, 0.0, zc, 1.0, 3, c, moyeu=0.3)
-    else:
-        helice_(bm, L / 2 + 0.05, 0.0, zc, 0.8, 3, c, moyeu=0.3)
-    train(bm, pres, L * 0.3, -L * 0.05, 2.0, 0.25, zc - 0.3)
-    centrer(bm, H)
-
-
-# Hélicoptères : au sol, au centre de la caisse ; rotors en pièces à part, que le
-# client fait tourner (axe Z : rotor principal ; Y : rotor de queue, fenestron).
 
 
 # --- Navires (à la flottaison, au milieu de la coque) ------------------------------
@@ -893,22 +752,6 @@ MODELES = [
     ('scooter', TERRESTRE, VEHICULES, lambda bm, p: moto_(bm, p, 1.9, 1.2, True), 0.15,
      [('damier', GRIS_CLAIR), ('unie', NOIR)]),
     # Aéronefs.
-    ('c-130h', AVION, VEHICULES, lambda bm, p: cargo(bm, p, 29.8, 40.4, 11.6, 2.2, (5.0, 10.2), 2.05, 4, en_t=False),
-     1.0, [('damier', GRIS_AVION), ('unie', NOIR)]),
-    ('c-130j', AVION, VEHICULES, lambda bm, p: cargo(bm, p, 29.8, 40.4, 11.6, 2.2, (5.0, 10.2), 2.05, 6, en_t=False),
-     1.0, [('damier', GRIS_AVION), ('unie', NOIR)]),
-    ('kc-130j', AVION, VEHICULES,
-     lambda bm, p: cargo(bm, p, 29.8, 40.4, 11.6, 2.2, (5.0, 10.2), 2.05, 6, en_t=False, pods=True), 1.0,
-     [('damier', GRIS_AVION), ('unie', NOIR), ('unie', GRIS_CLAIR)]),
-    ('mq-9-reaper', DRONE, VEHICULES, lambda bm, p: drone_male(bm, p, 11.0, 20.0, 3.8, True, True), 0.3,
-     [('damier', GRIS_AVION), ('unie', NOIR)]),
-    ('patroller', DRONE, VEHICULES, lambda bm, p: drone_male(bm, p, 8.5, 18.0, 2.4, False, False), 0.3,
-     [('damier', GRIS_CLAIR), ('unie', NOIR)]),
-    ('canadair-cl415', AVION, VEHICULES,
-     lambda bm, p: cargo(bm, p, 19.8, 28.6, 9.0, 1.4, (4.0,), 1.95, 4, flotteurs=True), 0.5,
-     [('damier', JAUNE), ('unie', NOIR)]),
-    ('dash8-q400mr', AVION, VEHICULES, lambda bm, p: cargo(bm, p, 32.8, 28.4, 8.3, 1.35, (4.2,), 2.05, 6), 0.5,
-     [('damier', JAUNE), ('unie', NOIR)]),
     # Navires.
     ('fdi', NAVIRE, VEHICULES, fdi, 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),
     ('brf', NAVIRE, VEHICULES, brf, 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),

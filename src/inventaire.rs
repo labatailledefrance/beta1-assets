@@ -438,6 +438,7 @@ mod tests {
         let inv = inventaire();
         let script = include_str!("../blender/militaires.py");
         let projet = [
+            include_str!("../blender/avions.py"),
             include_str!("../blender/constructions.py"),
             include_str!("../blender/flotte.py"),
             include_str!("../blender/helicos.py"),
