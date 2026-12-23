@@ -1,0 +1,46 @@
+# Navires (E-01) -> modeles/vehicules/<nom>.p24v, format de militaires.py.
+#
+# Modélisés par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers : des coques calculées sur leurs lignes
+# d'eau, aux cotes publiques ; les cotes de détail sont relevées sur des photographies (approchées, à vérifier).
+#
+# Outils : coques.py, navires.py et nappes.py. Repère : mètres, +X avant, +Y gauche (bâbord), +Z haut, origine à la
+# flottaison, au milieu de la coque.
+#
+# blender -b --factory-startup -P blender/flotte.py -- <racine> <sortie> [nom…]
+# (<racine> n'est pas lue.)
+import bpy, sys, os
+
+sys.dont_write_bytecode = True
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from nappes import *
+from fremm import fremm
+from cargos import cargo
+from patrouilleur import patrouilleur
+from vedettes import Cotiere, Fluviale, Maritime, vedette
+
+_RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
+
+# nom, construction (rend les peintres), atlas, portée de l'occlusion (m)
+MODELES = [
+    ('fremm-asm', fremm(False), (4096, 4096), 4.0),
+    ('fremm-da', fremm(True), (4096, 4096), 4.0),
+    ('patrouilleur-oceanique', patrouilleur, (4096, 4096), 2.5),
+    ('vedette-cotiere', vedette(Cotiere), (4096, 2048), 1.5),
+    ('vedette-gendarmerie-maritime', vedette(Maritime), (2048, 2048), 1.2),
+    ('vedette-fluviale', vedette(Fluviale), (2048, 2048), .8),
+    ('vraquier', cargo('vraquier'), (4096, 4096), 5.0),
+    ('petrolier', cargo('petrolier'), (4096, 4096), 5.0),
+]
+
+
+def main():
+    for nom, construire, (large, haut), ombre in MODELES:
+        if SEULS and nom not in SEULS:
+            continue
+        bpy.ops.wm.read_factory_settings(use_empty=True)
+        vider()
+        atlas(large, haut)
+        modele(nom, NAVIRE, (1.0, 0.0, 0.0), construire(), SORTIE, ombre=ombre)
+
+
+main()

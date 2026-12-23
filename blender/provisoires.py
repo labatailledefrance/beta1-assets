@@ -567,19 +567,6 @@ def tourelle_navale(bm, x, z, r, canon, pres, m=0):
     fuseau(bm, [(x + canon, 0.08, 0.08, z + r * 0.6), (x + r * 0.5, 0.12, 0.12, z + r * 0.6)], 8, m=1)
 
 
-def fremm(bm, pres, da):
-    """FREMM : 142,2 × 20 m, tirant d'eau 5 m ; mât intégré, hangar et plateforme à l'arrière."""
-    a = 0.3 if pres else 0.0
-    coque(bm, 142.2, 20.0, 5.0, 7.0)
-    boite(bm, -38.0, 34.0, -8.0, 8.0, 7.0, 15.0, arrondi=a)
-    boite(bm, 10.0, 30.0, -6.0, 6.0, 15.0, 20.0, arrondi=a)
-    boite(bm, 12.0, 20.0, -3.5, 3.5, 20.0, 38.0 if da else 34.0, arrondi=a)
-    boite(bm, 13.0, 19.0, -4.5, 4.5, 30.0, 33.0 if da else 30.5, m=1)
-    boite(bm, -12.0, -4.0, -3.0, 3.0, 15.0, 22.0, arrondi=a)
-    tourelle_navale(bm, 52.0, 7.0, 2.2, 6.0, pres)
-    boite(bm, 40.0, 46.0, -4.0, 4.0, 7.0, 7.6, m=1)
-
-
 def fdi(bm, pres):
     """FDI : 121,6 × 17,7 m, tirant d'eau 5,4 m ; mât intégré unique."""
     a = 0.3 if pres else 0.0
@@ -643,26 +630,6 @@ def paquebot(bm, pres):
         boite(bm, x0, x1, -17.5 + k, 17.5 - k, 14.0, z1, arrondi=a)
         boite(bm, x0 + 5, x1 - 5, -17.6 + k, 17.6 - k, z1 - 9.0, z1 - 3.0, m=1)
     boite(bm, -40.0, -20.0, -5.0, 5.0, 58.0, 66.0, m=2)
-
-
-def vraquier(bm, pres, petrolier=False):
-    """Vraquier (190 × 32 m) ou pétrolier (250 × 44 m) : château à l'arrière."""
-    L, l, t, fb = (250.0, 44.0, 15.0, 8.0) if petrolier else (190.0, 32.0, 11.0, 7.0)
-    a = 0.4 if pres else 0.0
-    coque(bm, L, l, t, fb, etrave=0.1, tableau=0.9)
-    x0 = -L / 2 + 6.0
-    boite(bm, x0, x0 + 22.0, -l * 0.4, l * 0.4, fb, fb + 26.0, arrondi=a)
-    boite(bm, x0 + 14.0, x0 + 22.0, -l * 0.48, l * 0.48, fb + 22.0, fb + 26.0, m=1)
-    boite(bm, x0 + 2.0, x0 + 8.0, -3.0, 3.0, fb + 26.0, fb + 34.0, m=2)
-    if petrolier:
-        boite(bm, x0 + 30.0, L / 2 - 20.0, -1.5, 1.5, fb, fb + 2.0, m=1)
-    else:
-        n = 5
-        for k in range(n):
-            x = x0 + 32.0 + k * (L - 60.0) / n
-            boite(bm, x, x + (L - 60.0) / n - 4.0, -l * 0.35, l * 0.35, fb, fb + 2.0, m=2)
-            if k % 2 == 0:
-                cylindre(bm, x - 2.0, 0.0, fb, fb + 20.0, 0.8, 8)
 
 
 def voilier(bm, pres):
@@ -943,30 +910,13 @@ MODELES = [
     ('dash8-q400mr', AVION, VEHICULES, lambda bm, p: cargo(bm, p, 32.8, 28.4, 8.3, 1.35, (4.2,), 2.05, 6), 0.5,
      [('damier', JAUNE), ('unie', NOIR)]),
     # Navires.
-    ('fremm-asm', NAVIRE, VEHICULES, lambda bm, p: fremm(bm, p, False), 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),
-    ('fremm-da', NAVIRE, VEHICULES, lambda bm, p: fremm(bm, p, True), 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),
     ('fdi', NAVIRE, VEHICULES, fdi, 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),
     ('brf', NAVIRE, VEHICULES, brf, 4.0, [('damier', GRIS_MARINE), ('unie', NOIR)]),
     ('chasseur-de-mines', NAVIRE, VEHICULES, chasseur_de_mines, 1.0,
      [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', GRIS_FONCE)]),
     ('drone-de-surface', NAVIRE, VEHICULES, drone_de_surface, 0.4,
      [('damier', ORANGE), ('unie', NOIR), ('unie', GRIS_FONCE)]),
-    ('patrouilleur-oceanique', NAVIRE, VEHICULES,
-     lambda bm, p: batiment_simple(bm, p, 80.0, 13.0, 3.8, 5.0, -5.0, 15.0, 9.0, mat_=10.0), 2.0,
-     [('damier', GRIS_MARINE), ('unie', NOIR)]),
-    ('vedette-cotiere', NAVIRE, VEHICULES,
-     lambda bm, p: batiment_simple(bm, p, 32.0, 7.0, 2.0, 2.5, -4.0, 6.0, 4.0, mat_=5.0), 1.0,
-     [('damier', GRIS_MARINE), ('unie', NOIR)]),
-    ('vedette-gendarmerie-maritime', NAVIRE, VEHICULES,
-     lambda bm, p: batiment_simple(bm, p, 20.0, 5.3, 1.6, 1.8, -2.0, 4.0, 3.0, mat_=3.0), 0.5,
-     [('damier', BLEU_NUIT), ('unie', NOIR)]),
-    ('vedette-fluviale', NAVIRE, VEHICULES,
-     lambda bm, p: batiment_simple(bm, p, 12.0, 3.6, 0.8, 1.0, -1.5, 2.5, 2.0, mat_=2.0), 0.4,
-     [('damier', GRIS_MARINE), ('unie', NOIR)]),
     ('paquebot', NAVIRE, VEHICULES, paquebot, 4.0, [('damier', BLANC), ('unie', NOIR), ('unie', ROUGE)]),
-    ('vraquier', NAVIRE, VEHICULES, vraquier, 4.0, [('damier', BRUN), ('unie', NOIR), ('unie', BLANC)]),
-    ('petrolier', NAVIRE, VEHICULES, lambda bm, p: vraquier(bm, p, True), 4.0,
-     [('damier', ROUGE), ('unie', NOIR), ('unie', BLANC)]),
     ('bateau-de-peche', NAVIRE, VEHICULES, bateau_de_peche, 0.5, [('damier', BLEU), ('unie', NOIR), ('unie', ORANGE)]),
     ('voilier', NAVIRE, VEHICULES, voilier, 0.3, [('damier', BLANC), ('unie', NOIR)]),
     # Constructions.

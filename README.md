@@ -23,10 +23,11 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │   └── publication.rs     publication complète, servie aux joueurs
 ├── blender/               scripts Blender : véhicules, personnages animés, matériel militaire,
 │                          A400M, Rafale, hélicoptères, PHA Mistral, engins de débarquement,
-│                          ferry, roulier, véhicules militaires et civils, engins, trains,
-│                          épaves, stocks, mobilier urbain, constructions, arbres et effets,
-│                          modélisés par le projet (outils communs dans nappes.py, formes.py,
-│                          cellule.py, roulants.py, navires.py et corps.py), modèles
+│                          ferry, roulier, frégates, patrouilleurs, vedettes, cargos,
+│                          véhicules militaires et civils, engins, trains, épaves, stocks,
+│                          mobilier urbain, constructions, arbres et effets, modélisés par
+│                          le projet (outils communs dans nappes.py, formes.py, cellule.py,
+│                          roulants.py, navires.py, coques.py et corps.py), modèles
 │                          provisoires (damier magenta)
 ├── essais/                essai de conversion sans Blender et empreintes attendues
 └── Dockerfile             image ghcr.io/labatailledefrance/beta1-assets, Blender compris
