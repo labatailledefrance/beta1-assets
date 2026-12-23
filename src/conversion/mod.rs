@@ -135,12 +135,13 @@ pub struct Blender {
 }
 
 /// Scripts Blender, dans l'ordre de la conversion.
-pub const SCRIPTS: [&str; 18] = [
+pub const SCRIPTS: [&str; 19] = [
     "vehicules.py",
     "personnages.py",
     "arbres.py",
     "militaires.py",
     "a400m.py",
+    "rafale.py",
     "pha-mistral.py",
     "eda-r.py",
     "eda-s.py",

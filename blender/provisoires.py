@@ -632,29 +632,6 @@ def centrer(bm, H):
     bmesh.ops.translate(bm, vec=(0.0, 0.0, -H / 2), verts=bm.verts[:])
 
 
-def rafale(bm, pres, biplace=False, crosse=False):
-    """Rafale : 15,3 m de long, 10,9 m d'envergure, 5,3 m de haut ; aile delta, plans
-    canard, une dérive, deux réacteurs ; B : biplace ; M : crosse d'appontage."""
-    c = 16 if pres else 10
-    zc = 1.85
-    fuseau(bm, [(7.65, 0, 0, zc - 0.15), (6.9, 0.3, 0.3, zc - 0.08), (5.5, 0.55, 0.55, zc), (3.0, 0.8, 0.7, zc),
-                (-1.0, 1.1, 0.7, zc), (-6.4, 1.0, 0.6, zc), (-7.6, 0.75, 0.55, zc)], c)
-    long = 2.7 if biplace else 1.8
-    fuseau(bm, [(5.7, 0, 0, zc + 0.45), (5.0, 0.36, 0.36, zc + 0.6), (5.0 - long, 0.36, 0.36, zc + 0.6),
-                (5.0 - long - 0.9, 0, 0, zc + 0.5)], c, m=1)
-    aile(bm, 1.5, 7.5, 10.9, zc - 0.15, fleche=5.2, effile=0.25, y0=0.9, ep=0.35)
-    aile(bm, 3.6, 1.4, 4.0, zc + 0.2, fleche=1.0, effile=0.5, y0=0.7, ep=0.1)
-    derive(bm, -3.0, 3.4, 2.75, zc + 0.6, fleche=2.4)
-    for s in (-1, 1):
-        boite(bm, 0.0, 3.2, *sorted((s * 0.6, s * 1.15)), zc - 0.9, zc - 0.25)
-    for y in (-0.45, 0.45):
-        fuseau(bm, [(-7.4, 0.42, 0.42, zc - 0.1), (-7.9, 0.38, 0.38, zc - 0.1)], c, m=1, y=y)
-    train(bm, pres, 4.0, -1.2, 2.7, 0.4, zc - 0.5)
-    if crosse:
-        poutre(bm, (-5.0, 0.0, zc - 0.6), (-7.0, 0.0, zc - 1.1), 0.08, m=2)
-    centrer(bm, 5.3)
-
-
 def cargo(bm, pres, L, env, H, r, moteurs, r_helice, pales, en_t=True, pods=False, z_aile=None, flotteurs=False):
     """Avion de transport à aile haute et turbopropulseurs (C-130, Dash 8, Canadair)."""
     c = 16 if pres else 10
@@ -1173,10 +1150,6 @@ MODELES = [
     ('scooter', TERRESTRE, VEHICULES, lambda bm, p: moto_(bm, p, 1.9, 1.2, True), 0.15,
      [('damier', GRIS_CLAIR), ('unie', NOIR)]),
     # Aéronefs.
-    ('rafale-b', AVION, VEHICULES, lambda bm, p: rafale(bm, p, biplace=True), 0.3,
-     [('damier', GRIS_AVION), ('unie', NOIR)]),
-    ('rafale-m', AVION, VEHICULES, lambda bm, p: rafale(bm, p, crosse=True), 0.3,
-     [('damier', GRIS_AVION), ('unie', NOIR), ('unie', JAUNE)]),
     ('nh90-nfh', HELICOPTERE, VEHICULES, helico(16.1, 16.3, 5.3, 1.3, 4, flotteurs=True), 0.3,
      [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', ORANGE)]),
     ('caracal', HELICOPTERE, VEHICULES, helico(16.8, 16.2, 4.97, 1.25, 5), 0.3, [('damier', OLIVE), ('unie', NOIR)]),

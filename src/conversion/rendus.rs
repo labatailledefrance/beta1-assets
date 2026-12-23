@@ -28,7 +28,7 @@ const VERSION: &str = "rendus 1";
 const FAIT: &str = "FAIT";
 
 /// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 14] = [
+pub const SANS_SOURCES: [&str; 15] = [
     "a400m.py",
     "civils.py",
     "constructions.py",
@@ -41,6 +41,7 @@ pub const SANS_SOURCES: [&str; 14] = [
     "objets.py",
     "pha-mistral.py",
     "provisoires.py",
+    "rafale.py",
     "roulier.py",
     "terrestres.py",
 ];
@@ -192,6 +193,7 @@ mod tests {
         for script in crate::conversion::SCRIPTS {
             let communs: &[&str] = match script {
                 "a400m.py" => &["nappes.py"],
+                "rafale.py" => &["nappes.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
                 "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" | "ferry.py" | "roulier.py" => {
                     &["navires.py", "formes.py", "nappes.py"]
                 }

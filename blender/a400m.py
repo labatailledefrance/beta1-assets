@@ -9,8 +9,9 @@
 # Construction et peinture : nappes.py, dans le repère de l'avionneur (s : distance
 # au nez, y : gauche, z : hauteur au sol).
 #
-# Pièces : la caisse, et quatre hélices (rotors d'axe X). Les deux hélices d'une
-# même aile tournent en sens contraires sur l'avion : leurs pales sont en miroir.
+# Pièces : la caisse, quatre hélices (rotors d'axe X), puis le train et ses logements
+# (rôle TRAIN), que le client replie en vol. Les deux hélices d'une même aile tournent
+# en sens contraires sur l'avion : leurs pales sont en miroir.
 # Repère de sortie : mètres, +X avant, +Y gauche, +Z haut, origine au centre.
 #
 # blender -b --factory-startup -P blender/a400m.py -- <racine> <sortie>
@@ -24,6 +25,7 @@ from nappes import *
 
 _RACINE, SORTIE = sys.argv[sys.argv.index('--') + 1:][:2]
 NEZ, MILIEU = 22.55, 7.34   # origine : x = NEZ - s, z = hauteur - MILIEU
+AVANT, GAUCHE, DROITE, LOGE_AVANT, LOGE_GAUCHE, LOGE_DROITE = range(5, 11)      # pièces, après les hélices
 
 # ---------------------------------------------------------------------------
 # Fuselage.
@@ -272,6 +274,12 @@ def roue(s, y, r, l, plan, miroir=True):
     nappe(A, np.stack([np.repeat(u[:, None], 21, 1), v], axis=2), plan, 'roue', centre, (4, 4), q=q, miroir=miroir)
 
 
+def en_pieces(debut, gauche, droite):
+    """Range les nappes ajoutées depuis `debut` dans la pièce de leur côté."""
+    for n in NAPPES[debut:]:
+        n.piece = gauche if n.P[..., 1].mean() > 0 else droite
+
+
 def trains():
     # Carénages latéraux : demi-largeur extérieure, haut, bas.
     cles = [(11.9, 2.2, 1.95, 1.9), (12.05, 2.55, 2.3, 1.6), (12.5, 2.98, 2.62, 1.32), (13.2, 3.4, 2.9, 1.12),
@@ -281,6 +289,7 @@ def trains():
     peau([anneau(s, 2.3, yo - 2.3 + 1e-3, 0.8, zb, zh, 2.9, 32) for s, yo, zh, zb in cles], 'carenage', 'carenage',
          (2, 4), miroir=True)
     # Trains principaux : trois jambes de deux roues par côté, et leurs trappes ouvertes.
+    debut = len(NAPPES)
     for k, s in enumerate((16.35, 17.95, 19.55)):
         for y in (2.62, 3.42):
             roue(s, y, 0.6, 0.42, 'roue')
@@ -290,10 +299,14 @@ def trains():
     dalle([(15.3, 3.8, 1.05), (20.6, 3.8, 1.05), (20.4, 4.38, 0.72), (15.5, 4.38, 0.72)], 0.05, 'trappe', 'uni', miroir=True)
     dalle([(15.3, 2.2, 1.02), (20.6, 2.2, 1.02), (20.5, 2.12, 0.62), (15.4, 2.12, 0.62)], 0.05, 'trappe-int', 'uni',
           miroir=True)
+    en_pieces(debut, GAUCHE, DROITE)
     # Logement sombre au-dessus des roues.
+    debut = len(NAPPES)
     dalle([(15.3, 2.25, 0.936), (20.6, 2.25, 0.936), (20.6, 3.74, 0.936), (15.3, 3.74, 0.936)], 0.012, 'logement', 'noir',
           miroir=True)
+    en_pieces(debut, LOGE_GAUCHE, LOGE_DROITE)
     # Train avant : jambe, compas, vérin, deux roues, deux trappes.
+    debut = len(NAPPES)
     roue(5.2, 0.39, 0.52, 0.36, 'roue-avant')
     tube((5.2, -0.39, 0.52), (5.2, 0.39, 0.52), 0.07, 0.07, 'essieu-avant', 'metal')
     tube((5.2, 0, 0.45), (5.12, 0, 1.05), 0.075, 0.075, 'jambe-avant', 'chrome', n=12)
@@ -303,7 +316,8 @@ def trains():
     tube((5.45, 0, 0.82), (5.1, 0, 1.05), 0.03, 0.035, 'compas-haut', 'metal', n=6, pas=(0, 0))
     tube((5.02, 0.16, 1.12), (4.94, 0.16, 1.12), 0.08, 0.09, 'phare-avant', 'phare', pas=(0, 0), miroir=True)
     dalle([(3.9, 0.6, 1.5), (5.75, 0.6, 1.4), (5.65, 0.98, 0.98), (4.1, 0.98, 1.06)], 0.04, 'trappe-avant', 'uni', miroir=True)
-    dalle([(3.9, -0.56, 1.475), (5.75, -0.56, 1.362), (5.75, 0.56, 1.362), (3.9, 0.56, 1.475)], 0.02, 'logement-avant', 'noir')
+    en_pieces(debut, AVANT, AVANT)
+    dalle([(3.9, -0.56, 1.475), (5.75, -0.56, 1.362), (5.75, 0.56, 1.362), (3.9, 0.56, 1.475)], 0.02, 'logement-avant', 'noir', piece=LOGE_AVANT)
 
 
 def accessoires():
@@ -701,7 +715,9 @@ def main():
         for c in (1, -1):
             rotors.append((s0, c * y, z0))
             helice(len(rotors), c * y, s0, z0, sens * c)
-    modele('a400m', AVION, (-1.0, NEZ, -MILIEU), PEINTRES, SORTIE, rotors)
+    modele('a400m', AVION, (-1.0, NEZ, -MILIEU), PEINTRES, SORTIE, rotors, mobiles=[
+        (TRAIN, 1, 0, (5.0, 0.0, 1.70)), (TRAIN, 0, 0, (17.95, 3.02, 1.30)), (TRAIN, 0, 0, (17.95, -3.02, 1.30)),
+        (TRAIN, 1, 0, (3.9, 0.0, 1.475)), (TRAIN, 0, 0, (17.95, 3.74, 0.936)), (TRAIN, 0, 0, (17.95, -3.74, 0.936))])
 
 
 main()
