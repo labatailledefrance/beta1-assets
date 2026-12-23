@@ -85,12 +85,14 @@ def peindre_carton_plat(q, flou):
     return t.c
 
 
-def peindre_caisse(q, flou):
-    """Caisse de munitions en bois peint : planches, tasseaux, marquages au pochoir. q : voir `loft`."""
+def peindre_caisse(q, flou, textes=(('FRET AERIEN', 0.07, 0.2, 0.195), ('LOT 07-29', 0.05, 0.2, 0.1)), fond=None,
+                   encre=None):
+    """Caisse de munitions en bois, vert ou `fond` : planches, tasseaux, marquages au pochoir (texte, hauteur,
+    abscisse, z) clairs ou `encre`. q : voir `loft`, le bas d'une caisse en z = FOND."""
     a, z, k = q.T
     pan, l = np.floor(k / 1000), k % 1000
     z = (z - FOND) % 0.355
-    t = Toile(len(q), VERT_BOIS, flou)
+    t = Toile(len(q), VERT_BOIS if fond is None else fond, flou)
     p = np.stack([a + pan * 3.7, z, 0 * a], 1)
     i = np.floor(z / 0.115)
     t.eclat((hasard(i + 7 * pan, 3.0) - 0.5) * 0.14 + 0.1 * bruit(p * (1.4, 30.0, 1), 831) + 0.05 * bruit(p * 9.0, 832))
@@ -101,8 +103,9 @@ def peindre_caisse(q, flou):
     r = np.hypot(np.abs(d - 0.037), (z / 0.115 - np.floor(z / 0.115) - 0.5) * 0.115) - 0.007
     t.pose(r, ACIER_CLOU)
     long = l > 0.7
-    for n, (texte_, h, dz) in enumerate((('FRET AERIEN', 0.07, 0.195), ('LOT 07-29', 0.05, 0.1))):
-        ecrire(t, texte_, h, a, z, 0.2, dz, SANGLE, ou=np.where(long, 1.0, 0.0), force=0.75, flou=0.002)
+    for texte_, h, a0, z0 in textes:
+        ecrire(t, texte_, h, a, z, a0, z0, SANGLE if encre is None else encre, ou=np.where(long, 1.0, 0.0), force=0.75,
+               flou=0.002)
     usure = np.clip(bruit(p * (5.0, 14.0, 1), 834) - 0.62, 0, 1) * 1.8
     t.c += (np.array((150, 126, 92), np.float32) / 255 - t.c) * np.clip(usure, 0, 0.8)[:, None].astype(np.float32)
     return t.c

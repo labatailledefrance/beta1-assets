@@ -1334,41 +1334,11 @@ def piste_sommaire(bm, pres):
             boite(bm, x - 0.4, x + 0.4, y - 0.4, y + 0.4, 0.05, 0.4, m=1)
 
 
-def depot_carburant(bm, pres):
-    """Dépôt de carburant, 14 × 8 × 1,6 m : deux citernes souples dans une levée de terre,
-    groupe de pompage."""
-    for y in (-1.8, 1.8):
-        v = loft(bm, [(-5.5, 1.2, 0.6, 0.0, 1.2), (-4.5, 1.5, 1.0, 0.0, 1.4), (4.5, 1.5, 1.0, 0.0, 1.4),
-                      (5.5, 1.2, 0.6, 0.0, 1.2)], m=1)
-        bmesh.ops.translate(bm, vec=(0.0, y, 0.0), verts=v)
-    for x0, x1, y0, y1 in ((-7.0, 7.0, -4.0, -3.6), (-7.0, 7.0, 3.6, 4.0), (-7.0, -6.6, -4.0, 4.0), (6.6, 7.0, -4.0, 4.0)):
-        boite(bm, x0, x1, y0, y1, 0.0, 0.5, m=2)
-    boite(bm, 5.7, 6.5, -0.6, 0.6, 0.0, 1.0)
-
-
-def depot_munitions(bm, pres):
-    """Dépôt de munitions, 16 × 10 × 3 m : deux conteneurs de 20 pieds dans un merlon en U."""
-    for y in (-1.5, 1.5):
-        boite(bm, -3.03, 3.03, y - 1.22, y + 1.22, 0.0, 2.59, arrondi=0.03 if pres else 0.0)
-    for x0, x1, y0, y1 in ((-8.0, 8.0, -5.0, -3.5), (-8.0, 8.0, 3.5, 5.0), (-8.0, -5.5, -5.0, 5.0)):
-        v = loft(bm, [(x0, (y1 - y0) / 2, (y1 - y0) / 4, 0.0, 3.0), (x1, (y1 - y0) / 2, (y1 - y0) / 4, 0.0, 3.0)], m=2)
-        bmesh.ops.translate(bm, vec=(0.0, (y0 + y1) / 2, 0.0), verts=v)
-
-
 def atelier_maintenance(bm, pres):
     """Atelier de maintenance, hangar de 20 × 15 × 8 m à toit cintré, grande porte."""
     boite(bm, -10.0, 10.0, -7.5, 7.5, 0.0, 5.0)
     loft(bm, [(-10.0, 7.5, 2.0, 5.0, 8.0), (10.0, 7.5, 2.0, 5.0, 8.0)])
     boite(bm, 9.98, 10.02, -5.0, 5.0, 0.0, 4.6, m=1)
-
-
-def abri_modulaire(bm, pres):
-    """Abri modulaire : conteneur de 20 pieds aménagé (6,06 × 2,44 × 2,59 m), porte,
-    fenêtre, climatiseur."""
-    boite(bm, -3.03, 3.03, -1.22, 1.22, 0.0, 2.59, arrondi=0.03 if pres else 0.0)
-    boite(bm, -1.0, 0.0, -1.24, -1.21, 0.0, 2.1, m=1)
-    boite(bm, 0.8, 2.2, -1.24, -1.21, 1.0, 1.9, m=2)
-    boite(bm, 2.2, 2.9, 1.22, 1.6, 1.2, 1.8)
 
 
 def groupe_electrogene(bm, pres):
@@ -1809,13 +1779,7 @@ MODELES = [
     ('pont-flottant', CONSTRUCTION, CONSTRUCTIONS, pont_flottant, 0.5,
      [('damier', OLIVE), ('unie', NOIR), ('unie', OLIVE)]),
     ('piste-sommaire', CONSTRUCTION, CONSTRUCTIONS, piste_sommaire, 2.0, [('damier', TERRE), ('unie', ORANGE)]),
-    ('depot-carburant', CONSTRUCTION, CONSTRUCTIONS, depot_carburant, 0.5,
-     [('damier', OLIVE), ('unie', NOIR), ('damier', TERRE)]),
-    ('depot-munitions', CONSTRUCTION, CONSTRUCTIONS, depot_munitions, 0.5,
-     [('damier', OLIVE), ('unie', NOIR), ('damier', TERRE)]),
     ('atelier-maintenance', CONSTRUCTION, CONSTRUCTIONS, atelier_maintenance, 1.0, [('damier', GRIS), ('unie', NOIR)]),
-    ('abri-modulaire', CONSTRUCTION, CONSTRUCTIONS, abri_modulaire, 0.25,
-     [('damier', OLIVE), ('unie', NOIR), ('unie', GRIS_FONCE)]),
     ('groupe-electrogene', CONSTRUCTION, CONSTRUCTIONS, groupe_electrogene, 0.2, [('damier', OLIVE), ('unie', NOIR)]),
     ('point-traitement-eau', CONSTRUCTION, CONSTRUCTIONS, point_traitement_eau, 0.3,
      [('damier', OLIVE), ('unie', NOIR), ('damier', BLEU)]),
