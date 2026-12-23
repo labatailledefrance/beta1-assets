@@ -8,12 +8,11 @@
 //!   `constructions-projet.p24v` (Blender, scripts de `blender/`), `textures.p24t`, matières des
 //!   bâtiments vus de près en `matieres.p24m` ; véhicules militaires et civils, hélicoptères,
 //!   avions et drones à hélices, trains, frégates, patrouilleurs, vedettes, cargos et munitions en
-//!   vol, modélisés par `blender/terrestres.py`, `civils.py`, `helicos.py`, `avions.py`,
-//!   `trains.py`, `flotte.py` et `munitions.py` sans source, en `vehicules/<nom>.p24v` ; épaves
-//!   (`blender/civils.py`) en `epaves-projet.p24v` ; cargaison et mobilier urbain, modélisés par
-//!   `blender/objets.py` sans source, en `objets-projet.p24v` ; modèles provisoires
-//!   (`blender/provisoires.py`, sans source) en `vehicules/<nom>.p24v` (véhicules, navires) et
-//!   `constructions-provisoires.p24v`, en attendant un vrai modèle ;
+//!   vol, armes et outils portés vus seuls, modélisés par `blender/terrestres.py`, `civils.py`,
+//!   `helicos.py`, `avions.py`, `trains.py`, `flotte.py`, `munitions.py` et `armement.py` sans
+//!   source, en `vehicules/<nom>.p24v` ; épaves (`blender/civils.py`) en `epaves-projet.p24v` ;
+//!   cargaison et mobilier urbain, modélisés par `blender/objets.py` sans source, en
+//!   `objets-projet.p24v` ;
 //! - `sons/` : WAV mono 16 bits et deux OGG, et les sons provisoires ;
 //! - `icones/` : icônes provisoires (PNG) ; `modeles/effets-provisoires.p24t` et
 //!   `modeles/textures-provisoires.p24t` : planches et textures provisoires
@@ -159,8 +158,8 @@ pub const SCRIPTS: [&str; 23] = [
     "constructions.py",
     "munitions.py",
     "objets.py",
+    "armement.py",
     "effets.py",
-    "provisoires.py",
 ];
 
 fn ecrire(chemin: &Path, contenu: &[u8]) -> Result<(), String> {

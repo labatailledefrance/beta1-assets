@@ -11,13 +11,14 @@ TOUR = np.array((0.15, -0.22, 2.10))                    # axe du tourelleau
 SITE = np.array((0.30, -0.22, 2.66))                    # tourillons de la mitrailleuse
 
 
-def galet_double(x, z, r, sorte='galet', trous=0):
+def galet_double(x, z, r, sorte='galet', yc=YC, dedans=24):
+    """Galet jumelé, des deux côtés ; `dedans` : facettes de celui qu'on voit à peine."""
     for c in (1, -1):
-        for y in (YC - 0.16, YC + 0.15):
+        for y, n in ((yc - 0.16, dedans), (yc + 0.15, 24)):
             o, d, h = (x, c * y, z), (0, c, 0), 0.085
             tourne(o, d, [(-h, 0.05), (-h, r - 0.012), (-h * 0.8, r), (h * 0.8, r), (h, r - 0.012), (h, r - 0.060), (h - 0.030, r - 0.080), (h - 0.050, 0.17), (h - 0.012, 0.13), (h + 0.020, 0.11),
-                          (h + 0.045, 0.075), (h + 0.045, 0.0)], sorte, 24, 'galet-ebg', (3, 4), peint=True)
-        barre((x, c * 0.90, z), (x, c * (YC + 0.12), z), 0.06, 'essieu', 8)
+                          (h + 0.045, 0.075), (h + 0.045, 0.0)], sorte, n, 'galet-ebg', (3, 4), peint=True)
+        barre((x, c * 0.90, z), (x, c * (yc + 0.12), z), 0.06, 'essieu', 8)
 
 
 def roulement():
@@ -36,20 +37,23 @@ def roulement():
             poutre((x + 0.46, c * 0.98, 0.72), (x, c * 1.02, RG + EP), 0.10, 0.14, 'caisse', plan='bras-suspension')
 
 
-def peindre_galet(q, flou):
-    h, r, a = q.T
-    t = Toile(len(q), VERT_CE * 0.95, flou)
-    p = np.stack([np.cos(a) * r, np.sin(a) * r, h], 1)
-    t.pose(RG - 0.065 - r, PNEU * 0.95)
-    t.trait(r - 0.300, NOIR, 0.006, 0.6); t.trait(r - 0.180, NOIR, 0.006, 0.6)
-    e = np.abs((a * 10 / (2 * math.pi)) % 1 - 0.5) * 2 * math.pi / 10 * r
-    d = np.hypot(r - 0.235, e)
-    t.pose(d - 0.024, NOIR, 0.7); t.pose(d - 0.016, VERT_CE * 1.3)
-    d = np.hypot(r - 0.095, e * 1.0)
-    t.pose(d - 0.010, NOIR, 0.6)
-    k = 0.55 + 0.6 * bruit(p * 6, 7311) + 0.3 * bruit(p * 24, 7312)
-    t.c += (BOUE.astype(np.float32) * 0.92 - t.c) * np.clip(k * 0.9, 0.12, 0.82)[:, None].astype(np.float32)
-    return t.c
+def galet_peint(rg):
+    """Galet de roulement de rayon `rg` : bandage, voile, boulons, terre."""
+    def f(q, flou):
+        h, r, a = q.T
+        t = Toile(len(q), VERT_CE * 0.95, flou)
+        p = np.stack([np.cos(a) * r, np.sin(a) * r, h], 1)
+        t.pose(rg - 0.065 - r, PNEU * 0.95)
+        t.trait(r - 0.300, NOIR, 0.006, 0.6); t.trait(r - 0.180, NOIR, 0.006, 0.6)
+        e = np.abs((a * 10 / (2 * math.pi)) % 1 - 0.5) * 2 * math.pi / 10 * r
+        d = np.hypot(r - 0.235, e)
+        t.pose(d - 0.024, NOIR, 0.7); t.pose(d - 0.016, VERT_CE * 1.3)
+        d = np.hypot(r - 0.095, e * 1.0)
+        t.pose(d - 0.010, NOIR, 0.6)
+        k = 0.55 + 0.6 * bruit(p * 6, 7311) + 0.3 * bruit(p * 24, 7312)
+        t.c += (BOUE.astype(np.float32) * 0.92 - t.c) * np.clip(k * 0.9, 0.12, 0.82)[:, None].astype(np.float32)
+        return t.c
+    return f
 
 
 def flanc(s):
@@ -277,7 +281,7 @@ def ebg_vt():
     P = communs(centre_europe, g, 0.3, 0.3, 0.2, '6884 0113')
     P.update({
         'caisse': peindre_caisse(centre_europe, g + 1, details, boue=(0.5, 1.7)), 'vert': peindre_caisse(VERT_CE, g + 2, boue=(0.5, 1.6)), 'noir': noir(3), 'bras': noir(4), 'cadre': noir(5),
-        'galet': peindre_galet, 'chenille': peindre_chenille, 'chenille-dedans': peindre_chenille, 'lame': peindre_acier_use('neuve', g + 6), 'dent': gris(np.array((0.46, 0.46, 0.45)), g + 7, 2.0),
+        'galet': galet_peint(RG), 'chenille': peindre_chenille, 'chenille-dedans': peindre_chenille, 'lame': peindre_acier_use('neuve', g + 6), 'dent': gris(np.array((0.46, 0.46, 0.45)), g + 7, 2.0),
         'chrome': gris(np.array((0.76, 0.77, 0.78)), g + 8), 'cable': gris(ACIER * 0.8, g + 9, 2.0), 'tube-perche': gris(np.array((74, 88, 66)) / 255, g + 10, 3.0), 'cocarde': cocarde, 'numero': numero,
         'gyrophare': gris(np.array((0.82, 0.42, 0.10)), g + 11), 'optique': peindre_optique(0.085), 'ouie': gris(NOIR * 0.7, g + 12, 2.0), 'echappement': gris(ROUILLE * 0.6, g + 13, 3.0),
     })

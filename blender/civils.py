@@ -14,6 +14,10 @@ import engins
 import nappes
 import pompiers
 import routiers
+from agricoles import epave_agricole, neuf_agricole
+from chalutier import epave_bateau_de_peche
+from deux_roues import epave_deux_roues, neuf_deux_roues
+from voilier import epave_voilier
 from voitures import epave, neuve
 
 _RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
@@ -42,6 +46,10 @@ VEHICULES = [
     ('chargeuse', engins.neuf('chargeuse'), (3072, 2048), 0.8),
     ('bulldozer', engins.neuf('bulldozer'), (3072, 2048), 0.8),
     ('grue-mobile', engins.neuf('grue-mobile'), (3072, 2560), 0.8),
+    ('tracteur-agricole', neuf_agricole('tracteur-agricole'), (3072, 2560), 0.6),
+    ('remorque-agricole', neuf_agricole('remorque-agricole'), (3072, 2048), 0.6),
+    ('moto-civile', neuf_deux_roues('moto-civile'), (2048, 1024), 0.4),
+    ('scooter', neuf_deux_roues('scooter'), (2048, 1024), 0.4),
 ]
 EPAVES = [
     ('epave-citadine', epave('citadine'), (2048, 1024), 0.6),
@@ -59,6 +67,12 @@ EPAVES = [
     ('epave-chargeuse', engins.carcasse('chargeuse'), (3072, 2048), 0.8),
     ('epave-bulldozer', engins.carcasse('bulldozer'), (3072, 2048), 0.8),
     ('epave-grue-mobile', engins.carcasse('grue-mobile'), (3072, 2560), 0.8),
+    ('epave-tracteur-agricole', epave_agricole('tracteur-agricole'), (3072, 2560), 0.6),
+    ('epave-remorque-agricole', epave_agricole('remorque-agricole'), (3072, 2048), 0.6),
+    ('epave-moto-civile', epave_deux_roues('moto-civile'), (2048, 1024), 0.4),
+    ('epave-scooter', epave_deux_roues('scooter'), (2048, 1024), 0.4),
+    ('epave-bateau-de-peche', epave_bateau_de_peche, (4096, 2048), 1.2),
+    ('epave-voilier', epave_voilier, (2048, 2048), .8),
 ]
 
 

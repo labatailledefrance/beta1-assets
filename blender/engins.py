@@ -633,7 +633,7 @@ def peintres_engin(couleur, etat, graine, roue, capot, poids):
         'cadre': v(SOMBRE * 0.8, 5), 'noir': v(SOMBRE, 6), 'acier': peindre_acier_use(etat, graine + 60), 'chrome': gris(np.array((0.76, 0.77, 0.78)), graine + 70),
         'verre': peindre_verre(etat, graine + 71), 'grille': peindre_grille, 'jaune': v(JAUNE, 7), 'convoi': peindre_convoi, 'gabarit': peindre_gabarit,
         'feu-orange': gris(np.array((0.82, 0.42, 0.10)), graine + 72), 'treuil': v(SOMBRE * 1.3, 8), 'cable': gris(ACIER * 0.8, graine + 73, 2.0),
-        'moufle': v(np.array((176, 44, 36)) / 255, 9), 'plaque': gris(BLANC_FR, graine + 74),
+        'moufle': v(np.array((176, 44, 36)) / 255, 9), 'plaque': gris(BLANC_FR, graine + 74), 'immat': peindre_immat('FT-371-GV', etat, graine + 77),
     }
     if etat != 'neuve':
         for k in ('chenille', 'chenille-dedans', 'chrome', 'jante', 'galva', 'essieu'):

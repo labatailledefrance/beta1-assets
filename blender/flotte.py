@@ -13,10 +13,17 @@ import bpy, sys, os
 sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from nappes import *
+from brf import brf
+from chalutier import bateau_de_peche
+from chasseur import chasseur_de_mines
+from drone_surface import drone_de_surface
+from fdi import fdi
 from fremm import fremm
 from cargos import cargo
+from paquebot import paquebot
 from patrouilleur import patrouilleur
 from vedettes import Cotiere, Fluviale, Maritime, vedette
+from voilier import voilier
 
 _RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
 
@@ -24,12 +31,19 @@ _RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
 MODELES = [
     ('fremm-asm', fremm(False), (4096, 4096), 4.0),
     ('fremm-da', fremm(True), (4096, 4096), 4.0),
+    ('fdi', fdi, (4096, 4096), 4.0),
+    ('brf', brf, (4096, 4096), 5.0),
+    ('chasseur-de-mines', chasseur_de_mines, (4096, 2048), 2.0),
     ('patrouilleur-oceanique', patrouilleur, (4096, 4096), 2.5),
     ('vedette-cotiere', vedette(Cotiere), (4096, 2048), 1.5),
     ('vedette-gendarmerie-maritime', vedette(Maritime), (2048, 2048), 1.2),
     ('vedette-fluviale', vedette(Fluviale), (2048, 2048), .8),
     ('vraquier', cargo('vraquier'), (4096, 4096), 5.0),
     ('petrolier', cargo('petrolier'), (4096, 4096), 5.0),
+    ('paquebot', paquebot, (4096, 4096), 1.8),
+    ('bateau-de-peche', bateau_de_peche, (4096, 2048), 1.2),
+    ('voilier', voilier, (2048, 2048), .8),
+    ('drone-de-surface', drone_de_surface, (2048, 2048), .8),
 ]
 
 

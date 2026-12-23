@@ -211,18 +211,7 @@ def mat(da):
 
 def armement(n, da):
     """Tourelle de 76 mm, silos, missiles antinavires, leurres, canons de 20 mm."""
-    x, z = 44.2, 7.55
-    barre((x, 0, z), (x, 0, z + .4), 1.55, 'gris', 20, pas=(1, 4))
-    volume([[(x - 1.75, -1.25, z + .4), (x + 1.5, -1.25, z + .4), (x + 2.1, -.7, z + .4), (x + 2.1, .7, z + .4),
-             (x + 1.5, 1.25, z + .4), (x - 1.75, 1.25, z + .4)],
-            [(x - 1.4, -.95, z + 2.3), (x + .3, -.95, z + 2.3), (x + .55, -.6, z + 2.3), (x + .55, .6, z + 2.3),
-             (x + .3, .95, z + 2.3), (x - 1.4, .95, z + 2.3)]], 'tourelle', 'clair')
-    d = np.array([math.cos(.1), 0, math.sin(.1)])
-    p = np.array([x + .95, 0, z + 1.45])
-    bloc(x + .9, x + 1.75, -.26, .26, z + .9, z + 1.95, 'noir', pas=(0, 0), densite=0.6)
-    barre(p, p + d * 1.7, .17, 'noire', 12, pas=(1, 3))
-    barre(p + d * 1.6, p + d * 5.0, .1, 'noire', 12, pas=(1, 3), r2=.075)
-    barre(p + d * 4.75, p + d * 5.05, .12, 'noire', 12)
+    tourelle_76(44.2, 7.55)
     # Brise-lames.
     for s in (-1, 1):
         poutre((41.2, s * 6.7, 8.1), (50.2, s * .02, 8.35), .12, 1.05, 'gris', densite=0.7)
@@ -233,13 +222,7 @@ def armement(n, da):
     bloc(30.3, 38.7, -4.6, 4.6, 7.2, 7.85, 'silos', 'dessus-silos')
     # Missiles antinavires, un groupe vers chaque bord, entre le mât et le radar.
     for x0, s in ((.6, 1), (3.0, -1)):
-        for i in range(2):
-            for j in range(2):
-                a = np.array([x0 + .95 * i, -2.3 * s, 13.55 + .85 * j])
-                poutre(a, a + np.array([0, 5.6 * s, 1.55]), .78, .74, 'tubes', densite=0.8)
-        for y in (-1.2, 1.4):
-            bloc(x0 - .5, x0 + 1.45, y - .12, y + .12, TOIT, 13.9 + .28 * (y * s + 2.3), 'gris', pas=(0, 0),
-                 densite=0.5)
+        antinavires(x0, s, TOIT)
     # Conduites de tir et leurres, sur leurs socles, de part et d'autre du mât.
     for s in (-1, 1):
         k = lambda x0, x1, a, b, z: contour_en(x0, x1, s * a, s * b, z)

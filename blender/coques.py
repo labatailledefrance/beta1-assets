@@ -132,6 +132,34 @@ def niche(cote, x0, x1, z0, z1, ye, yi, fond='cloison', sol='plancher'):
     quad((x1, f, z0), (x1, b, z0), (x1, b, z1), (x1, f, z1), (-1, 0, 0), fond, **k)
 
 
+def muraille_percee(crete, X, bord, rangs, baies=(), pas=(1, 4), centre=6.0, elance=None):
+    """Muraille au-dessus de la ligne `rangs[0]`, jusqu'à `crete` = [(x, hauteur)], redans compris : `bord(x, z)` est
+    sa demi-largeur, `X` ses couples, `rangs` ses lignes. `baies` = [(x0, x1, z0, z1, demi-largeur du fond, bords)],
+    aux hauteurs des lignes : ouvertures et leur niche. `elance(x, z)` : avance des points, pour
+    une étrave en pente (les abscisses données sont celles de la première ligne)."""
+    xs = sorted({x for x, _ in crete} | {float(x) for x in X if min(abs(x - c) for c, _ in crete) > .03}
+                | {x for b in baies for x in b[:2]})
+    h = np.interp(xs, *zip(*crete))
+    P = np.array([[(x + (float(elance(x, z)) if elance else 0), max(float(bord(x, z)), .01), z) for z in [min(r, k) for r in rangs] + [k]]
+                  for x, k in zip(xs, h)])
+    zs = [*rangs, 99.0]
+    T = [[[any(b[0] < (x0 + x1) / 2 < b[1] and b[2] < (u + v) / 2 < b[3] and c in b[5] for b in baies)
+           for u, v in zip(zs, zs[1:])] for x0, x1 in zip(xs, xs[1:])] for c in (1, -1)]
+    k = np.clip((P[:, 0, 0] - .5 * xs[-1]) / (.5 * xs[-1]), 0, 1)
+    flanquer(P, 'haut', np.stack([P[:, 0, 0] - 12 * k, 0 * k, 0 * k + centre], 1), pas, trous=T)
+    for x0, x1, z0, z1, yi, cotes in baies:
+        for c in cotes:
+            niche(c, x0, x1, z0, z1, [float(bord(x, (z0 + z1) / 2)) - .02 for x in (x0, x1)], yi)
+
+
+def pont_entre(x0, x1, z, sorte, bord, retrait=.05, elance=None, maille=5.0, **k):
+    """Pont entre les murailles de `muraille_percee`, à la hauteur `z`, constante ou fonction de x."""
+    Xs = np.array([x0, *np.linspace(x0, x1, max(2, round((x1 - x0) / maille)))[1:-1], x1])
+    h = z if callable(z) else (lambda x: z)
+    P = np.array([[(x + (float(elance(x, h(x))) if elance else 0), s * max(float(bord(x, h(x))) - retrait, .01), float(h(x))) for s in (-1, 1)] for x in Xs])
+    nappe(P, P[..., :2], plan_neuf(sorte), sorte, (0, 0, 1), k.pop('pas', (2, 1)), **k)
+
+
 def treillis(etages, r=0.08, sorte='mature', croix=True):
     """Mât en treillis : `etages` = [(z, x0, x1, demi-largeur)] ; montants, ceintures et croix."""
     C = [[(x0, -y, z), (x1, -y, z), (x1, y, z), (x0, y, z)] for z, x0, x1, y in etages]
@@ -258,6 +286,42 @@ def semi_rigide(x, y, z, l=6.5, b=2.4, moteur=False, boudin='boudin'):
         bloc(x - k * 1.08, x - k * .93, y - .25, y + .25, z + .8, z + 1.65, 'noir', pas=(0, 0), densite=0.5)
 
 
+def tourelle_76(x, z):
+    """Tourelle furtive de 76 mm, canon vers l'avant, sur le pont `z`."""
+    barre((x, 0, z), (x, 0, z + .4), 1.55, 'gris', 20, pas=(1, 4))
+    volume([[(x - 1.75, -1.25, z + .4), (x + 1.5, -1.25, z + .4), (x + 2.1, -.7, z + .4), (x + 2.1, .7, z + .4),
+             (x + 1.5, 1.25, z + .4), (x - 1.75, 1.25, z + .4)],
+            [(x - 1.4, -.95, z + 2.3), (x + .3, -.95, z + 2.3), (x + .55, -.6, z + 2.3), (x + .55, .6, z + 2.3),
+             (x + .3, .95, z + 2.3), (x - 1.4, .95, z + 2.3)]], 'tourelle', 'clair')
+    d = np.array([math.cos(.1), 0, math.sin(.1)])
+    p = np.array([x + .95, 0, z + 1.45])
+    bloc(x + .9, x + 1.75, -.26, .26, z + .9, z + 1.95, 'noir', pas=(0, 0), densite=0.6)
+    barre(p, p + d * 1.7, .17, 'noire', 12, pas=(1, 3))
+    barre(p + d * 1.6, p + d * 5.0, .1, 'noire', 12, pas=(1, 3), r2=.075)
+    barre(p + d * 4.75, p + d * 5.05, .12, 'noire', 12)
+
+
+def antinavires(x0, s, z):
+    """Quatre conteneurs de missiles antinavires en travers, bouches vers le bord `s`, sur le pont `z`."""
+    for i in range(2):
+        for j in range(2):
+            a = np.array([x0 + .95 * i, -2.3 * s, z + .65 + .85 * j])
+            poutre(a, a + np.array([0, 5.6 * s, 1.55]), .78, .74, 'tubes', densite=0.8)
+    for y in (-1.2, 1.4):
+        bloc(x0 - .5, x0 + 1.45, y - .12, y + .12, z, z + 1.0 + .28 * (y * s + 2.3), 'gris', pas=(0, 0),
+             densite=0.5)
+
+
+def echouer(gite, assiette, z):
+    """Couche le navire construit : gîte à tribord et assiette (l'étrave haute) en degrés, puis relevé de `z` ; le sol est à 0."""
+    a, b = math.radians(gite), math.radians(assiette)
+    R = (np.array([[1, 0, 0], [0, math.cos(a), math.sin(a)], [0, -math.sin(a), math.cos(a)]])
+         @ np.array([[math.cos(b), 0, math.sin(b)], [0, 1, 0], [-math.sin(b), 0, math.cos(b)]]))
+    for n in NAPPES:
+        n.P = n.P @ R + (0, 0, z)
+        n.sens = n.sens @ R + (0, 0, z) if n.sens.ndim > 1 else n.sens @ R
+
+
 # ---------------------------------------------------------------------------
 # Peinture.
 
@@ -361,3 +425,20 @@ def peindre_toit_gris(q, flou):
     t.trait((x / 3.0 - np.round(x / 3.0)) * 3.0, l=0.02, force=0.3)
     t.trait((y / 2.6 - np.round(y / 2.6)) * 2.6, l=0.02, force=0.2)
     return t.c
+
+
+def naufrage(peintres, graine, rouille=1.0):
+    """Peintures d'une épave : couleurs passées, voile vert, vase, rouille en plaques."""
+    def passer(peintre, g):
+        def f(q, flou):
+            t = Toile(len(q), NOIR, flou)
+            c = np.asarray(peintre(q, flou), np.float32)
+            m = c.mean(1, keepdims=True)
+            t.c = (m + (c - m) * .62) * .84 + .035
+            n = bruit(q * 1.1, g) + .5 * bruit(q * 4.0, g + 1)
+            t.c += (np.array((84, 92, 66), np.float32) / 255 - t.c) * np.clip(bruit(q * .6, g + 2) * .7 + .08, 0, .5)[:, None].astype(np.float32)
+            t.c += (np.array((104, 94, 78), np.float32) / 255 - t.c) * (np.clip(bruit(q * 2.3, g + 1) * .8 + .05, 0, .6) * (1 - .7 * min(rouille, 1)))[:, None].astype(np.float32)
+            rouiller(t, np.clip(n * .9 + .08, 0, .85) * rouille)
+            return t.c
+        return f
+    return {k: passer(p, graine + 3 * i) for i, (k, p) in enumerate(peintres.items())}

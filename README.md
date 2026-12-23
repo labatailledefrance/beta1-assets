@@ -2,7 +2,7 @@
 
 Assets tiers de [La Bataille de France](https://labatailledefrance.fr), jeu vidéo open source de reconquête de la France face aux zombies : modèles 3D, textures, sons et polices. **Le dépôt ne contient aucun asset** : seulement leur manifeste ([manifeste.toml](manifeste.toml) : URL, taille, SHA-256, licence, auteur), figé comme un lockfile, et l'outil `assets`, qui les télécharge, les vérifie et les convertit dans les formats du jeu (Blender pour les maillages, Rust pour le reste).
 
-L'[inventaire](inventaire.toml) liste tout ce dont le jeu a besoin, un asset par ligne, avec son état : intégré, en attendant (bouche-trou tiers), ou provisoire. Chaque asset qui manque a un **provisoire** fait par le projet, qui se reconnaît à son damier magenta : modèle aux dimensions réelles, personnage et ses animations, son, icône, planche d'effet ou texture. Le vrai asset trouvé remplace son provisoire.
+L'[inventaire](inventaire.toml) liste tout ce dont le jeu a besoin, un asset par ligne, avec son état : intégré, en attendant (bouche-trou tiers), ou provisoire. Un son, une icône, une planche d'effet ou une texture qui manque a un **provisoire** fait par le projet, que son damier magenta signale s'il se voit ; le vrai asset trouvé le remplace. Les modèles n'en ont pas : ceux qu'aucune source ne donne sont modélisés par les scripts de [blender/](blender).
 
 Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/labatailledefrance/beta1-helm)) lance `assets publier` ; le résultat est servi sur le web, et le [client](https://github.com/labatailledefrance/beta1-client) le télécharge.
 
@@ -26,10 +26,9 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │                          PHA Mistral, engins de débarquement, ferry, roulier, frégates,
 │                          patrouilleurs, vedettes, cargos, véhicules militaires et civils,
 │                          engins, trains, épaves, stocks, mobilier urbain, constructions,
-│                          arbres et effets, modélisés par le projet (outils communs dans
-│                          nappes.py, formes.py, cellule.py, voilure.py, roulants.py,
-│                          navires.py, coques.py et corps.py), modèles
-│                          provisoires (damier magenta)
+│                          armes, arbres et effets, modélisés par le projet (outils communs
+│                          dans nappes.py, formes.py, cellule.py, voilure.py, roulants.py,
+│                          navires.py, coques.py, mecanique.py et corps.py)
 ├── essais/                essai de conversion sans Blender et empreintes attendues
 └── Dockerfile             image ghcr.io/labatailledefrance/beta1-assets, Blender compris
 ```
@@ -67,7 +66,7 @@ Règles pour contribuer :
 - Licences acceptées : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, CC-BY-NC-4.0, OFL-1.1**. `cargo test` refuse toute autre licence, un hôte de téléchargement inconnu (HTTPS seul : Poly Pizza, Poly Haven, OpenGameArt, GitHub ; Sketchfab par son API) et un ATTRIBUTIONS.md qui n'est pas à jour.
 - Modèles 3D faits par IA acceptés, aux mêmes conditions de licence et de qualité que les autres ; le dire dans la PR.
 - Ajouter un asset : un `[[asset]]` dans `manifeste.toml` (champs décrits en tête du fichier), avec la taille et le SHA-256 donnés par `assets empreinte`, puis `assets attributions --ecrire`, `cargo test` et une PR, relue comme un ajout de dépendance.
-- Remplacer un provisoire : sa ligne de `inventaire.toml` passe à `integre`, et sa ligne de `blender/provisoires.py` (ou sa recette) est retirée ; `cargo test` vérifie que les deux concordent.
+- Remplacer un provisoire : sa ligne de `inventaire.toml` passe à `integre` et sa recette est retirée ; `cargo test` vérifie que les deux concordent.
 
 ## Compilation
 
