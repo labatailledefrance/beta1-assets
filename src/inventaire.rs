@@ -43,20 +43,6 @@ pub enum CategorieModele {
     Arbres,
 }
 
-impl CategorieModele {
-    /// Constante de fichier de `blender/provisoires.py` pour un provisoire de cette catégorie.
-    pub fn fichier_provisoire(self) -> &'static str {
-        match self {
-            Self::Vehicules | Self::Aeronefs | Self::Navires | Self::Munitions => "VEHICULES",
-            Self::Constructions => "CONSTRUCTIONS",
-            Self::Objets => "OBJETS",
-            Self::Armes => "ARMES",
-            Self::Epaves => "EPAVES",
-            Self::Arbres => "",
-        }
-    }
-}
-
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Modele {
@@ -282,6 +268,9 @@ impl Inventaire {
             }
         }
         for m in &self.modeles {
+            if m.etat == Etat::Provisoire {
+                e.push(format!("modèle {} : pas de provisoire pour un modèle (blender/)", m.id));
+            }
             if m.categorie == CategorieModele::Arbres && m.etat != Etat::Integre {
                 e.push(format!("modèle {} : un arbre est fait par blender/arbres.py", m.id));
             }
@@ -323,15 +312,6 @@ impl Inventaire {
             }
         }
         e
-    }
-
-    /// Modèles provisoires : (id, constante de fichier de `provisoires.py`).
-    pub fn modeles_provisoires(&self) -> Vec<(&str, &'static str)> {
-        self.modeles
-            .iter()
-            .filter(|m| m.etat == Etat::Provisoire)
-            .map(|m| (m.id.as_str(), m.categorie.fichier_provisoire()))
-            .collect()
     }
 
     /// Comptes par état : (intégrés, en attendant, provisoires).
@@ -412,22 +392,11 @@ mod tests {
         assert!(Inventaire::lire(&double).is_err());
     }
 
-    /// Chaque modèle provisoire est fait par `provisoires.py`, dans le fichier de sa
-    /// catégorie, et chaque modèle de `provisoires.py` est un provisoire de l'inventaire.
+    /// Un modèle n'a pas de provisoire : il est fait pour de bon.
     #[test]
-    fn modeles_provisoires_faits() {
-        let inv = inventaire();
-        let script = include_str!("../blender/provisoires.py");
-        let faits = tuples(script, "MODELES");
-        let attendus = inv.modeles_provisoires();
-        for (id, fichier) in &attendus {
-            let f = faits.iter().find(|(n, _)| n == id).unwrap_or_else(|| panic!("{id} : absent de provisoires.py"));
-            assert_eq!(f.1.get(1).map(String::as_str), Some(*fichier), "{id} : fichier");
-        }
-        for (n, _) in &faits {
-            assert!(attendus.iter().any(|(id, _)| id == n), "{n} : dans provisoires.py, pas provisoire à l'inventaire");
-        }
-        assert_eq!(faits.len(), attendus.len(), "doublon dans provisoires.py");
+    fn refuse_un_modele_provisoire() {
+        let mauvais = INVENTAIRE.replacen("etat = \"integre\"", "etat = \"provisoire\"", 1);
+        assert!(Inventaire::lire(&mauvais).is_err());
     }
 
     /// Les vrais modèles convertis par `militaires.py` (véhicules, aéronefs, navires,
@@ -438,10 +407,15 @@ mod tests {
         let inv = inventaire();
         let script = include_str!("../blender/militaires.py");
         let projet = [
+            include_str!("../blender/armement.py"),
+            include_str!("../blender/avions.py"),
             include_str!("../blender/constructions.py"),
+            include_str!("../blender/flotte.py"),
+            include_str!("../blender/helicos.py"),
             include_str!("../blender/munitions.py"),
             include_str!("../blender/objets.py"),
             include_str!("../blender/terrestres.py"),
+            include_str!("../blender/trains.py"),
         ];
         let civils = include_str!("../blender/civils.py");
         let projet = projet.into_iter().flat_map(|s| tuples(s, "MODELES"));

@@ -1,6 +1,6 @@
 //! Provisoires faits en Rust, depuis l'inventaire (`inventaire.toml`) : sons,
 //! icônes, planches d'effets et textures du monde de chaque asset provisoire.
-//! Ceux des modèles sont faits par Blender (`blender/provisoires.py`).
+//! Les modèles n'en ont pas : ils sont faits pour de bon (`blender/`).
 //!
 //! Tous sont faits par le projet, sans IA (CC-BY-SA-4.0) ; les sons tirés des
 //! enregistrements CC0 du manifeste gardent leur source aux crédits. Chacun se
@@ -19,7 +19,7 @@ use std::path::Path;
 
 use crate::inventaire::{Etat, Inventaire};
 
-/// Magenta des damiers (celui de `blender/provisoires.py`).
+/// Magenta des damiers.
 pub const MAGENTA: [u8; 3] = [190, 50, 170];
 
 /// Côté d'une texture provisoire (px) et cases du damier par côté.

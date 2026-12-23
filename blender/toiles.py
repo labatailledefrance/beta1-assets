@@ -302,13 +302,13 @@ class Tente:
                       (n[0] * 0.5, n[1] * 0.5, 1), (0, 0), lisse=True)
 
 
-def caillebotis(x0, x1, y0, y1):
+def caillebotis(x0, x1, y0, y1, longeron='latte'):
     n = round((x1 - x0) / 0.1)
     for i in range(n):
         x = x0 + (i + 0.5) * (x1 - x0) / n
         poutre((x, y0, 0.055), (x, y1, 0.055), 0.078, 0.022, 'planche', pas=(0, 0), plan='latte', graine=2)
     for y in (y0 + 0.15, y1 - 0.15):
-        poutre((x0, y, 0.022), (x1, y, 0.022), 0.06, 0.044, 'planche', pas=(0, 0), plan='latte', graine=2)
+        poutre((x0, y, 0.022), (x1, y, 0.022), 0.06, 0.044, 'planche', pas=(0, 0), plan=longeron, graine=2)
 
 
 def jerrican(x, y, sorte='olive', z=0.0):

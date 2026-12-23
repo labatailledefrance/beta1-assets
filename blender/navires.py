@@ -1,5 +1,5 @@
 # Formes et peintures communes aux navires faits par le projet (E-01) : importé par
-# pha-mistral.py, eda-r.py, eda-s.py, ctm.py, ferry.py et roulier.py. Ne se lance pas seul.
+# pha-mistral.py, eda-r.py, eda-s.py, ctm.py, ferry.py, roulier.py et coques.py. Ne se lance pas seul.
 #
 # Repère : mètres, +X avant, +Y gauche (bâbord), +Z haut, origine à la flottaison, au
 # milieu de la coque. Construction et sortie : nappes.py ; formes simples : formes.py.

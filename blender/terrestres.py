@@ -11,14 +11,23 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import nappes
+from buffalo import buffalo
 from caesar import caesar_mk2
 from camions import pplog
 from centaure import centaure
+from dcl import dcl
+from deux_roues import moto_militaire
+from ebg import ebg_vt
+from egame import egame
 from griffon import griffon_genie, griffon_vss
 from lru import lru
+from pfm import pfm_porteur
+from petits_porteurs import fardier, quad_militaire
 from porte_char import porte_char
 from porteurs import ppld, ppt
 from serval import serval_ge, serval_genie, serval_lad, serval_mct, serval_mistral, serval_nrbc, serval_vpb
+from souvim import souvim
+from sprat import sprat
 from trm import camion_citerne, trm_10000
 from vbci import vbci_vpc
 from vbl import vb2l, vbl, vbl_porte_missiles, vbl_ultima
@@ -51,6 +60,18 @@ MODELES = [
     ('serval-genie', serval_genie, (2048, 3072), 0.7),
     ('serval-nrbc', serval_nrbc, (2048, 3072), 0.7),
     ('serval-ge', serval_ge, (2048, 3072), 0.7),
+    ('egame', egame, (3072, 2048), 0.7),
+    ('ebg-vt', ebg_vt, (3072, 3072), 0.8),
+    ('dcl', dcl, (3072, 3072), 0.8),
+    ('sprat', sprat(True), (4096, 3072), 0.8),
+    ('sprat-sans-travure', sprat(False), (3072, 3072), 0.8),
+    ('pfm-porteur', pfm_porteur, (4096, 3072), 0.8),
+    ('souvim-detection', souvim('detection'), (3072, 2560), 0.6),
+    ('souvim-neutralisation', souvim('neutralisation'), (3072, 2560), 0.6),
+    ('buffalo', buffalo, (3072, 3072), 0.8),
+    ('moto', moto_militaire, (2048, 1024), 0.4),
+    ('quad', quad_militaire, (2048, 1536), 0.4),
+    ('fardier', fardier, (2048, 2048), 0.4),
 ]
 
 for nom, construire, taille, ombre in MODELES:

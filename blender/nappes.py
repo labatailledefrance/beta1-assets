@@ -18,7 +18,7 @@ import numpy as np
 
 VERSION = 2
 AVION, NAVIRE, CONSTRUCTION = 2, 4, 5
-CAISSE, ROTOR = 0, 3
+CAISSE, ROTOR, TRAIN = 0, 3, 4
 AUCUN = 255
 LARGEUR, HAUTEUR = 4096, 2048
 DENSITE_MAX = 200.0     # texels par mètre, au plus (fixée par `atlas`)
@@ -476,9 +476,9 @@ def maillage(nom, nappes, saut, places, densite, origine=(0, 0, 0)):
     return o
 
 
-def occlusion(places, densite, distance, sol=False, solidaire=False):
+def occlusion(places, densite, distance, sol=False, solidaires=(0,)):
     """Occlusion ambiante de l'atlas, cuite par Cycles à demi-définition ; `sol` : le modèle est
-    posé par terre, qui l'ombre aussi ; `solidaire` : ses pièces mobiles et sa caisse s'ombrent entre elles."""
+    posé par terre, qui l'ombre aussi ; `solidaires` : ses pièces qui s'ombrent entre elles."""
     sc = bpy.context.scene
     sc.render.engine = 'CYCLES'
     sc.cycles.device = 'CPU'
@@ -498,7 +498,7 @@ def occlusion(places, densite, distance, sol=False, solidaire=False):
         bpy.ops.mesh.primitive_plane_add(size=200, location=(0, 0, -0.004))
     # Un groupe à la fois : l'hélice, qui tourne, n'ombre pas la nacelle.
     for corps in (True, False):
-        choix = [x for x in NAPPES if (solidaire or x.piece == 0) == corps and not x.loin]
+        choix = [x for x in NAPPES if (x.piece in solidaires) == corps and not x.loin]
         if not choix:
             continue
         cible = maillage('cible', [x for x in choix if x.premiere], None, places, densite)
@@ -578,7 +578,8 @@ def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False, mob
     `repere` : (sens de X, x et z de l'origine) ; `peintres` : sorte -> fonction (points, flou) ->
     couleurs ; `rotors` : pivots, dans le repère de construction, des pièces 1 et suivantes ;
     `ombre` : portée de l'occlusion ambiante (m) ; `sol` : posé par terre ; `mobiles` : (rôle, axe, pièce
-    parente, pivot) des pièces 1 et suivantes, à la place des rotors : tourelle, canon."""
+    parente, pivot) des pièces qui suivent les rotors : tourelle, canon, train, rotor d'hélicoptère. Une jambe de train se replie
+    d'un quart de tour, vers l'arrière (axe Y) ou vers l'axe de l'avion (axe X), puis disparaît."""
     REPERE[:] = repere
     places, densite = ranger()
     print('ATLAS', len(PLANS), 'plans,', round(densite, 1), 'texels par mètre')
@@ -589,7 +590,9 @@ def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False, mob
         m = S == k
         if m.any():
             C[m] = peintres[sorte](Q[m].astype(np.float64), flou)
-    ao = np.clip(occlusion(places, densite, ombre, sol, bool(mobiles)), 0, 1)
+    # Tourelle, canon et train ombrent la caisse, et elle eux ; un rotor, non.
+    solidaires = [0, *(1 + len(rotors) + k for k, m in enumerate(mobiles) if m[0] != ROTOR)]
+    ao = np.clip(occlusion(places, densite, ombre, sol, solidaires), 0, 1)
     C *= (0.42 + 0.58 * ao ** 1.15)[..., None]
     jpeg = en_jpeg(etaler(C, S != 255, MARGE))
     pieces = [(CAISSE, 2, AUCUN, (0.0, 0.0, 0.0))]

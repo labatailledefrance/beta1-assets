@@ -17,6 +17,7 @@ from colis import (boite_munitions, caisse_munitions, caisse_ouverte, palette, p
 from fils import palette_barbeles, tas_barbeles
 from mobilier import (abribus, banc, feu_tricolore, lampadaire, panneau_cedez, panneau_danger, panneau_direction,
                       panneau_limite, panneau_priorite, panneau_sens_interdit, panneau_stop, poubelle)
+from parachute import parachute
 from piles import (palette_autres_munitions, palette_bois, palette_cartons, palette_gabions, palette_sacs,
                    tas_autres_munitions, tas_bois, tas_caisses, tas_cartons, tas_cartons_neutres, tas_gabions,
                    tas_missiles, tas_palettes, tas_sacs)
@@ -74,6 +75,7 @@ MODELES = [
     ('sac-vivres', sac_vivres, (512, 512), 600.0, 0.1),
     ('sac-de-sable', sac_sable, (512, 512), 600.0, 0.1),
     ('citerne-souple', citerne_souple, (2048, 2048), 250.0, 0.6),
+    ('parachute', parachute, (1024, 1024), 200.0, 1.2),
     # Mobilier urbain et signalisation.
     ('lampadaire', lampadaire, (1024, 1024), 300.0, 0.4),
     ('feu-tricolore', feu_tricolore, (1024, 1024), 400.0, 0.3),

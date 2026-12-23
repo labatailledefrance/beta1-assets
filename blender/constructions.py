@@ -2,8 +2,7 @@
 #
 # Modélisées par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers, aux dimensions de
 # leur emprise (mod `base`, constructions/*.toml) ; formes relevées sur des photographies
-# (approchées, à vérifier). Le client lit ce fichier après constructions.p24v (militaires.py)
-# et avant constructions-provisoires.p24v (provisoires.py).
+# (approchées, à vérifier). Le client lit ce fichier après constructions.p24v (militaires.py).
 #
 # Construction et peinture : nappes.py et formes.py ; un module par famille. Repère : mètres,
 # +X longueur, +Y gauche, +Z haut, origine au sol, au centre de l'emprise.
@@ -16,11 +15,16 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import nappes
 from aires import emplacement_chasseur, emplacement_gros_porteur, zone_de_poser
+from atelier import atelier_maintenance
 from conteneurs import abri_modulaire
+from controle import point_de_controle
 from defenses import barbeles, chevaux_de_frise, mur_de_sacs, tour
 from depots import depot_carburant, depot_munitions
+from energie import eclairage_perimetre, groupe_electrogene, point_traitement_eau
 from incinerateur import incinerateur
 from largage import elingues, plateforme, plateforme_vide, voile, voile_affalee
+from ponts import pont_assaut, pont_flottant
+from terrassements import champ_de_mines, fosse_commune, piste_sommaire
 from toiles import filet, hopital, tente
 
 _RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
@@ -46,6 +50,16 @@ MODELES = [
     ('depot-carburant', depot_carburant, (2560, 1536), 0.6),
     ('depot-munitions', depot_munitions, (3072, 2048), 0.8),
     ('incinerateur', incinerateur, (3072, 2048), 0.8),
+    ('groupe-electrogene', groupe_electrogene, (2048, 1536), 0.4),
+    ('eclairage-perimetre', eclairage_perimetre, (2048, 1536), 0.4),
+    ('point-traitement-eau', point_traitement_eau, (3072, 3072), 0.6),
+    ('atelier-maintenance', atelier_maintenance, (4096, 3072), 1.2),
+    ('point-de-controle', point_de_controle, (3072, 2048), 0.4),
+    ('champ-de-mines', champ_de_mines, (2048, 1536), 0.3),
+    ('fosse-commune', fosse_commune, (3072, 2048), 0.5),
+    ('piste-sommaire', piste_sommaire, (3072, 2048), 0.4),
+    ('pont-assaut', pont_assaut, (3072, 3072), 0.6),
+    ('pont-flottant', pont_flottant, (3072, 3072), 0.5),
 ]
 
 faits = []

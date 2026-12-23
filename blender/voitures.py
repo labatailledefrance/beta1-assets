@@ -125,6 +125,21 @@ def plaque_auto(p, sens, h=0.055, l=0.26):
 # Peintures.
 
 
+def peindre_immat(numero, etat, graine):
+    """Plaque civile, peinte en (u, v) depuis son milieu."""
+    def f(q, flou):
+        u, v, _ = q.T
+        t = Toile(len(q), np.array((0.90, 0.90, 0.87)), flou)
+        t.pose(0.222 - np.abs(u), np.array((30, 62, 140)) / 255)
+        _, l = texte(numero, 0.060, ppm=700, flou=flou / 2)
+        ecrire(t, numero, 0.060, u, v, -l / 2, -0.030, NOIR, flou=flou / 2)
+        if etat != 'neuve':
+            t.c *= 0.62 if etat != 'brulee' else 0.25
+            t.eclat(0.25 * bruit(q * 40, graine))
+        return t.c
+    return f
+
+
 def usure(t, q, etat, graine, bas=0.34, clair=0.3):
     """Ce que le temps ou le feu a fait de la tôle, selon l'état de la voiture."""
     b = lambda e, k: bruit(q * e, graine + k)
@@ -373,17 +388,6 @@ def peintres_voiture(g, couleur, etat='neuve', graine=5000, numero='FV-318-KD'):
         t.c += (BOUE.astype(np.float32) * 0.8 - t.c) * k[:, None].astype(np.float32)
         return t.c
 
-    def immat(q, flou):
-        u, v, _ = q.T
-        t = Toile(len(q), np.array((0.90, 0.90, 0.87)), flou)
-        t.pose(0.222 - np.abs(u), np.array((30, 62, 140)) / 255)
-        _, l = texte(numero, 0.060, ppm=700, flou=flou / 2)
-        ecrire(t, numero, 0.060, u, v, -l / 2, -0.030, NOIR, flou=flou / 2)
-        if etat != 'neuve':
-            t.c *= 0.62 if etat != 'brulee' else 0.25
-            t.eclat(0.25 * bruit(q * 40, graine + 70))
-        return t.c
-
     if g.poids_lourd:
         jante = peindre_jante(np.array((150, 152, 150)) / 255 * (1 if etat == 'neuve' else 0.6), g.rj, graine + 63, boulons=10, rb=g.rj * 0.56,
                               trous=8, boue=0.4 if etat == 'neuve' else 0.9, rm=g.rj * 0.40)
@@ -393,7 +397,7 @@ def peintres_voiture(g, couleur, etat='neuve', graine=5000, numero='FV-318-KD'):
     return {
         **(g.sortes(etat, graine) if g.sortes else {}),
         'flanc': flanc, 'cote': cote, 'toit': toit, 'avant': avant, 'arriere': arriere, 'jante': jante, 'pneu': pneu,
-        'immat': immat, 'plastique': noir, 'passage': peindre_passage, 'chrome': gris(CHROME * (1 if etat == 'neuve' else 0.6), graine + 73, 1.5),
+        'immat': peindre_immat(numero, etat, graine + 70), 'plastique': noir, 'passage': peindre_passage, 'chrome': gris(CHROME * (1 if etat == 'neuve' else 0.6), graine + 73, 1.5),
         'fer': gris(FER_BRULE * 0.7, graine + 74, 4.0), 'caisse': lambda q, flou: fin(Toile(len(q), couleur, flou), q, 5),
         'miroir': gris(np.array((120, 136, 146)) / 255 * (1 if etat == 'neuve' else 0.4), graine + 75),
         'bleu': gris(np.array((24, 60, 170)) / 255, graine + 76), 'feu-orange': peindre_glace(np.array((214, 118, 24)) / 255),
