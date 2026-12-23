@@ -26,7 +26,7 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │                          véhicules militaires et civils, épaves, stocks, mobilier urbain,
 │                          constructions d'une base, arbres et effets (feu, fumée) modélisés
 │                          par le projet (outils communs dans nappes.py, formes.py,
-│                          roulants.py et navires.py), modèles, personnages et animations
+│                          roulants.py, navires.py et corps.py), modèles
 │                          provisoires (damier magenta)
 ├── essais/                essai de conversion sans Blender et empreintes attendues
 └── Dockerfile             image ghcr.io/labatailledefrance/beta1-assets, Blender compris
@@ -65,7 +65,7 @@ Règles pour contribuer :
 - Licences acceptées : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, CC-BY-NC-4.0, OFL-1.1**. `cargo test` refuse toute autre licence, un hôte de téléchargement inconnu (HTTPS seul : Poly Pizza, Poly Haven, OpenGameArt, GitHub ; Sketchfab par son API) et un ATTRIBUTIONS.md qui n'est pas à jour.
 - Modèles 3D faits par IA acceptés, aux mêmes conditions de licence et de qualité que les autres ; le dire dans la PR.
 - Ajouter un asset : un `[[asset]]` dans `manifeste.toml` (champs décrits en tête du fichier), avec la taille et le SHA-256 donnés par `assets empreinte`, puis `assets attributions --ecrire`, `cargo test` et une PR, relue comme un ajout de dépendance.
-- Remplacer un provisoire : sa ligne de `inventaire.toml` passe à `integre`, et sa ligne de `blender/provisoires.py` ou `blender/personnages.py` (ou sa recette) est retirée ; `cargo test` vérifie que les deux concordent.
+- Remplacer un provisoire : sa ligne de `inventaire.toml` passe à `integre`, et sa ligne de `blender/provisoires.py` (ou sa recette) est retirée ; `cargo test` vérifie que les deux concordent.
 
 ## Compilation
 

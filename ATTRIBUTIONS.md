@@ -51,12 +51,7 @@ Fichier généré depuis `manifeste.toml` (`cargo run -- attributions --ecrire`)
 | [Low Poly Cargo Ship](https://sketchfab.com/3d-models/low-poly-cargo-ship-4c22cbaf01c1427f8ab60b3a07b1b32c) | Javier\_Fernandez | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) | à l'échelle (140 m), avant retourné (superstructure à l'arrière), deux niveaux de détail, normales lissées, repère du jeu |
 | [Truck](https://poly.pizza/m/cXw6oiFtZ8) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | camion militaire : échelle, réduction, peint en vert armée |
 | [Tree](https://poly.pizza/m/2paAm1ja4w) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | échelle, réduction, matériaux mats |
-| [Casual](https://poly.pizza/m/kZ3DmIoGip) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | zombie : réduction, teintes, bras tendus, animations précalculées |
-| [Worker](https://poly.pizza/m/Yg2bQZO6Hj) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | zombie : réduction, teintes, bras tendus, animations précalculées |
-| [Farmer](https://poly.pizza/m/7pn3R6hPvE) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | zombie : réduction, teintes, bras tendus, animations précalculées |
-| [Adventurer](https://poly.pizza/m/5EGWBMpuXq) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | zombie : réduction, teintes, bras tendus, animations précalculées |
-| [SWAT](https://poly.pizza/m/Btfn3G5Xv4) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | soldat : réduction, treillis, arme en main, animations précalculées |
-| [Assault Rifle](https://poly.pizza/m/Bgvuu4CUMV) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | réduction, fusionné à la main du soldat |
+| [SWAT](https://poly.pizza/m/Btfn3G5Xv4) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | squelette et animations seuls : bras et appuis recalculés, sur les personnages du projet |
 | [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
 | [Aerial Sand](https://polyhaven.com/a/aerial_sand) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
 | [Brown Mud](https://polyhaven.com/a/brown_mud) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
