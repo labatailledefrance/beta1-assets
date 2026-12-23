@@ -14,6 +14,8 @@ import nappes
 from caesar import caesar_mk2
 from camions import pplog
 from centaure import centaure
+from ebg import ebg_vt
+from egame import egame
 from griffon import griffon_genie, griffon_vss
 from lru import lru
 from porte_char import porte_char
@@ -51,6 +53,8 @@ MODELES = [
     ('serval-genie', serval_genie, (2048, 3072), 0.7),
     ('serval-nrbc', serval_nrbc, (2048, 3072), 0.7),
     ('serval-ge', serval_ge, (2048, 3072), 0.7),
+    ('egame', egame, (3072, 2048), 0.7),
+    ('ebg-vt', ebg_vt, (3072, 3072), 0.8),
 ]
 
 for nom, construire, taille, ombre in MODELES:

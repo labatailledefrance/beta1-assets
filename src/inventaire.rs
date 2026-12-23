@@ -439,9 +439,11 @@ mod tests {
         let script = include_str!("../blender/militaires.py");
         let projet = [
             include_str!("../blender/constructions.py"),
+            include_str!("../blender/helicos.py"),
             include_str!("../blender/munitions.py"),
             include_str!("../blender/objets.py"),
             include_str!("../blender/terrestres.py"),
+            include_str!("../blender/trains.py"),
         ];
         let civils = include_str!("../blender/civils.py");
         let projet = projet.into_iter().flat_map(|s| tuples(s, "MODELES"));

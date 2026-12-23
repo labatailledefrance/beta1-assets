@@ -578,7 +578,7 @@ def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False, mob
     `repere` : (sens de X, x et z de l'origine) ; `peintres` : sorte -> fonction (points, flou) ->
     couleurs ; `rotors` : pivots, dans le repère de construction, des pièces 1 et suivantes ;
     `ombre` : portée de l'occlusion ambiante (m) ; `sol` : posé par terre ; `mobiles` : (rôle, axe, pièce
-    parente, pivot) des pièces qui suivent les rotors : tourelle, canon, train. Une jambe de train se replie
+    parente, pivot) des pièces qui suivent les rotors : tourelle, canon, train, rotor d'hélicoptère. Une jambe de train se replie
     d'un quart de tour, vers l'arrière (axe Y) ou vers l'axe de l'avion (axe X), puis disparaît."""
     REPERE[:] = repere
     places, densite = ranger()
@@ -591,7 +591,7 @@ def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False, mob
         if m.any():
             C[m] = peintres[sorte](Q[m].astype(np.float64), flou)
     # Tourelle, canon et train ombrent la caisse, et elle eux ; un rotor, non.
-    solidaires = [0, *range(1 + len(rotors), 1 + len(rotors) + len(mobiles))]
+    solidaires = [0, *(1 + len(rotors) + k for k, m in enumerate(mobiles) if m[0] != ROTOR)]
     ao = np.clip(occlusion(places, densite, ombre, sol, solidaires), 0, 1)
     C *= (0.42 + 0.58 * ao ** 1.15)[..., None]
     jpeg = en_jpeg(etaler(C, S != 255, MARGE))

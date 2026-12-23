@@ -10,6 +10,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
+import engins
 import nappes
 import pompiers
 import routiers
@@ -37,6 +38,10 @@ VEHICULES = [
     ('echelle-pompiers', pompiers.neuve('echelle-pompiers'), (3072, 2560), 0.8),
     ('bus', routiers.neuve('bus'), (3072, 2048), 0.8),
     ('car', routiers.neuve('car'), (3072, 2048), 0.8),
+    ('pelle-mecanique', engins.neuf('pelle-mecanique'), (3072, 2048), 0.8),
+    ('chargeuse', engins.neuf('chargeuse'), (3072, 2048), 0.8),
+    ('bulldozer', engins.neuf('bulldozer'), (3072, 2048), 0.8),
+    ('grue-mobile', engins.neuf('grue-mobile'), (3072, 2560), 0.8),
 ]
 EPAVES = [
     ('epave-citadine', epave('citadine'), (2048, 1024), 0.6),
@@ -50,6 +55,10 @@ EPAVES = [
     ('epave-camion-citerne-civil', routiers.epave('camion-citerne-civil'), (3072, 2048), 0.8),
     ('epave-bus', routiers.epave('bus'), (3072, 2048), 0.8),
     ('epave-car', routiers.epave('car'), (3072, 2048), 0.8),
+    ('epave-pelle-mecanique', engins.carcasse('pelle-mecanique'), (3072, 2048), 0.8),
+    ('epave-chargeuse', engins.carcasse('chargeuse'), (3072, 2048), 0.8),
+    ('epave-bulldozer', engins.carcasse('bulldozer'), (3072, 2048), 0.8),
+    ('epave-grue-mobile', engins.carcasse('grue-mobile'), (3072, 2560), 0.8),
 ]
 
 

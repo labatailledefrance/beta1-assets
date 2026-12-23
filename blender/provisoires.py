@@ -14,20 +14,19 @@
 # valeurs publiques approchées, à vérifier) ou à celles de l'emprise du
 # catalogue (constructions, mod `base`), qui donnent la silhouette, rien de
 # plus. La plupart sortent de gabarits (blindé à roues, camion, voiture,
-# chenillé, avion, hélicoptère, navire). Leur texture les signale : un
+# chenillé, avion, navire). Leur texture les signale : un
 # damier magenta et d'une teinte de la pièce, projeté sur chaque face selon son
 # axe dominant (répété), pour qu'on ne les prenne jamais pour un asset fini.
 # Marquages (pont d'envol, croix rouge, gyrophares) en
 # couleur unie.
 #
 # Repère et format : ceux de militaires.py (mètres, +X avant ou longueur,
-# +Y gauche, +Z haut ; véhicules terrestres et hélicoptères : au sol, au centre
+# +Y gauche, +Z haut ; véhicules terrestres : au sol, au centre
 # de la caisse ; navires : à la flottaison, au milieu de la coque ; avions
 # et drones, qui volent : au centre du modèle, le client relevant un
 # avion posé sur ses roues ; constructions, objets, épaves : au sol, au centre de
-# l'emprise ; armes : à la poignée, +X vers la bouche). Une pièce, la caisse, sauf les
-# hélicoptères : leurs rotors sont des pièces à part, que le client fait tourner
-# (axe Z pour le rotor principal, Y pour le rotor de queue ou le fenestron).
+# l'emprise ; armes : à la poignée, +X vers la bouche). Une pièce, la caisse ;
+# hélices et rotors sont des pièces à part, que le client fait tourner.
 # Deux niveaux : 0 détaillé (arêtes arrondies), 1 simplifié.
 #
 # blender -b --factory-startup -P blender/provisoires.py -- <racine> <sortie> [nom…]
@@ -135,30 +134,6 @@ def cylindre(bm, x, y, z0, z1, rayon, cotes=12, m=0):
     bmesh.ops.translate(bm, vec=(x, y, (z0 + z1) / 2), verts=r['verts'])
     matiere(r['verts'], m)
     return r['verts']
-
-
-def tore(bm, centre, grand, petit, n_grand, n_petit, matrice=None, m=0):
-    """Anneau d'axe X (normale du plan de l'anneau), centré en `centre`."""
-    anneaux = []
-    for i in range(n_grand):
-        a = 2 * math.pi * i / n_grand
-        c, s = math.cos(a), math.sin(a)
-        anneau = []
-        for j in range(n_petit):
-            b = 2 * math.pi * j / n_petit
-            r = grand + petit * math.cos(b)
-            anneau.append(bm.verts.new((petit * math.sin(b), r * c, r * s)))
-        anneaux.append(anneau)
-    for i in range(n_grand):
-        a1, a2 = anneaux[i], anneaux[(i + 1) % n_grand]
-        for j in range(n_petit):
-            k = (j + 1) % n_petit
-            bm.faces.new((a1[j], a2[j], a2[k], a1[k])).material_index = m
-    v = [x for a in anneaux for x in a]
-    if matrice is not None:
-        tourner(bm, v, matrice)
-    bmesh.ops.translate(bm, vec=centre, verts=v)
-    return v
 
 
 def loft(bm, sections, m=0):
@@ -330,14 +305,6 @@ def plateau(bm, x0, x1, l, z, ridelle=0.5, m=0):
     boite(bm, x0, x0 + 0.06, -l / 2, l / 2, z + 0.12, z + ridelle, m=m)
 
 
-def citerne(bm, x0, x1, r, z, pres, m=0, ry=None):
-    """Citerne d'axe X, posée en z (section elliptique si ry)."""
-    c = 16 if pres else 10
-    ry = ry or r
-    fuseau(bm, [(x1, ry * 0.8, r * 0.8, z + r), (x1 - 0.25, ry, r, z + r), (x0 + 0.25, ry, r, z + r),
-                (x0, ry * 0.8, r * 0.8, z + r)], c, m=m)
-
-
 def epave(construire, affaisse=0.18, roulis=4.0):
     """Épave d'un modèle : affaissée, penchée (pneus crevés), sa teinte rouillée."""
     def f(bm, pres):
@@ -402,28 +369,6 @@ def dcl(bm, pres):
     boite(bm, 1.0, 2.6, -1.2, -0.2, 2.3, 2.8, m=1)
 
 
-def ebg(bm, pres):
-    """EBG VT : 7,9 × 3,4 × 2,9 m (lame comprise) ; chenillé, lame avant, bras arrière."""
-    chenilles(bm, pres, 6.8, 3.4, 1.9)
-    boite(bm, -1.0, 1.6, -1.2, 0.2, 1.9, 2.9)
-    caisson(bm, 3.4, 3.65, -1.8, 1.8, 0.0, 1.0)
-    poutre(bm, (-3.0, 0.8, 1.9), (-1.0, 0.8, 2.7), 0.25)
-    poutre(bm, (-1.0, 0.8, 2.7), (-3.6, 0.8, 1.2), 0.2)
-
-
-def egame(bm, pres):
-    """EGAME : 9,8 × 2,55 × 3,4 m ; pelle sur roues, bras replié vers l'avant."""
-    roues(bm, (-2.6, -1.2, 2.2), 2.1, 0.6, 0.5, pres)
-    boite(bm, -3.6, 3.0, -1.2, 1.2, 0.8, 1.4)
-    c = loft(bm, [(-0.5, 1.2, 1.2, 1.4, 3.3), (1.0, 1.2, 1.15, 1.4, 3.3), (1.3, 1.2, 1.1, 1.4, 2.4)])
-    vitrage(c, 1.0, 1.31, 2.4)
-    boite(bm, -3.6, -0.6, -1.2, 1.2, 1.4, 2.5)
-    poutre(bm, (0.0, -0.8, 1.8), (3.5, -0.8, 3.0), 0.3)
-    poutre(bm, (3.5, -0.8, 3.0), (4.6, -0.8, 1.0), 0.25)
-    boite(bm, 4.3, 4.9, -1.2, -0.4, 0.3, 1.0, m=1)
-    caisson(bm, -4.9, -4.6, -1.2, 1.2, 0.4, 1.2)
-
-
 def sprat(bm, pres, travure):
     """SPRAT : 12,4 × 2,55 × 4,0 m (avec travure) ; 8 × 8, travure repliée sur le dos."""
     z, xc = camion(bm, pres, 12.4, 2.55, 3.3, 4, 0.6, cab=2.5)
@@ -462,53 +407,6 @@ def buffalo(bm, pres):
 
 
 # Trains : origine au rail, au milieu du véhicule.
-def bogies(bm, pres, xs):
-    for x in xs:
-        boite(bm, x - 1.3, x + 1.3, -1.0, 1.0, 0.25, 0.8, m=1)
-        for dx in (-0.9, 0.9):
-            roue(bm, x + dx, 0.0, 0.45, 0.45, 1.5, 12 if pres else 8, m=1)
-
-
-def locomotive(bm, pres):
-    """Locomotive électrique (fret) : 19,5 × 3,0 × 4,3 m, deux cabines, pantographe."""
-    bogies(bm, pres, (-6.0, 6.0))
-    c = loft(bm, [(-9.75, 1.4, 1.3, 1.1, 3.4), (-9.2, 1.5, 1.4, 1.1, 4.0), (9.2, 1.5, 1.4, 1.1, 4.0),
-                  (9.75, 1.4, 1.3, 1.1, 3.4)])
-    vitrage(c, 9.2, 9.76, 3.0)
-    vitrage(c, -9.76, -9.2, 3.0)
-    poutre(bm, (3.0, 0.0, 4.0), (4.2, 0.0, 4.6), 0.06, m=1)
-    boite(bm, 3.8, 4.6, -0.8, 0.8, 4.55, 4.6, m=1)
-
-
-def wagon(bm, pres, genre):
-    """Wagons de 19,6 m (plat, porte-conteneurs) ou 16 m (citerne)."""
-    L = 16.0 if genre == 'citerne' else 19.6
-    bogies(bm, pres, (-L / 2 + 2.5, L / 2 - 2.5))
-    if genre == 'citerne':
-        boite(bm, -L / 2, L / 2, -1.3, 1.3, 0.8, 1.1)
-        citerne(bm, -L / 2 + 0.3, L / 2 - 0.3, 1.45, 1.1, pres)
-    elif genre == 'conteneurs':
-        boite(bm, -L / 2, L / 2, -0.6, 0.6, 0.8, 1.1)
-        for x in (-L / 2, -L / 6, L / 6, L / 2 - 0.2):
-            boite(bm, x, x + 0.2, -1.3, 1.3, 0.9, 1.2)
-    else:
-        boite(bm, -L / 2, L / 2, -1.45, 1.45, 0.8, 1.25)
-        for x in range(-9, 10, 3):
-            for y in (-1.4, 1.4):
-                boite(bm, x - 0.05, x + 0.05, y - 0.05, y + 0.05, 1.25, 1.9, m=1)
-
-
-def rame(bm, pres):
-    """Rame électrique, une voiture motrice : 26,5 × 2,9 × 4,0 m, nez profilé à l'avant."""
-    bogies(bm, pres, (-10.5, 10.5))
-    c = loft(bm, [(-13.25, 1.45, 1.4, 0.9, 3.9), (11.0, 1.45, 1.4, 0.9, 3.9), (12.6, 1.4, 1.2, 0.9, 3.5),
-                  (13.25, 1.2, 0.8, 0.9, 2.2)])
-    vitrage(c, 11.0, 12.7, 2.6)
-    for x in range(-12, 10, 2):
-        boite(bm, x, x + 1.4, -1.46, 1.46, 2.2, 3.0, m=1)
-    poutre(bm, (-6.0, 0.0, 3.9), (-4.8, 0.0, 4.5), 0.06, m=1)
-
-
 def tracteur_agricole(bm, pres):
     """Tracteur agricole : 4,5 × 2,3 × 2,9 m ; grandes roues arrière, cabine vitrée."""
     c = 14 if pres else 8
@@ -529,45 +427,6 @@ def remorque_agricole(bm, pres):
     boite(bm, -3.0, -2.95, -1.22, 1.22, 1.15, 2.2)
     boite(bm, 2.55, 2.6, -1.22, 1.22, 1.15, 2.2)
     poutre(bm, (2.6, 0.0, 0.9), (3.25, 0.0, 0.6), 0.1, m=1)
-
-
-def pelle_mecanique(bm, pres):
-    """Pelle mécanique sur chenilles : 9,5 × 2,9 × 3,1 m, bras replié vers l'avant."""
-    chenilles(bm, pres, 4.4, 2.9, 1.0, larg=0.6, hc=1.0)
-    cylindre(bm, 0.0, 0.0, 1.0, 1.2, 1.2, 12 if pres else 8)
-    boite(bm, -2.6, 0.8, -1.3, 1.3, 1.2, 2.3)
-    boite(bm, 0.0, 0.9, -1.3, -0.4, 2.3, 3.1, m=1)
-    poutre(bm, (0.6, 0.0, 2.0), (3.6, 0.0, 3.0), 0.4)
-    poutre(bm, (3.6, 0.0, 3.0), (4.6, 0.0, 0.8), 0.3)
-    boite(bm, 4.2, 4.75, -0.5, 0.5, 0.2, 0.9, m=1)
-
-
-def chargeuse(bm, pres):
-    """Chargeuse : 7,5 × 2,6 × 3,3 m ; quatre grandes roues, godet à l'avant."""
-    roues(bm, (-1.5, 1.3), 2.0, 0.75, 0.55, pres)
-    boite(bm, -3.2, 2.2, -0.9, 0.9, 0.8, 1.7)
-    boite(bm, -0.6, 0.6, -0.8, 0.8, 1.7, 3.3, m=1)
-    boite(bm, -0.7, 0.7, -0.85, 0.85, 3.25, 3.35)
-    for y in (-0.7, 0.7):
-        poutre(bm, (1.5, y, 1.5), (3.0, y, 0.8), 0.2)
-    boite(bm, 3.0, 3.75, -1.3, 1.3, 0.2, 1.2)
-
-
-def bulldozer(bm, pres):
-    """Bulldozer : 5,5 × 3,4 × 3,2 m ; chenillé, lame avant, cabine."""
-    chenilles(bm, pres, 4.2, 2.6, 1.6, larg=0.55, hc=0.9)
-    boite(bm, -1.6, 0.2, -0.8, 0.8, 1.6, 3.2, m=1)
-    caisson(bm, 2.4, 2.75, -1.7, 1.7, 0.0, 1.4)
-    for y in (-1.2, 1.2):
-        poutre(bm, (0.5, y, 0.8), (2.4, y, 0.6), 0.15, m=1)
-
-
-def grue_mobile(bm, pres):
-    """Grue mobile : 13,2 × 2,75 × 3,9 m ; porteur 4 essieux, flèche couchée vers l'avant."""
-    z, xc = camion(bm, pres, 13.2, 2.75, 3.0, 4, 0.6, cab=2.2)
-    boite(bm, -6.6, xc - 0.1, -1.3, 1.3, z, z + 0.7)
-    boite(bm, -5.6, -2.8, -1.2, 1.2, z + 0.7, 3.0)
-    caisson(bm, -4.5, 6.4, -0.45, 0.45, 3.0, 3.8)
 
 
 # --- Aéronefs (posés sur leur train, puis centrés) ----------------------------
@@ -687,76 +546,6 @@ def drone_male(bm, pres, L, env, H, propulsif, queue_v):
 
 # Hélicoptères : au sol, au centre de la caisse ; rotors en pièces à part, que le
 # client fait tourner (axe Z : rotor principal ; Y : rotor de queue, fenestron).
-
-
-def rotor_principal(zr, rayon, pales):
-    def f(bm, pres):
-        cylindre(bm, 0.0, 0.0, zr - 0.15, zr + 0.12, 0.35, 12 if pres else 8, m=1)
-        for k in range(pales):
-            v = boite(bm, 0.3, rayon, -0.26, 0.26, -0.04, 0.04, m=1)
-            tourner(bm, v, Matrix.Rotation(2 * math.pi * k / pales, 3, 'Z'))
-            bmesh.ops.translate(bm, vec=(0.0, 0.0, zr), verts=v)
-    return f
-
-
-def rotor_queue(xq, yq, zq, rayon, pales):
-    def f(bm, pres):
-        for k in range(pales):
-            v = boite(bm, -0.07, 0.07, -0.03, 0.03, 0.08, rayon, m=1)
-            tourner(bm, v, Matrix.Rotation(2 * math.pi * k / pales, 3, 'Y'))
-            bmesh.ops.translate(bm, vec=(xq, yq, zq), verts=v)
-    return f
-
-
-def helico(L, rotor, H, r, pales, fenestron=False, patins=False, armes=None, flotteurs=False):
-    """Hélicoptère de `L` m (fuselage, queue comprise), rotor de `rotor` m de diamètre,
-    `H` m de haut ; armes : 'canon', 'missiles', 'mistral', 'viseur', ou None."""
-    def construire(bm, pres):
-        c = 14 if pres else 10
-        zc = H * 0.4
-        corps = fuseau(bm, [(L * 0.45, 0, 0, zc - 0.2 * r), (L * 0.42, r * 0.55, r * 0.55, zc - 0.05 * r),
-                            (L * 0.3, r, r * 1.05, zc + 0.05 * r), (-L * 0.05, r, r * 1.05, zc + 0.05 * r),
-                            (-L * 0.15, r * 0.35, r * 0.4, zc + 0.4 * r), (-L * 0.5, r * 0.16, r * 0.2, zc + 0.55 * r)], c)
-        vitrage(corps, L * 0.27, L * 0.46, zc + 0.1 * r)
-        zq = zc + 0.55 * r
-        xq = -L * 0.46
-        derive(bm, xq + L * 0.06, L * 0.1, H * 0.32, zq - 0.2, fleche=L * 0.05)
-        aile(bm, -L * 0.36, L * 0.05, r * 3.2, zq - 0.1, effile=0.8)
-        zr = H - 0.25
-        boite(bm, -r * 0.9, r * 0.9, -r * 0.6, r * 0.6, zc + r * 0.9, zr - 0.35, arrondi=0.05 if pres else 0.0)
-        cylindre(bm, 0.0, 0.0, zr - 0.4, zr - 0.15, 0.15, c, m=1)
-        if patins:
-            for s in (-1, 1):
-                boite(bm, -L * 0.18, L * 0.22, s * r * 1.1 - 0.05, s * r * 1.1 + 0.05, 0.0, 0.08, m=1)
-                for x in (-L * 0.1, L * 0.12):
-                    poutre(bm, (x, s * r * 1.1, 0.05), (x, s * r * 0.6, zc - r * 0.8), 0.05, m=1)
-        else:
-            train(bm, pres, L * 0.3, -L * 0.05, r * 2.4, 0.35, zc - r * 0.8)
-        if armes:
-            for s in (-1, 1):
-                poutre(bm, (0.0, s * r * 0.9, zc - 0.1 * r), (0.0, s * r * 2.0, zc - 0.1 * r), 0.08)
-                if armes == 'canon' and s > 0:
-                    fuseau(bm, [(L * 0.15, 0.05, 0.05, zc - 0.3 * r), (-0.4, 0.1, 0.1, zc - 0.3 * r)], 8, m=1, y=s * r * 1.9)
-                elif armes in ('missiles', 'mistral', 'viseur'):
-                    for dy in (-0.15, 0.15):
-                        fuseau(bm, [(0.7, 0.07, 0.07, zc - 0.25 * r), (-0.6, 0.07, 0.07, zc - 0.25 * r)], 8, m=2,
-                               y=s * r * 2.0 + dy)
-            if armes == 'viseur':
-                cylindre(bm, 0.0, 0.0, zr - 0.15, zr + 0.55, 0.22, c, m=1)
-        if flotteurs:
-            for s in (-1, 1):
-                boite(bm, -L * 0.05, L * 0.25, s * r * 1.05 - 0.15, s * r * 1.05 + 0.15, zc - r * 0.6, zc - r * 0.3, m=2)
-        pieces = [(ROTOR, 2, 0, (0.0, 0.0, zr), rotor_principal(zr, rotor / 2, pales))]
-        if fenestron:
-            tore(bm, (xq + L * 0.02, 0.0, zq + H * 0.12), 0.45, 0.08, 16 if pres else 10, 6,
-                 Matrix.Rotation(math.radians(90), 3, 'Z'))
-            pieces.append((ROTOR, 1, 0, (xq + L * 0.02, 0.0, zq + H * 0.12),
-                           rotor_queue(xq + L * 0.02, 0.0, zq + H * 0.12, 0.4, 8)))
-        else:
-            pieces.append((ROTOR, 1, 0, (xq, -0.35, zq + H * 0.15),
-                           rotor_queue(xq, -0.35, zq + H * 0.15, rotor * 0.1, 4)))
-        return pieces
-    return construire
 
 
 # --- Navires (à la flottaison, au milieu de la coque) ------------------------------
@@ -1121,8 +910,6 @@ MODELES = [
     ('quad', TERRESTRE, VEHICULES, quad, 0.15, [('damier', OLIVE), ('unie', NOIR)]),
     ('moto', TERRESTRE, VEHICULES, lambda bm, p: moto_(bm, p, 2.2, 1.2), 0.15, [('damier', OLIVE), ('unie', NOIR)]),
     ('dcl', TERRESTRE, VEHICULES, dcl, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
-    ('ebg-vt', TERRESTRE, VEHICULES, ebg, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
-    ('egame', TERRESTRE, VEHICULES, egame, 0.4, [('damier', OLIVE), ('unie', NOIR)]),
     ('sprat', TERRESTRE, VEHICULES, lambda bm, p: sprat(bm, p, True), 0.4, [('damier', OLIVE), ('unie', NOIR)]),
     ('sprat-sans-travure', TERRESTRE, VEHICULES, lambda bm, p: sprat(bm, p, False), 0.4,
      [('damier', OLIVE), ('unie', NOIR)]),
@@ -1132,41 +919,13 @@ MODELES = [
     ('souvim-neutralisation', TERRESTRE, VEHICULES, lambda bm, p: souvim(bm, p, True), 0.3,
      [('damier', OLIVE), ('unie', NOIR)]),
     ('buffalo', TERRESTRE, VEHICULES, buffalo, 0.4, [('damier', SABLE), ('unie', NOIR)]),
-    ('locomotive-electrique', TERRESTRE, VEHICULES, locomotive, 0.5, [('damier', GRIS_CLAIR), ('unie', NOIR)]),
-    ('wagon-plat', TERRESTRE, VEHICULES, lambda bm, p: wagon(bm, p, 'plat'), 0.5, [('damier', BRUN), ('unie', NOIR)]),
-    ('wagon-conteneurs', TERRESTRE, VEHICULES, lambda bm, p: wagon(bm, p, 'conteneurs'), 0.5,
-     [('damier', BRUN), ('unie', NOIR)]),
-    ('wagon-citerne', TERRESTRE, VEHICULES, lambda bm, p: wagon(bm, p, 'citerne'), 0.5,
-     [('damier', GRIS_CLAIR), ('unie', NOIR)]),
-    ('rame-electrique', TERRESTRE, VEHICULES, rame, 0.5, [('damier', BLANC), ('unie', NOIR)]),
     ('tracteur-agricole', TERRESTRE, VEHICULES, tracteur_agricole, 0.25, [('damier', VERT), ('unie', NOIR)]),
     ('remorque-agricole', TERRESTRE, VEHICULES, remorque_agricole, 0.3, [('damier', ROUGE), ('unie', NOIR)]),
-    ('pelle-mecanique', TERRESTRE, VEHICULES, pelle_mecanique, 0.4, [('damier', JAUNE), ('unie', NOIR)]),
-    ('chargeuse', TERRESTRE, VEHICULES, chargeuse, 0.4, [('damier', JAUNE), ('unie', NOIR)]),
-    ('bulldozer', TERRESTRE, VEHICULES, bulldozer, 0.4, [('damier', JAUNE), ('unie', NOIR)]),
-    ('grue-mobile', TERRESTRE, VEHICULES, grue_mobile, 0.5, [('damier', JAUNE), ('unie', NOIR)]),
     ('moto-civile', TERRESTRE, VEHICULES, lambda bm, p: moto_(bm, p, 2.1, 1.2), 0.15,
      [('damier', ROUGE), ('unie', NOIR)]),
     ('scooter', TERRESTRE, VEHICULES, lambda bm, p: moto_(bm, p, 1.9, 1.2, True), 0.15,
      [('damier', GRIS_CLAIR), ('unie', NOIR)]),
     # Aéronefs.
-    ('nh90-nfh', HELICOPTERE, VEHICULES, helico(16.1, 16.3, 5.3, 1.3, 4, flotteurs=True), 0.3,
-     [('damier', GRIS_MARINE), ('unie', NOIR), ('unie', ORANGE)]),
-    ('caracal', HELICOPTERE, VEHICULES, helico(16.8, 16.2, 4.97, 1.25, 5), 0.3, [('damier', OLIVE), ('unie', NOIR)]),
-    ('gazelle-canon', HELICOPTERE, VEHICULES, helico(9.5, 10.5, 3.19, 0.75, 3, True, True, 'canon'), 0.2,
-     [('damier', OLIVE), ('unie', NOIR), ('unie', OLIVE)]),
-    ('gazelle-hot', HELICOPTERE, VEHICULES, helico(9.5, 10.5, 3.19, 0.75, 3, True, True, 'missiles'), 0.2,
-     [('damier', OLIVE), ('unie', NOIR), ('unie', OLIVE)]),
-    ('gazelle-viviane', HELICOPTERE, VEHICULES, helico(9.5, 10.5, 3.19, 0.75, 3, True, True, 'viseur'), 0.2,
-     [('damier', OLIVE), ('unie', NOIR), ('unie', OLIVE)]),
-    ('gazelle-mistral', HELICOPTERE, VEHICULES, helico(9.5, 10.5, 3.19, 0.75, 3, True, True, 'mistral'), 0.2,
-     [('damier', OLIVE), ('unie', NOIR), ('unie', BLANC)]),
-    ('guepard-terre', HELICOPTERE, VEHICULES, helico(13.7, 13.4, 3.95, 0.95, 5, fenestron=True), 0.25,
-     [('damier', OLIVE), ('unie', NOIR)]),
-    ('guepard-air', HELICOPTERE, VEHICULES, helico(13.7, 13.4, 3.95, 0.95, 5, fenestron=True), 0.25,
-     [('damier', GRIS_AVION), ('unie', NOIR)]),
-    ('guepard-marine', HELICOPTERE, VEHICULES, helico(13.7, 13.4, 3.95, 0.95, 5, fenestron=True), 0.25,
-     [('damier', GRIS_MARINE), ('unie', NOIR)]),
     ('c-130h', AVION, VEHICULES, lambda bm, p: cargo(bm, p, 29.8, 40.4, 11.6, 2.2, (5.0, 10.2), 2.05, 4, en_t=False),
      1.0, [('damier', GRIS_AVION), ('unie', NOIR)]),
     ('c-130j', AVION, VEHICULES, lambda bm, p: cargo(bm, p, 29.8, 40.4, 11.6, 2.2, (5.0, 10.2), 2.05, 6, en_t=False),
@@ -1257,10 +1016,6 @@ MODELES = [
     # Épaves : la teinte de la rouille, affaissées et penchées.
     ('epave-tracteur-agricole', CONSTRUCTION, EPAVES, epave(tracteur_agricole), 0.25, EPAVE),
     ('epave-remorque-agricole', CONSTRUCTION, EPAVES, epave(remorque_agricole), 0.3, EPAVE),
-    ('epave-pelle-mecanique', CONSTRUCTION, EPAVES, epave(pelle_mecanique, affaisse=0.05, roulis=2.0), 0.4, EPAVE),
-    ('epave-chargeuse', CONSTRUCTION, EPAVES, epave(chargeuse), 0.4, EPAVE),
-    ('epave-bulldozer', CONSTRUCTION, EPAVES, epave(bulldozer, affaisse=0.05, roulis=2.0), 0.4, EPAVE),
-    ('epave-grue-mobile', CONSTRUCTION, EPAVES, epave(grue_mobile, roulis=2.0), 0.5, EPAVE),
     ('epave-moto-civile', CONSTRUCTION, EPAVES, epave(lambda bm, p: moto_(bm, p, 2.1, 1.2), affaisse=-0.06, roulis=70.0),
      0.15, EPAVE),
     ('epave-scooter', CONSTRUCTION, EPAVES, epave(lambda bm, p: moto_(bm, p, 1.9, 1.2, True), affaisse=-0.12,

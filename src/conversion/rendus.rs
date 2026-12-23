@@ -28,7 +28,7 @@ const VERSION: &str = "rendus 1";
 const FAIT: &str = "FAIT";
 
 /// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 15] = [
+pub const SANS_SOURCES: [&str; 17] = [
     "a400m.py",
     "civils.py",
     "constructions.py",
@@ -37,6 +37,7 @@ pub const SANS_SOURCES: [&str; 15] = [
     "eda-s.py",
     "effets.py",
     "ferry.py",
+    "helicos.py",
     "munitions.py",
     "objets.py",
     "pha-mistral.py",
@@ -44,6 +45,7 @@ pub const SANS_SOURCES: [&str; 15] = [
     "rafale.py",
     "roulier.py",
     "terrestres.py",
+    "trains.py",
 ];
 
 /// Modules nommés par une ligne d'import Python (`from x import …`, `import x, y as z`).
@@ -193,11 +195,12 @@ mod tests {
         for script in crate::conversion::SCRIPTS {
             let communs: &[&str] = match script {
                 "a400m.py" => &["nappes.py"],
-                "rafale.py" => &["nappes.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
+                "rafale.py" => &["nappes.py", "cellule.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
                 "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" | "ferry.py" | "roulier.py" => {
                     &["navires.py", "formes.py", "nappes.py"]
                 }
                 "civils.py" => &[
+                    "engins.py",
                     "nappes.py",
                     "pompiers.py",
                     "routiers.py",
@@ -245,6 +248,8 @@ mod tests {
                     "caesar.py",
                     "camions.py",
                     "centaure.py",
+                    "ebg.py",
+                    "egame.py",
                     "griffon.py",
                     "lru.py",
                     "porte_char.py",
@@ -253,6 +258,37 @@ mod tests {
                     "trm.py",
                     "vbci.py",
                     "vbl.py",
+                    "roulants.py",
+                    "engins.py",
+                    "formes.py",
+                    "colis.py",
+                    "routiers.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "largage.py",
+                    "voitures.py",
+                    "toiles.py",
+                ],
+                "trains.py" => &[
+                    "nappes.py",
+                    "engins.py",
+                    "routiers.py",
+                    "voitures.py",
+                    "roulants.py",
+                    "formes.py",
+                    "colis.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "largage.py",
+                    "toiles.py",
+                ],
+                "helicos.py" => &[
+                    "nappes.py",
+                    "cellule.py",
+                    "nh90.py",
+                    "caracal.py",
+                    "guepard.py",
+                    "gazelle.py",
                     "roulants.py",
                     "formes.py",
                     "colis.py",

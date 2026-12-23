@@ -7,7 +7,7 @@
 # C : monoplace ; B : biplace ; M : Marine, longue jambe avant à barre de catapultage et crosse d'appontage.
 # Tous portent six AASM Hammer, deux MICA et un réservoir ventral.
 #
-# Construction et peinture : nappes.py, dans le repère s (distance au nez), y (gauche), z (hauteur au sol) ;
+# Construction et peinture : cellule.py et nappes.py, dans le repère s (distance au nez), y (gauche), z (hauteur au sol) ;
 # armements : bombes.py et missiles.py.
 # Pièces : la caisse, puis trois jambes de train et leurs logements (rôle TRAIN), que le client replie en vol.
 # Repère de sortie : mètres, +X avant, +Y gauche, +Z haut, origine au centre.
@@ -21,6 +21,7 @@ sys.dont_write_bytecode = True
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import nappes
 from nappes import *
+from cellule import *
 from bombes import aasm
 from missiles import mica
 
@@ -32,37 +33,6 @@ GRIS = np.array((126, 131, 136)) / 255
 RADOME = np.array((108, 113, 119)) / 255
 CLAIR = np.array((186, 191, 194)) / 255         # marques à faible visibilité
 ORANGE = np.array((196, 106, 58)) / 255         # bandes de vol en formation
-
-# ---------------------------------------------------------------------------
-# Courbes.
-
-
-def courbe(P, n, fermee=False):
-    """Courbe lisse par les points P (k, 2), rééchantillonnée en n points ; `fermee` : elle boucle ; sinon ses
-    bouts sont sur le plan de symétrie, qu'elle coupe d'équerre."""
-    P = np.asarray(P, float)
-    k = len(P)
-    m = np.array([-1.0, 1.0])
-    Q = np.concatenate([P[-3:], P, P[:4]] if fermee else [P[3:0:-1] * m, P, P[-2:-5:-1] * m])
-    d = cumul(np.linalg.norm(np.diff(Q, axis=0), axis=1) + 1e-6)
-    a, b = d[3], d[3 + k if fermee else 2 + k]
-    t = np.linspace(a, b, n)
-    return np.stack([pchip(d, Q[:, 0], t), pchip(d, Q[:, 1], t)], axis=1)
-
-
-def stations(cles, s):
-    """Points de contrôle des coupes `cles` (s, points) interpolés aux abscisses `s`."""
-    x = np.array([c[0] for c in cles])
-    P = np.array([c[1] for c in cles], float)
-    return np.stack([np.stack([pchip(x, P[:, i, j], s) for j in range(P.shape[2])], axis=1)
-                     for i in range(P.shape[1])], axis=1)
-
-
-def ovale(w, zb, zh, zc):
-    """Demi-coupe du nez, du ventre au dos : huit points."""
-    a = np.radians((-90, -58, -30, 0, 30, 55, 74, 90))
-    return [(w * math.cos(x) if abs(x) < 1.5 else 0.0, zc + ((zh - zc) if x > 0 else (zc - zb)) * math.sin(x)) for x in a]
-
 
 # ---------------------------------------------------------------------------
 # Fuselage.
@@ -97,17 +67,6 @@ VERRIERE_B = np.array([(2.34, 0.03, 2.470, 2.480), (2.48, 0.17, 2.485, 2.575), (
                        (6.20, 0.415, 2.750, 3.240), (6.80, 0.340, 2.790, 3.145), (7.15, 0.250, 2.860, 3.085),
                        (7.28, 0.180, 2.900, 3.040), (7.52, 0.040, 2.90, 2.915)])
 ARCEAUX_B = (3.43, 4.55, 5.00, 6.35)
-
-
-def deux_flancs(P, plan, sorte, axe, pas):
-    """Demi-coupe P (n, m, 3) et son miroir, chacun son plan : les marques ne sont pas symétriques."""
-    m = P.shape[1] // 2
-    u = cumul(np.linalg.norm(np.diff(P[:, m], axis=0), axis=1))
-    v = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], axis=1)
-    v -= v[:, m:m + 1]
-    uv = np.stack([np.repeat(u[:, None], P.shape[1], 1), v], axis=2)
-    nappe(P, uv, plan + '-gauche', sorte, axe, pas)
-    nappe(P * np.array([1.0, -1.0, 1.0]), uv, plan + '-droit', sorte, axe, pas)
 
 
 def fuselage(biplace):
@@ -199,13 +158,6 @@ def reacteurs():
 # Voilure, plans canard, dérive.
 
 
-def profil(n, ep):
-    """Profil symétrique : abscisses (0 à 1), demi-épaisseurs ; bord de fuite presque nul."""
-    t = (1 - np.cos(np.linspace(0, math.pi, n))) / 2
-    e = 5 * ep * (0.2969 * np.sqrt(t) - 0.126 * t - 0.3516 * t ** 2 + 0.2843 * t ** 3 - 0.1036 * t ** 4)
-    return t, np.maximum(e, 0.0)
-
-
 def surface(ys, attaque, fuite, epaisseur, hauteur, nom, n=13, pas=(3, 4), bout=True):
     """Aile ou plan canard : extrados et intrados en miroir, saumon."""
     haut, bas = [], []
@@ -278,34 +230,6 @@ def derive():
 # Accessoires.
 
 
-def lame(s, y, z, h, c, plan, sorte='antenne', bas=False, ep=0.014, fleche=0.35):
-    """Antenne lame."""
-    g = -1 if bas else 1
-    A = []
-    for dz, k, rec in ((-0.05, 1.0, 0.0), (h, 0.62, fleche * h), (h, 0.0, fleche * h)):
-        p = anneau(0, 0, 1, 1, -1, 1, 2, 8)[:, 1:] * np.array([[ep * k, 0.5 * c * k]])
-        A.append(np.stack([s + rec + p[:, 1], y + p[:, 0], 0 * p[:, 0] + z + g * dz], axis=1))
-    peau(A, plan, sorte, (0, 0))
-
-
-def tige(P, r, plan, sorte, n=10, pas=(1, 2)):
-    """Tube coudé fermé, de rayon constant ou par point."""
-    P = np.asarray(P, float)
-    r = np.broadcast_to(r, len(P))
-    d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1, keepdims=True)
-    u = np.cross(d, (0.0, 1.0, 0.0)); u /= np.linalg.norm(u, axis=1, keepdims=True)
-    v = np.cross(d, u)
-    t = np.linspace(0, 2 * math.pi, n + 1)
-    A = [P[k] + r[k] * (np.cos(t)[:, None] * u[k] + np.sin(t)[:, None] * v[k]) for k in range(len(P))]
-    peau([0 * A[0] + P[0]] + A + [0 * A[-1] + P[-1]], plan, sorte, pas)
-
-
-def boule(s, y, z, r, plan, sorte, n=12):
-    a = np.linspace(-math.pi / 2, math.pi / 2, 8)
-    peau([anneau(s + r * math.sin(x), y, r * math.cos(x), r * math.cos(x), z - r * math.cos(x), z + r * math.cos(x), 2.0, n) for x in a],
-         plan, sorte, (2, 3))
-
-
 def accessoires(marine):
     # Perche de ravitaillement, à droite du pare-brise.
     tige([(2.52, -0.28, 2.36), (2.28, -0.295, 2.50), (1.98, -0.305, 2.73), (1.86, -0.305, 2.80), (1.72, -0.305, 2.825), (1.46, -0.305, 2.825)],
@@ -344,19 +268,6 @@ def accessoires(marine):
 
 # ---------------------------------------------------------------------------
 # Train : une pièce par jambe.
-
-
-def roue(s, y, r, l, plan, piece):
-    """Roue d'axe Y posée au sol : pneu, flanc, jante creuse."""
-    p = [(0.0, 0.34), (0.18, 0.34), (0.22, 0.26), (0.50, 0.28), (0.56, 0.42), (0.76, 0.50), (0.95, 0.42), (1.0, 0.16)]
-    p = p + [(a, -b) for a, b in p[::-1]]
-    t = np.linspace(0, 2 * math.pi, 21)
-    A = np.array([np.stack([s + a * r * np.cos(t), 0 * t + y + b * l, r + a * r * np.sin(t)], axis=1) for a, b in p])
-    q = np.array([np.stack([0 * t + a, 0 * t + b, t], axis=1) for a, b in p])
-    u = cumul([math.hypot((p[i + 1][0] - p[i][0]) * r, (p[i + 1][1] - p[i][1]) * l) for i in range(len(p) - 1)])
-    v = np.outer([a for a, _ in p], (t - math.pi) * r)
-    centre = np.repeat([[s, y, r]], len(p), 0)
-    nappe(A, np.stack([np.repeat(u[:, None], 21, 1), v], axis=2), plan, 'roue', centre, (4, 4), q=q, piece=piece)
 
 
 def trains(marine):
@@ -475,13 +386,6 @@ def cocarde(t, d, marine):
         t.pose(d - 0.19, JAUNE * 0.9); t.pose(d - 0.17, ROUGE_FR * 0.95); t.pose(d - 0.12, BLANC_FR * 0.92); t.pose(d - 0.062, BLEU_FR)
 
 
-def ecrire_sur(t, masque, x, z, x0, z0, gauche, couleur=CLAIR, force=0.9):
-    """Texte posé sur un flanc : il se lit de gauche à droite des deux côtés (nez à gauche sur le flanc gauche)."""
-    f, l = masque
-    a = f(np.where(gauche, x - x0, x0 + l - x), z - z0)
-    t.c += (np.asarray(couleur, np.float32) - t.c) * (a * force)[:, None].astype(np.float32)
-
-
 def peintres(v):
     marine, biplace = v['marine'], v['biplace']
     numero = texte(v['numero'], 0.20, 220)
@@ -522,7 +426,7 @@ def peintres(v):
         for a in (2.42, 4.60):
             t.pose(poly(s, z, [(a, 2.33), (a + 0.09, 2.33), (a + 0.045, 2.25)]), ROUGE_FR * 0.9, 0.8)
         # Marques : numéro, arme, cocarde.
-        ecrire_sur(t, numero, s, z, 3.46, 1.74, gauche)
+        ecrire_sur(t, numero, s, z, 3.46, 1.74, gauche, CLAIR)
         # Tour de la verrière et suie des réacteurs.
         t.trait(z - 2.60 - 0.02 * (s - 3.4), couleur=JOINT * 0.7, l=0.008, force=0.5, ou=(s > 2.6) & (s < fin_verriere) & (np.abs(y) < 0.55))
         t.eclat(-0.18 * np.clip((s - 12.9) / 0.8, 0, 1))
@@ -545,7 +449,7 @@ def peintres(v):
         gauche = y >= 0
         a = np.arctan2(z - 1.85, np.abs(y) - 0.75)
         h = np.where((a > -0.3) & (a < 1.9), 1.85 + 0.56 * a, 9.0)      # hauteur déroulée le long de l'arrondi
-        ecrire_sur(t, arme, s, h, v['ou'], v['bas'], gauche)
+        ecrire_sur(t, arme, s, h, v['ou'], v['bas'], gauche, CLAIR)
         x, zc = v['cocarde']
         n = np.hypot(s - x, h - zc)
         cocarde(t, n, marine)
@@ -607,8 +511,8 @@ def peintres(v):
         t.pose(boite(s - (z - 4.27) * 1.45, z, 12.98, 13.12, 4.16, 4.38, 0.01), ORANGE, 0.9)
         for a in (11.95, 12.10, 12.25):
             t.pose(boite(s, z, a, a + 0.09, 2.78, 2.92, 0.01), NOIR * 1.3, 0.8)
-        ecrire_sur(t, petit, s, z, 13.14 - petit[1] / 2, 3.64, g)
-        ecrire_sur(t, rafale_, s, z, 14.25, 4.52, g)
+        ecrire_sur(t, petit, s, z, 13.14 - petit[1] / 2, 3.64, g, CLAIR)
+        ecrire_sur(t, rafale_, s, z, 14.25, 4.52, g, CLAIR)
         t.eclat(0.06 * np.exp(-((s - pchip(*np.array(DERIVE_A).T, z)) / 0.05) ** 2))
         return t.c
 
