@@ -5,7 +5,7 @@
 # paquets. Le manifeste est compilé dans `assets` : le digest de l'image fixe
 # les assets d'une publication, comme pour la chaîne de données (H-06).
 
-FROM dhi.io/rust:1.100.0-debian13-dev@sha256:29dcc0d63df24ff165b9bb45e354a67e897b914cbda87f587c98701cec963b67 AS construction
+FROM dhi.io/rust:1.100.1-debian13-dev@sha256:03c691a4ccdffe25fe82e22e8732cc33a2322d6ed4981ad51e6f7a9758c07326 AS construction
 WORKDIR /src
 COPY . .
 RUN --mount=type=cache,target=/root/.cargo/registry \

@@ -21,7 +21,7 @@ sha2 = "=0.11.1"
 clap = { version = "=4.6.7", features = ["derive"] }
 # Archives de sons d'OpenGameArt.
 zip = { version = "=9.5.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
-serde = { version = "=1.0.229", features = ["derive"] }
+serde = { version = "=1.0.230", features = ["derive"] }
 # Manifeste.
 toml = { version = "=1.2.1", default-features = false, features = ["parse", "serde"] }
 # API de Sketchfab, en-tête JSON des fichiers GLB.
