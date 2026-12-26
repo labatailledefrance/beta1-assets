@@ -19,8 +19,13 @@ case "$etape" in
     "$assets" convertir --racine "$dossier/racine" --sortie "$dossier/sortie" --sans-blender
     reference=$PWD/essais/sorties.sha256
     (cd "$dossier/sortie" && sha256sum --strict -c "$reference")
-    # Aucune sortie en plus de celles attendues.
-    diff <(cd "$dossier/sortie" && find . -type f -printf '%P\n' | sort) <(awk '{print $2}' "$reference" | sort)
+    # Aucune sortie en plus de celles attendues ; sinon, les lignes à ajouter à la référence.
+    en_plus=$(cd "$dossier/sortie" && find . -type f -printf '%P\n' | sort | comm -23 - <(awk '{print $2}' "$reference" | sort))
+    if [ -n "$en_plus" ]; then
+      echo "absentes de essais/sorties.sha256 :" >&2
+      (cd "$dossier/sortie" && xargs -d '\n' sha256sum <<<"$en_plus") >&2
+      exit 1
+    fi
     ;;
   *)
     echo "étape inconnue : $etape" >&2

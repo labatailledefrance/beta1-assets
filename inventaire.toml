@@ -575,6 +575,7 @@ icones = [
   { id = "observer", titre = "Aller observer un point et y tourner", categorie = "ordres", libelle = "OBS", priorite = 3, etat = "provisoire" },
   { id = "rentrer", titre = "Rentrer", categorie = "ordres", libelle = "RTR", priorite = 3, etat = "provisoire" },
   { id = "decontaminer", titre = "Décontaminer", categorie = "ordres", libelle = "DCT", priorite = 3, etat = "provisoire" },
+  { id = "securiser", titre = "Sécuriser une commune (ordre permanent)", categorie = "ordres", libelle = "SEC", priorite = 3, etat = "provisoire" },
   # Ressources (une par ressource du mod `base`, RESOURCES.md).
   { id = "f-34", titre = "F-34", categorie = "ressources", libelle = "F34", priorite = 2, etat = "provisoire" },
   { id = "f-44", titre = "F-44", categorie = "ressources", libelle = "F44", priorite = 2, etat = "provisoire" },
@@ -676,6 +677,10 @@ icones = [
   { id = "nitrocellulose-poudres-et-propergols", titre = "Nitrocellulose, poudres et propergols", categorie = "ressources", libelle = "POU", priorite = 3, etat = "provisoire" },
   { id = "explosifs", titre = "Explosifs", categorie = "ressources", libelle = "EXP", priorite = 3, etat = "provisoire" },
   { id = "produits-chimiques-et-electronique", titre = "Produits chimiques et électronique", categorie = "ressources", libelle = "CHIM", priorite = 3, etat = "provisoire" },
+  { id = "palettes", titre = "Palettes", categorie = "ressources", libelle = "PAL", priorite = 3, etat = "provisoire" },
+  { id = "travures-de-pont", titre = "Travures de pont", categorie = "ressources", libelle = "TRV", priorite = 3, etat = "provisoire" },
+  { id = "modules-de-pont-flottant", titre = "Modules de pont flottant", categorie = "ressources", libelle = "MPF", priorite = 3, etat = "provisoire" },
+  { id = "vehicules-epaves", titre = "Véhicules épaves", categorie = "ressources", libelle = "EPV", priorite = 3, etat = "provisoire" },
   # Lieux (une catégorie de la carte chacun, LOCATIONS.md).
   { id = "ctm", titre = "CTM de Rosnay", categorie = "lieux", libelle = "CTM", priorite = 2, etat = "provisoire" },
   { id = "fob", titre = "FOB Ouessant", categorie = "lieux", libelle = "FOB", priorite = 2, etat = "provisoire" },
