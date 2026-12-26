@@ -8,6 +8,7 @@ pub mod attributions;
 pub mod conversion;
 pub mod inventaire;
 pub mod manifeste;
+pub mod mods;
 pub mod publication;
 pub mod telechargement;
 pub mod verification;

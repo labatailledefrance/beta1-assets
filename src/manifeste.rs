@@ -9,13 +9,12 @@
 use std::collections::HashSet;
 use std::path::{Path, PathBuf};
 
+/// Licences acceptées : le jeu déployé sert les assets aux joueurs.
+pub use beta1_mods::assets::LICENCES;
 use serde::Deserialize;
 
 /// Le manifeste du dépôt.
 pub const MANIFESTE: &str = include_str!("../manifeste.toml");
-
-/// Licences acceptées : le jeu déployé sert les assets aux joueurs.
-pub const LICENCES: [&str; 5] = ["CC0-1.0", "CC-BY-3.0", "CC-BY-4.0", "CC-BY-NC-4.0", "OFL-1.1"];
 
 /// Œuvre hors liste dont l'auteur a autorisé le projet (identifiant SPDX
 /// `LicenseRef-`) : `autorisation` et `licence_origine` sont alors obligatoires.
