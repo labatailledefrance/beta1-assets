@@ -13,13 +13,12 @@ use super::{mt::Mt, wav};
 pub const R: u32 = 44_100;
 
 /// Fichiers lus (id du manifeste, nom).
-pub const ENTREES: [(&str, &str); 17] = [
+pub const ENTREES: [(&str, &str); 16] = [
     ("oga-gunshot-sounds", "sks.wav"),
     ("oga-gunshot-sounds", "mosin.wav"),
     ("oga-explosion", "explosion.wav"),
     ("oga-muffled-distant-explosion", "lointaine.wav"),
     ("oga-racing-car-engine", "loop_0.wav"),
-    ("oga-wind", "Wind.ogg"),
     ("oga-beach-ocean-waves", "jasinski-wave-prev.ogg"),
     ("oga-zombies-sound-pack", "zombie-1.wav"),
     ("oga-zombies-sound-pack", "zombie-5.wav"),
@@ -217,12 +216,9 @@ pub fn convertir(racine: &Path, sortie: &Path) -> Result<Vec<String>, String> {
     ecrire("moteur", &[m.as_slice(), m.as_slice()].concat(), 0.7)?;
     ecrire("reacteur", &reacteur(), 0.7)?;
     ecrire("rotor", &rotor(), 0.7)?;
-    for (id, nom, but) in
-        [("oga-wind", "Wind.ogg", "vent.ogg"), ("oga-beach-ocean-waves", "jasinski-wave-prev.ogg", "vagues.ogg")]
-    {
-        fs::copy(src(id, nom), sortie.join(but)).map_err(|e| format!("{id}/{nom}: {e}"))?;
-        produits.push(but.to_owned());
-    }
+    let (id, nom, but) = ("oga-beach-ocean-waves", "jasinski-wave-prev.ogg", "vagues.ogg");
+    fs::copy(src(id, nom), sortie.join(but)).map_err(|e| format!("{id}/{nom}: {e}"))?;
+    produits.push(but.to_owned());
     Ok(produits)
 }
 

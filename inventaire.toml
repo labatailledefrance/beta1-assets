@@ -329,6 +329,7 @@ modeles = [
   { id = "epave-suv", titre = "Épave de SUV", categorie = "epaves", priorite = 1, etat = "integre" },
   { id = "epave-fourgonnette", titre = "Épave de fourgonnette", categorie = "epaves", priorite = 2, etat = "integre" },
   { id = "epave-fourgon", titre = "Épave de fourgon", categorie = "epaves", priorite = 2, etat = "integre" },
+  { id = "epave-ambulance", titre = "Épave d'ambulance", categorie = "epaves", priorite = 3, etat = "integre" },
   { id = "epave-camion-porteur", titre = "Épave de camion porteur", categorie = "epaves", priorite = 2, etat = "integre" },
   { id = "epave-semi-remorque", titre = "Épave de semi-remorque", categorie = "epaves", priorite = 2, etat = "integre" },
   { id = "epave-camion-citerne-civil", titre = "Épave de camion-citerne", categorie = "epaves", priorite = 2, etat = "integre" },
@@ -462,7 +463,6 @@ sons = [
   { id = "moteur", titre = "Moteur, pour tous les véhicules", priorite = 2, etat = "en-attendant" },
   { id = "reacteur", titre = "Réacteur (synthétisé)", priorite = 2, etat = "integre" },
   { id = "rotor", titre = "Rotor d'hélicoptère (synthétisé)", priorite = 2, etat = "integre" },
-  { id = "vent", titre = "Vent", priorite = 2, etat = "integre" },
   { id = "vagues", titre = "Mer", priorite = 2, etat = "integre" },
   # Armes légères, proche et lointain.
   { id = "tir-hk416f", titre = "Tir de HK416F", priorite = 1, etat = "provisoire", recette = { genre = "coup", source = "fusil", vitesse = 1.0, duree = 0.5 } },

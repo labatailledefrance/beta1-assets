@@ -101,4 +101,3 @@ Fichier généré depuis `manifeste.toml` (`cargo run -- attributions --ecrire`)
 | [Zombies Sound Pack](https://opengameart.org/content/zombies-sound-pack) | artisticdude | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | mono, 10 sons sur 24 |
 | [Racing car engine sound loops](https://opengameart.org/content/racing-car-engine-sound-loops) | domasx2 | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | bouclé |
 | [Beach Ocean Waves](https://opengameart.org/content/beach-ocean-waves) | qubodup (Jasinski) | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | aucune |
-| [Wind](https://opengameart.org/content/wind) | ignasd | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | aucune |

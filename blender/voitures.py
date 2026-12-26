@@ -812,7 +812,7 @@ GABARITS = {
     'fourgon': (FOURGON, BLANC_AUTO, 'brulee', BLANC_AUTO, 'FB-863-JX'),
     'voiture-gendarmerie': (PATROUILLE, BLEU_GEND, None, None, 'GN-117-AB'),
     'fourgon-gendarmerie': (FOURGON_GEND, BLEU_GEND, None, None, 'GN-204-CD'),
-    'ambulance': (AMBULANCE, BLANC_AUTO, None, None, 'EL-015-SM'),
+    'ambulance': (AMBULANCE, BLANC_AUTO, 'abandonnee', BLANC_AUTO, 'EL-015-SM'),
 }
 
 
