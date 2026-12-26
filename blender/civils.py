@@ -58,6 +58,7 @@ EPAVES = [
     ('epave-suv', epave('suv'), (2048, 1024), 0.6),
     ('epave-fourgonnette', epave('fourgonnette'), (2048, 1024), 0.6),
     ('epave-fourgon', epave('fourgon'), (2048, 1536), 0.6),
+    ('epave-ambulance', epave('ambulance'), (2048, 1536), 0.6),
     ('epave-camion-porteur', routiers.epave('camion-porteur'), (2048, 2048), 0.8),
     ('epave-semi-remorque', routiers.epave('semi-remorque'), (3072, 2048), 0.8),
     ('epave-camion-citerne-civil', routiers.epave('camion-citerne-civil'), (3072, 2048), 0.8),

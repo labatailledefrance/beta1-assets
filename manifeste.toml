@@ -1487,16 +1487,3 @@ url = "https://opengameart.org/sites/default/files/jasinski-wave-prev.ogg"
 nom = "jasinski-wave-prev.ogg"
 octets = 163241
 sha256 = "7f2069b19449a8eabbd9d738c2d5cb07e718db5481f41bdf1347d4d713141c81"
-
-[[asset]]
-id = "oga-wind"
-titre = "Wind"
-auteur = "ignasd"
-licence = "CC0-1.0"
-page = "https://opengameart.org/content/wind"
-modifications = "aucune"
-[[asset.fichier]]
-url = "https://opengameart.org/sites/default/files/Wind.ogg"
-nom = "Wind.ogg"
-octets = 59861
-sha256 = "ff4f8a48b824e88ef3a53c5bc726e1da2b9593d84ac1bd6048b4ed6ddd4bad69"
