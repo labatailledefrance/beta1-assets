@@ -405,10 +405,12 @@ def rot_main(cote, doigts, pouce):
 
 class Mouvement:
     """Une animation d'un personnage : source, nombre d'images, boucle ; `avant` corrige les rotations d'une image,
-    `tenue` place l'arme et les bras une fois les articulations posées."""
+    `tenue` place l'arme et les bras une fois les articulations posées ; `bassin` : le déplacement du bassin, à la place
+    de celui de la source."""
 
-    def __init__(self, source, n, boucle=True, tenue=None, avant=None, appuis=True):
+    def __init__(self, source, n, boucle=True, tenue=None, avant=None, appuis=True, bassin=None):
         self.source, self.n, self.boucle, self.tenue, self.avant, self.appuis = source, n, boucle, tenue, avant, appuis
+        self.bassin = bassin
 
 
 def images(arm, mouvements):
@@ -421,7 +423,8 @@ def images(arm, mouvements):
             Rk = np.concatenate((R[k], np.tile(np.eye(3), (len(LIBRES), 1, 1))))
             if mv.avant:
                 mv.avant(Rk)
-            Q = np.concatenate((enchainer(Rk, T[k]), np.zeros((len(LIBRES), 3))))
+            depart = T[k] if mv.bassin is None else np.array(mv.bassin)
+            Q = np.concatenate((enchainer(Rk, depart), np.zeros((len(LIBRES), 3))))
             if mv.appuis:
                 for i, s in enumerate('gd'):
                     appuyer(Rk, Q, s, C[k, i])
@@ -475,8 +478,9 @@ def octaedre(n):
     return np.floor((x * .5 + .5) * 4095 + .5) * 4096 + np.floor((y * .5 + .5) * 4095 + .5)
 
 
-def ecrire(corps, chemin, M, table, sol=()):
-    """Soude, ombre, anime et écrit le personnage. `sol` : rangs des animations dont les pieds touchent le sol."""
+def ecrire(corps, chemin, M, table, sol=(), assis=()):
+    """Soude, ombre, anime et écrit le personnage. `sol` : rangs des animations dont les pieds touchent le sol ; `assis` :
+    de celles dont l'origine est le siège, laissées à leur hauteur."""
     P, N, C, W, F = [], [], [], [], []
     base = 0
     soude = [np.round(p.P, 5) for p in corps.pieces]
@@ -504,6 +508,8 @@ def ecrire(corps, chemin, M, table, sol=()):
     X = np.einsum('mvij,vj->mvi', B[..., :3], P) + B[..., 3]
     Y = unite(np.einsum('mvij,vj->mvi', B[..., :3], N))
     for r, (d, n, _) in enumerate(table):
+        if r in assis:
+            continue
         bas = X[d:d + n, :, 2].min(1)
         X[d:d + n, :, 2] -= (bas if r in sol else np.minimum(bas, 0) * 0.5)[:, None]       # l'équipement s'écrase un peu
     I = np.concatenate((X, octaedre(Y)[..., None]), -1).astype('<f4')

@@ -449,6 +449,49 @@ def pendre(os_, ou, sens, dessus=(0, 0, 1), sur='poitrine'):
     return f
 
 
+# Occupants d'un véhicule ouvert, dans l'ordre des postures du protocole (`beta1-common`, `affichage::sieges`) : assis, le
+# dessous du bassin est à l'origine du personnage, là où est le siège ; le servant d'une arme de bord est debout, l'origine
+# à ses pieds.
+ASSISE = 0.84
+# Posture : bassin et buste penchés, cuisse, écart des genoux et tibia (degrés) ; main gauche depuis le siège, doigts et
+# pouce ; la droite en miroir ; coude.
+POSTURES = {
+    'passager': (-4, 2, -80, 9, 4, (0.36, 0.125, 0.135), (1, 0, -0.30), (0, -1, 0), (-0.30, 0.55, -0.75)),
+    'volant': (-6, 2, -78, 8, -22, (0.43, 0.155, 0.32), (1, 0, 0.10), (-0.35, -0.25, 0.90), (-0.30, 0.55, -0.75)),
+    'guidon': (6, 20, -58, 27, 24, (0.56, 0.335, 0.265), (1, 0, -0.10), (0, -1, 0), (-0.30, 0.55, -0.75)),
+    'servant': (0, 4, -7, 5, 5, (0.40, 0.075, 1.62), (0.60, 0, 0.80), (-0.60, -0.55, 0.60), (-0.10, 0.70, -0.70)),
+}
+
+
+def a_bord(nom, tenue=None):
+    """Personnage à bord, selon une des [`POSTURES`] ; `tenue` : celle de sa marche, qui place ce qu'il porte."""
+    bassin, penche, cuisse, ecart, tibia, main_, doigts, pouce, coude = POSTURES[nom]
+    hanches = (0.0, 0.0, 0.0 if nom == 'servant' else -ASSISE)
+
+    def avant(R):
+        buste(0, penche, (0, 0, 0))(R)
+        R[RANG['bassin']] = rot('Y', bassin)
+        for c, s in (('g', 1), ('d', -1)):
+            R[RANG['cuisse' + c]] = rot('Z', s * ecart) @ rot('Y', cuisse)
+            R[RANG['tibia' + c]] = rot('Z', s * ecart * 0.5) @ rot('Y', tibia)
+            R[RANG['pied' + c]] = rot('Z', s * ecart * 0.5)
+
+    def tenir_(R, Q, t):
+        if tenue:
+            tenue(R, Q, 0.0)
+        # L'arme en travers de la poitrine, canon en haut.
+        ip = RANG['poitrine']
+        d = unite(np.array((0.20, 0.72, 0.66)))
+        z = unite(np.array((0.90, -0.40, 0.10)) - d * np.dot(d, (0.90, -0.40, 0.10)))
+        R[RANG['arme']] = R[ip] @ np.stack((d, np.cross(z, d), z), 1)
+        Q[RANG['arme']] = Q[ip] + R[ip] @ (np.array((0.205, -0.095, 1.150)) - JOINT['poitrine'])
+        for c, s in (('g', 1), ('d', -1)):
+            m = np.array((1, s, 1))
+            Rm = rot_main(c, np.array(doigts, float) * m, np.array(pouce, float) * m)
+            plier(R, Q, c, np.array(main_) * m - Rm @ (PRISE * m), Rm, np.array(coude) * m)
+    return Mouvement('Idle_Gun', 1, True, tenir_, avant, False, hanches)
+
+
 def ensemble(*fs):
     def f(R, Q, t):
         for g in fs:
