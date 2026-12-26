@@ -15,7 +15,7 @@ import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import bpy
 import nappes
-from bombes import aasm, bonus, eclairant, explosif, fumigene, gbu, guide, roquette_227
+from bombes import aasm, bonus, eclairant, explosif, fumigene, gbu, guide, obus_76, roquette_227, roquette_68
 from missiles import (akeron_mp, asmp_a, aster, exocet, hellfire, hot, m51, mdcn, meteor, mica, mistral, scalp, vt1)
 
 _RACINE, SORTIE, *SEULS = sys.argv[sys.argv.index('--') + 1:]
@@ -31,6 +31,8 @@ MODELES = [
     ('obus-155-bonus', bonus, 0.898, (1024, 640), 0.05),
     ('obus-155-guide', guide, 1.00, (1024, 768), 0.08),
     ('roquette-227', roquette_227, 3.94, (2048, 768), 0.20),
+    ('roquette-68', roquette_68, 1.395, (1536, 512), 0.08),
+    ('obus-76', obus_76, 0.352, (1024, 640), 0.03),
     ('akeron-mp', akeron_mp, 1.30, (1536, 768), 0.12),
     ('hellfire', hellfire, 1.63, (1536, 1024), 0.15),
     ('hot', hot, 1.30, (1536, 768), 0.12),

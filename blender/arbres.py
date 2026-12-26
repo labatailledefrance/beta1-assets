@@ -7,11 +7,16 @@
 # d'une enveloppe arrondie (la houppe s'éclaire comme un volume), des textures
 # peintes par le script (écorces, grappes de feuilles, aiguilles, palmes).
 # Chaque essence a sa version brûlée : le même squelette, sans feuillage ni
-# rameaux fins, bouts cassés, écorce calcinée.
+# rameaux fins, bouts cassés, écorce calcinée. Une essence à feuilles caduques
+# a aussi deux couches d'hiver, que le client montre à la place des feuilles
+# tombées, sur les mêmes cartes : les rameaux nus d'une carte de feuillage, et
+# la houppe nue entière, pour les silhouettes des arbres lointains.
 #
-# Format v2 (petit-boutiste) :
-#   b'P24A', u32 version (2), u32 C (côté d'une couche), u32 L (couches),
-#   L × u8 genre de couche (0 écorce opaque, 1 feuillage découpé),
+# Format v3 (petit-boutiste) :
+#   b'P24A', u32 version (3), u32 C (côté d'une couche), u32 L (couches),
+#   L × u8 genre de couche (0 écorce opaque, 1 feuillage découpé, 2 hiver),
+#   L × u8 rameaux nus de ce feuillage, L × u8 sa houppe nue (rangs de couche ;
+#   0xFF : aucune),
 #   u32 N (modèles), puis par modèle : u8 code, u8 longueur du nom, nom UTF-8,
 #   u16 rang de la version brûlée (0xFFFF : aucune), puis trois niveaux de
 #   détail (0 près, 1 moyen, 2 loin) : u32 sommets, u32 indices, sommets de
@@ -21,6 +26,8 @@
 # chaque arbre à l'échelle. UV : (0, 0) en haut à gauche d'une couche,
 # répétées (l'écorce dépasse 1 le long des branches).
 # arbres.p24t : les L couches et leurs mipmaps (format P24T, voir p24t()).
+# Couche d'hiver : rouge, clarté du rameau ; vert, tirage de la feuille qui
+# était là (de 0 à 1, uniforme, le même sur toute la feuille) ; alpha, le rameau.
 #
 # blender -b --factory-startup -P blender/arbres.py -- <racine> <sortie> [apercu]
 # (<racine> n'est pas lue : aucune source.) « apercu » rend aussi toutes les
@@ -106,10 +113,12 @@ def ecorce(graine, fond, sombre, clair, style):
 
 def grappe(graine, couleurs, n_feuilles, forme):
     """Grappe de feuilles peinte : lumière d'en haut, ombre en bas, bord lobé ;
-    alpha tout ou rien. forme : 'feuilles', 'grandes', 'lanceolees', 'aiguilles'."""
-    rng = random.Random(graine)
+    alpha tout ou rien. forme : 'feuilles', 'grandes', 'lanceolees', 'aiguilles'.
+    Rend aussi le tirage de la feuille vue en chaque point."""
+    rng, sort = random.Random(graine), random.Random(graine + 500)
     n = C
     img = np.zeros((n, n, 4), dtype=np.float32)
+    tirages = np.random.default_rng(graine).random((n, n), dtype=np.float32)
     yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n
     cols = [lin(c) for c in couleurs]
     feuilles = []
@@ -145,6 +154,54 @@ def grappe(graine, couleurs, n_feuilles, forme):
         zone = img[y0:y1, x0:x1]
         zone[m, :3] = np.clip(c[None, :] * (1 + nerv[m][:, None]), 0, 1)
         zone[m, 3] = 1
+        tirages[y0:y1, x0:x1][m] = sort.random()
+    return img, tirages
+
+
+# Ce que porte une carte nue : tiges au départ (inclinaisons), part de la hauteur, demi-épaisseur, chance de
+# se diviser par pas selon le niveau.
+RAMILLE = ((-0.3, 0.35), 0.8, 0.006, (0.5, 0.35, 0.2))
+HOUPPE = ((-0.42, -0.12, 0.14, 0.45), 0.92, 0.009, (0.85, 0.7, 0.55))
+
+
+def rameaux(graine, tirages, dessin):
+    """Couche d'hiver : des tiges nues qui partent du bas de la carte et se
+    divisent vers le haut, et les tirages des feuilles qu'elles portaient."""
+    departs, hauteur, epaisseur, chances = dessin
+    rng = random.Random(graine + 900)
+    n = C
+    img = np.zeros((n, n, 4), dtype=np.float32)
+    img[..., 0] = 0.5
+    img[..., 1] = tirages
+    yy, xx = np.mgrid[0:n, 0:n].astype(np.float32) / n
+
+    def rameau(x, y, cap, longueur, epais, niveau):
+        pas = max(3, int(longueur / 0.035))
+        for i in range(pas):
+            cap += rng.gauss(0, 0.10) - 0.03 * cap
+            nx, ny = x + math.sin(cap) * longueur / pas, y - math.cos(cap) * longueur / pas
+            e = epais * (1 - 0.6 * (i + 0.5) / pas)
+            marge = e + 2 / n
+            x0, x1 = max(0, int((min(x, nx) - marge) * n)), min(n, int((max(x, nx) + marge) * n) + 2)
+            y0, y1 = max(0, int((min(y, ny) - marge) * n)), min(n, int((max(y, ny) + marge) * n) + 2)
+            if x1 > x0 and y1 > y0:
+                vx, vy = nx - x, ny - y
+                px, py = xx[y0:y1, x0:x1] - x, yy[y0:y1, x0:x1] - y
+                s = np.clip((px * vx + py * vy) / max(vx * vx + vy * vy, 1e-9), 0, 1)
+                ecart = (px - s * vx) * vy - (py - s * vy) * vx
+                m = np.hypot(px - s * vx, py - s * vy) < e
+                zone = img[y0:y1, x0:x1]
+                zone[m, 0] = np.where(ecart[m] > 0, 0.32, 0.62)
+                zone[m, 3] = 1
+            x, y = nx, ny
+            if niveau < 3 and i >= pas // 5 and rng.random() < chances[niveau]:
+                cote = 1 if (i + niveau) % 2 else -1
+                reste = longueur * (1 - i / pas)
+                rameau(x, y, cap + cote * rng.uniform(0.45, 0.95), max(0.07, reste * rng.uniform(0.55, 0.9)),
+                       max(epais * 0.6, 0.0024), niveau + 1)
+
+    for depart in departs:
+        rameau(0.5 + 0.02 * depart, 0.985, depart + rng.gauss(0, 0.08), hauteur * rng.uniform(0.9, 1.1), epaisseur, 0)
     return img
 
 
@@ -395,7 +452,7 @@ def feuillu(**k):
         effile=[0.75, 0.85, 0.9, 0.9], enfants=[9, 6, 5], zone=[(0.3, 0.95), (0.15, 1.0), (0.2, 1.0)],
         angle=[60, 50, 45], rapport=[0.6, 0.55, 0.5], rayon_fille=[0.55, 0.5, 0.5], profil=ovale,
         niveau_feuilles=2, ecart_cartes=0.35, taille_cartes=1.15, cartes_par_point=2,
-        cotes=[10, 7, 5, 4], forme='feuilles', n_feuilles=260, type='arbre',
+        cotes=[10, 7, 5, 4], forme='feuilles', n_feuilles=260, type='arbre', caduc=True,
     )
     e.update(k)
     return e
@@ -408,7 +465,7 @@ def conifere(**k):
         effile=[0.92, 0.85, 0.9, 0.9], enfants=[26, 5], zone=[(0.12, 0.98), (0.2, 1.0)],
         angle=[82, 45], rapport=[0.28, 0.45], rayon_fille=[0.35, 0.5], profil=cone,
         niveau_feuilles=1, ecart_cartes=0.25, taille_cartes=0.9, cartes_par_point=2,
-        cotes=[9, 5, 4], forme='aiguilles', n_feuilles=320,
+        cotes=[9, 5, 4], forme='aiguilles', n_feuilles=320, caduc=False,
     )
     e.update(k)
     return e
@@ -464,14 +521,14 @@ ESSENCES = [
     )),
     ('pin_maritime', CONIFERE, feuillu(
         graine=7, hauteur=20, tronc=0.35, evase=0.2, ecorce=((128, 72, 50), (62, 38, 30), (170, 110, 80), 'plaques'),
-        feuilles=((30, 52, 30), (44, 72, 40), (66, 94, 52)), forme='aiguilles', n_feuilles=320,
+        feuilles=((30, 52, 30), (44, 72, 40), (66, 94, 52)), forme='aiguilles', n_feuilles=320, caduc=False,
         pas=[1.5, 0.7, 0.4, 0.3], courbure=[0.02, 0.15, 0.25, 0.3], gravite=[0.0, 0.18, 0.1, 0.0],
         effile=[0.8, 0.85, 0.9, 0.9], enfants=[7, 6, 5], zone=[(0.7, 0.97), (0.25, 1.0), (0.3, 1.0)],
         angle=[78, 55, 40], rapport=[0.55, 0.6, 0.5], rayon_fille=[0.5, 0.5, 0.5], profil=parasol,
         ecart_cartes=0.3, taille_cartes=1.0, cotes=[9, 6, 5, 4])),
     ('pin_sylvestre', CONIFERE, feuillu(
         graine=8, hauteur=24, tronc=0.32, evase=0.2, ecorce=((176, 96, 56), (96, 54, 36), (210, 140, 96), 'plaques'),
-        feuilles=((34, 60, 40), (50, 80, 50), (72, 102, 62)), forme='aiguilles', n_feuilles=320,
+        feuilles=((34, 60, 40), (50, 80, 50), (72, 102, 62)), forme='aiguilles', n_feuilles=320, caduc=False,
         pas=[1.5, 0.7, 0.4, 0.3], courbure=[0.02, 0.15, 0.25, 0.3], gravite=[0.0, 0.1, 0.05, 0.0],
         effile=[0.82, 0.85, 0.9, 0.9], enfants=[9, 5, 4], zone=[(0.55, 0.97), (0.25, 1.0), (0.3, 1.0)],
         angle=[65, 50, 40], rapport=[0.4, 0.55, 0.5], rayon_fille=[0.45, 0.5, 0.5], profil=ovale,
@@ -488,7 +545,7 @@ ESSENCES = [
         pas=[0.6, 0.4, 0.3, 0.2], taille_cartes=0.75, ecart_cartes=0.2, cotes=[8, 6, 5, 4])),
     ('olivier', FRUITIER, feuillu(
         graine=33, hauteur=7, tronc=0.3, evase=0.6, ecorce=((116, 108, 96), (60, 54, 48), (152, 144, 130), 'sillons'),
-        feuilles=((60, 76, 52), (80, 98, 66), (104, 122, 86), (136, 150, 112)), forme='lanceolees', n_feuilles=340,
+        feuilles=((60, 76, 52), (80, 98, 66), (104, 122, 86), (136, 150, 112)), forme='lanceolees', n_feuilles=340, caduc=False,
         enfants=[4, 6, 5], zone=[(0.3, 0.7), (0.1, 1.0), (0.2, 1.0)], angle=[45, 55, 50], rapport=[0.9, 0.6, 0.5],
         courbure=[0.15, 0.25, 0.3, 0.3], pas=[0.5, 0.4, 0.3, 0.2], taille_cartes=0.8, ecart_cartes=0.25,
         profil=boule, cotes=[9, 6, 5, 4])),
@@ -498,22 +555,22 @@ ESSENCES = [
         enfants=[5, 4], zone=[(0.3, 1.0), (0.2, 1.0)], angle=[40, 45], rapport=[0.5, 0.5], rayon_fille=[0.6, 0.6],
         pas=[0.4, 0.3, 0.2], niveau_feuilles=1, taille_cartes=0.6, ecart_cartes=0.2, cotes=[5, 4, 4])),
     ('fromager', TROPICAL, feuillu(
-        graine=51, hauteur=30, tronc=0.8, evase=2.2, ecorce=((150, 146, 132), (96, 92, 82), (186, 182, 168), 'lisse'),
+        graine=51, caduc=False, hauteur=30, tronc=0.8, evase=2.2, ecorce=((150, 146, 132), (96, 92, 82), (186, 182, 168), 'lisse'),
         feuilles=((34, 70, 26), (50, 98, 32), (76, 130, 42), (110, 158, 58)), forme='grandes', n_feuilles=150,
         enfants=[7, 6, 5], zone=[(0.6, 0.97), (0.15, 1.0), (0.2, 1.0)], angle=[75, 50, 45],
         rapport=[0.45, 0.55, 0.5], profil=parasol, gravite=[0.0, 0.08, 0.02, 0.0])),
     ('manguier', TROPICAL, feuillu(
-        graine=52, hauteur=14, tronc=0.4, ecorce=((96, 84, 72), (50, 42, 36), (130, 116, 100), 'sillons'),
+        graine=52, caduc=False, hauteur=14, tronc=0.4, ecorce=((96, 84, 72), (50, 42, 36), (130, 116, 100), 'sillons'),
         feuilles=((24, 52, 26), (36, 72, 34), (56, 98, 44), (80, 122, 56)), forme='lanceolees', n_feuilles=300,
         profil=boule, enfants=[8, 6, 5], zone=[(0.25, 0.9), (0.1, 1.0), (0.2, 1.0)], angle=[55, 50, 45],
         rapport=[0.7, 0.55, 0.5], cartes_par_point=3)),
     ('flamboyant', TROPICAL, feuillu(
-        graine=53, hauteur=10, tronc=0.35, evase=0.5, ecorce=((130, 120, 106), (74, 66, 58), (166, 156, 140), 'lisse'),
+        graine=53, caduc=False, hauteur=10, tronc=0.35, evase=0.5, ecorce=((130, 120, 106), (74, 66, 58), (166, 156, 140), 'lisse'),
         feuilles=((40, 84, 30), (52, 98, 34), (60, 112, 38), (200, 60, 34), (230, 92, 40)), forme='lanceolees', n_feuilles=360,
         enfants=[6, 6, 5], zone=[(0.45, 0.85), (0.2, 1.0), (0.2, 1.0)], angle=[70, 55, 45],
         rapport=[1.0, 0.55, 0.5], profil=parasol, gravite=[0.0, 0.02, 0.0, 0.0], pas=[0.8, 0.6, 0.4, 0.3])),
     ('arbre_foret', TROPICAL, feuillu(
-        graine=54, hauteur=35, tronc=0.6, evase=1.2, ecorce=((134, 126, 110), (80, 74, 64), (170, 162, 146), 'lisse'),
+        graine=54, caduc=False, hauteur=35, tronc=0.6, evase=1.2, ecorce=((134, 126, 110), (80, 74, 64), (170, 162, 146), 'lisse'),
         feuilles=((22, 56, 24), (32, 80, 30), (50, 106, 40), (76, 130, 52)), forme='grandes', n_feuilles=150,
         enfants=[6, 6, 5], zone=[(0.72, 0.97), (0.15, 1.0), (0.2, 1.0)], angle=[60, 50, 45],
         rapport=[0.35, 0.55, 0.5], profil=parasol, gravite=[0.0, 0.1, 0.02, 0.0], pas=[1.8, 0.8, 0.5, 0.3])),
@@ -543,6 +600,8 @@ class Couches:
 
     def __init__(self):
         self.images, self.genres, self.cles = [], [], {}
+        # Couche de feuillage -> ses rameaux nus, sa houppe nue.
+        self.hivers = {}
 
     def couche(self, cle, genre, peindre):
         if cle not in self.cles:
@@ -614,8 +673,13 @@ def arbre(nom, code, e, couches, brule):
         if brule:
             branches = bruler(branches, graine)
         forme = e['forme']
-        c_feuil = None if brule else couches.couche(
-            ('grappe', nom), 1, lambda: grappe(graine, e['feuilles'], e['n_feuilles'], forme))
+        c_feuil = None
+        if not brule:
+            img, tirages = grappe(graine, e['feuilles'], e['n_feuilles'], forme)
+            c_feuil = couches.couche(('grappe', nom), 1, lambda: img)
+            if e['caduc']:
+                couches.hivers[c_feuil] = tuple(couches.couche((d, nom), 2, lambda: rameaux(graine, tirages, d))
+                                                for d in (RAMILLE, HOUPPE))
         cartes = [] if brule else cartes_feuillage(rng, branches, e)
         # Branches tracées : jusqu'au niveau sous les feuilles (les rameaux du
         # niveau des feuilles sont sous les cartes) ; un arbre brûlé garde tout.
@@ -697,9 +761,10 @@ def srgb8(x):
     return np.round(np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1 / 2.4) - 0.055) * 255).astype(np.uint8)
 
 
-def mipmaps(img, decoupe):
+def mipmaps(img, genre):
     """Niveaux de C à 1 px. Couleur : moyenne pondérée par l'alpha, en linéaire
-    (pas de frange sombre autour des feuilles). Feuillage découpé : l'alpha de
+    (pas de frange sombre autour des feuilles) ; couche d'hiver : un texel sur
+    quatre, pour que les tirages restent uniformes. Découpé (feuillage, rameaux) : l'alpha de
     chaque niveau est recalé pour garder la couverture du niveau 0 (part des
     texels au-dessus de 0,5), sinon les houppes s'évident de loin."""
     niveaux = [img]
@@ -713,9 +778,9 @@ def mipmaps(img, decoupe):
         rgb = (b[..., :3] * b[..., 3:]).sum((1, 3))
         rgb = np.where(a[..., None] > 1e-6, rgb / np.maximum(a[..., None], 1e-6), moyenne)
         nouv = np.empty((n, n, 4), dtype=np.float32)
-        nouv[..., :3] = rgb
+        nouv[..., :3] = cur[::2, ::2, :3] if genre == 2 else rgb
         nouv[..., 3] = a / 4
-        if decoupe:
+        if genre:
             al = nouv[..., 3]
             # Échelle telle que la part des texels au-dessus de 0,5 vaille la couverture.
             bas, haut = 0.0, 8.0
@@ -736,7 +801,7 @@ def p24t(couches):
     couche ses mipmaps RGBA 8 bits sRGB (alpha linéaire), de C à 1 px ; ligne 0 en haut."""
     out = bytearray(b'P24T' + struct.pack('<2I', C, len(couches.images)))
     for img, genre in zip(couches.images, couches.genres):
-        for niv in mipmaps(img, genre == 1):
+        for niv in mipmaps(img, genre):
             px = np.empty(niv.shape, dtype=np.uint8)
             px[..., :3] = srgb8(niv[..., :3])
             px[..., 3] = np.round(np.clip(niv[..., 3], 0, 1) * 255).astype(np.uint8)
@@ -745,8 +810,10 @@ def p24t(couches):
 
 
 def ecrire(modeles, couches):
-    out = bytearray(b'P24A' + struct.pack('<3I', 2, C, len(couches.images)))
+    out = bytearray(b'P24A' + struct.pack('<3I', 3, C, len(couches.images)))
     out += bytes(couches.genres)
+    for loin in (0, 1):
+        out += bytes(couches.hivers[k][loin] if k in couches.hivers else 0xFF for k in range(len(couches.images)))
     out += struct.pack('<I', len(modeles))
     for nom, code, brule_de, niveaux, h in modeles:
         nb = nom.encode()
@@ -785,9 +852,17 @@ def objet_apercu(nom, m, h, mats):
     return o
 
 
-def materiaux_apercu(couches):
+# Rameaux nus, comme `saisons.rs` du client (linéaire).
+RAMEAU = (0.17, 0.135, 0.105)
+
+
+def materiaux_apercu(couches, hiver=False):
+    """Les matériaux des couches ; `hiver` : rameaux nus au lieu des feuilles."""
     mats = []
     for k, (img, genre) in enumerate(zip(couches.images, couches.genres)):
+        if hiver and k in couches.hivers:
+            nu = couches.images[couches.hivers[k][0]]
+            img = np.concatenate((nu[..., :1] * np.array(RAMEAU, dtype=np.float32), nu[..., 3:]), axis=2)
         im = bpy.data.images.new(f'c{k}', C, C, alpha=True, float_buffer=True)
         im.colorspace_settings.name = 'Linear Rec.709'
         im.pixels.foreach_set(img[::-1].ravel())
@@ -811,7 +886,7 @@ def materiaux_apercu(couches):
     return mats
 
 
-def apercu(modeles, couches, fichier, choix, niveau=0):
+def apercu(modeles, couches, fichier, choix, niveau=0, hiver=False):
     for o in list(bpy.data.objects):
         bpy.data.objects.remove(o)
     sc = bpy.context.scene
@@ -822,7 +897,7 @@ def apercu(modeles, couches, fichier, choix, niveau=0):
     bg.inputs['Color'].default_value = (0.55, 0.62, 0.7, 1)
     bg.inputs['Strength'].default_value = 0.6
     sc.world = w
-    mats = materiaux_apercu(couches)
+    mats = materiaux_apercu(couches, hiver)
     bpy.ops.mesh.primitive_plane_add(size=600)
     sol = bpy.context.object
     ms = bpy.data.materials.new('sol')
@@ -883,3 +958,6 @@ if APERCU:
     apercu(modeles, couches, os.path.join(SORTIE, 'apercu-3.png'), vivants[16:])
     apercu(modeles, couches, os.path.join(SORTIE, 'apercu-brules.png'), list(range(1, len(modeles), 2))[:12])
     apercu(modeles, couches, os.path.join(SORTIE, 'apercu-niveaux.png'), [(0, 0), (0, 1), (0, 2), (16, 0), (16, 1), (16, 2), (1, 0), (1, 1), (1, 2)])
+    apercu(modeles, couches, os.path.join(SORTIE, 'apercu-hiver.png'), vivants[:8], hiver=True)
+    apercu(modeles, couches, os.path.join(SORTIE, 'apercu-hiver-niveaux.png'),
+           [(0, 0), (0, 1), (0, 2), (2, 0), (2, 1), (2, 2), (14, 0), (14, 1), (24, 0), (30, 0)], hiver=True)

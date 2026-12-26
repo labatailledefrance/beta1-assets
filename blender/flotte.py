@@ -21,7 +21,9 @@ from fdi import fdi
 from fremm import fremm
 from cargos import cargo
 from paquebot import paquebot
+from patrouilleur60 import patrouilleur_de_60
 from patrouilleur import patrouilleur
+from pneumatique import pneumatique
 from vedettes import Cotiere, Fluviale, Maritime, vedette
 from voilier import voilier
 
@@ -35,6 +37,7 @@ MODELES = [
     ('brf', brf, (4096, 4096), 5.0),
     ('chasseur-de-mines', chasseur_de_mines, (4096, 2048), 2.0),
     ('patrouilleur-oceanique', patrouilleur, (4096, 4096), 2.5),
+    ('patrouilleur-antilles-guyane', patrouilleur_de_60, (4096, 4096), 2.2),
     ('vedette-cotiere', vedette(Cotiere), (4096, 2048), 1.5),
     ('vedette-gendarmerie-maritime', vedette(Maritime), (2048, 2048), 1.2),
     ('vedette-fluviale', vedette(Fluviale), (2048, 2048), .8),
@@ -44,6 +47,7 @@ MODELES = [
     ('bateau-de-peche', bateau_de_peche, (4096, 2048), 1.2),
     ('voilier', voilier, (2048, 2048), .8),
     ('drone-de-surface', drone_de_surface, (2048, 2048), .8),
+    ('canot-commandos', pneumatique, (2048, 2048), .5),
 ]
 
 
