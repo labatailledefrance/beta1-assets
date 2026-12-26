@@ -1,4 +1,4 @@
-# Bombes, obus et roquette (E-01) : AASM Hammer, GBU-12, obus de 155 mm, roquette de 227 mm. Importé
+# Bombes, obus et roquettes (E-01) : AASM Hammer, GBU-12, obus de 155 et de 76 mm, roquettes de 227 et de 68 mm. Importé
 # par munitions.py. Ne se lance pas seul.
 #
 # Dimensions publiques, formes relevées sur des photographies (approchées, à vérifier) ; en vol :
@@ -245,4 +245,36 @@ def roquette_227():
         'ailette': peindre_aileron(ACIER * 0.72, 0.2, 1581, attaque=0.3, vis=((3.74, 0.125), (3.80, 0.125),
                                                                               (3.86, 0.125))),
         'conduit': peindre_metal(gris * 0.9, 0.12, 1591),
+    }
+
+
+def obus_76():
+    """Obus de 76 mm des frégates : ogive kaki, fusée d'acier, ceinture de cuivre près du culot."""
+    fusee = dome(0.0050, 0.003, 4) + [(0.010, 0.0085), (0.042, 0.0150), (0.044, 0.0158), (0.066, 0.0184)]
+    corps(fusee + lisse([(0.068, 0.0190), (0.120, 0.0290), (0.175, 0.0360), (0.205, 0.0378)], 9)
+          + [(0.300, 0.0377), (0.301, 0.0392), (0.316, 0.0392), (0.317, 0.0377), (0.332, 0.0372), (0.352, 0.0335),
+             (0.352, 0.0)], n=36)
+    kaki = np.array((92, 96, 68)) / 255
+    t = [('OBUS 76', 0.014, 0.215, a, JAUNE_OTAN, 'tour') for a in (0, 180)] + [('LOT 9-28', 0.007, 0.245, a, JAUNE_OTAN, 'tour') for a in (0, 180)]
+    return {'corps': peindre_corps(kaki, 0.076, 1601, zones=((0.190, 0.198, JAUNE_OTAN),), textes=t, suie=0.325,
+                                   joints=(0.043, 0.067, 0.204), nu=((0.0, 0.067, ACIER * 0.92), (0.3005, 0.3165, CUIVRE)))}
+
+
+def roquette_68():
+    """Roquette de 68 mm des hélicoptères : corps élancé, tête kaki, propulseur gris, ailettes ouvertes à l'arrière."""
+    R = 0.034
+    corps(ogive(R, 0.22, 0.004, 12) + [(0.222, R), (0.520, R), (0.522, R * 0.97), (1.300, R * 0.97), (1.302, R * 1.02),
+                                       (1.385, R * 1.02), (1.395, R * 0.9), (1.395, 0.024), (1.360, 0.013), (1.360, 0.0)], n=32)
+    ailerons([(0.033, 1.315, 1.385, 0.003), (0.060, 1.322, 1.390, 0.0025), (0.090, 1.335, 1.395, 0.002)], CROIX,
+             plan='ailette', sorte='ailette', forme=TOLE, courbe=4.0)
+    kaki = np.array((104, 106, 74)) / 255
+    gris = np.array((150, 152, 148)) / 255
+    t = []
+    for a in (0, 180):
+        t += [('ROQUETTE 68 MM', 0.016, 0.86, a, NOIR, 'long'), ('LOT 7-28', 0.008, 0.40, a, JAUNE_OTAN, 'long')]
+    return {
+        'corps': peindre_corps(kaki, 0.068, 1611, zones=((0.521, 1.301, gris), (0.300, 0.320, JAUNE_OTAN), (1.301, 1.4, GRIS_FONCE)),
+                               nu=((0.0, 0.050, ACIER),), joints=(0.050, 0.221, 0.521, 1.301), vis=((0.505, 6, 0.0018, 0),),
+                               textes=t, suie=1.33, creux=(1.365, 0.026)),
+        'ailette': peindre_aileron(ACIER * 0.72, 0.068, 1621, attaque=0.3),
     }
