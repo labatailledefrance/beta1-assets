@@ -373,7 +373,8 @@ modeles = [
 
 # --- Personnages (modeles/<id>.vat, un squelette commun) ---------------------
 # Modélisés par le projet (blender/personnages.py), sur le squelette CC0 de
-# Quaternius. Humains : 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche.
+# Quaternius. Humains : 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche ; à
+# bord d'un véhicule ouvert, 5 passager, 6 au volant, 7 au guidon, 8 servant.
 personnages = [
   { id = "soldat", titre = "Soldat : fusilier", priorite = 1, etat = "integre" },
   { id = "soldat-chef", titre = "Chef de groupe (lance-grenades, jumelles, deux postes)", priorite = 1, etat = "integre" },
@@ -423,6 +424,7 @@ animations = [
   { id = "lancer-grenade", titre = "Lancer de grenade", priorite = 2, etat = "manquant" },
   { id = "tir-epaule", titre = "Tir au lance-roquettes, à l'épaule", priorite = 2, etat = "manquant" },
   { id = "mitrailleuse-trepied", titre = "Mitrailleuse sur trépied, servie à deux", priorite = 2, etat = "manquant" },
+  { id = "a-bord", titre = "À bord d'un véhicule ouvert : passager, conducteur, au guidon, servant", priorite = 3, etat = "integre" },
   { id = "mort", titre = "Mort, chute (les corps au sol en sont tirés)", priorite = 1, etat = "integre" },
   { id = "zombie-course", titre = "Course de zombie, bras tendus", priorite = 1, etat = "integre" },
   { id = "zombie-coup", titre = "Attaque de zombie", priorite = 1, etat = "integre" },

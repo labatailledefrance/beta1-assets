@@ -2,8 +2,9 @@
 # Corps, tenues, équipement et armes sont construits ici (corps.py, armes.py, tenues.py, soldats.py, gens.py,
 # zombies.py) ; les animations sont celles du squelette CC0 de Quaternius, dont les bras et les appuis sont
 # recalculés : l'homme armé tient son arme, le zombie tend les bras.
-# Ordre des animations : humains, 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche ; zombies, 0 attente,
-# 1 marche, 2 course, 3 coup, 4 mort.
+# Ordre des animations : humains, 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche, puis à bord d'un véhicule
+# ouvert (une image, l'origine sur le siège) : 5 passager, 6 au volant, 7 au guidon, à califourchon ; 8 debout derrière une
+# arme de bord ; zombies, 0 attente, 1 marche, 2 course, 3 coup, 4 mort.
 # Repère de sortie : +X avant, +Z haut. Format (petit-boutien) :
 #   "P24V", u32 nb sommets, u32 nb indices, u32 nb images, u32 nb animations,
 #   animations (u32 première image, u32 nb images, f32 images/s),
@@ -17,6 +18,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import corps
 import gens
 import soldats
+import tenues
 import zombies
 
 # Humains : (nom servi, construction), que le catalogue nomme (champ `modele` des types d'unités).
@@ -62,18 +64,20 @@ ZOMBIES = [
 def main():
     racine, sortie, *seuls = sys.argv[sys.argv.index('--') + 1:]
     os.makedirs(sortie, exist_ok=True)
-    faits = []                      # (nom, corps, mouvements, animations dont les pieds touchent toujours le sol)
+    faits = []                      # (nom, corps, mouvements, animations dont les pieds touchent toujours le sol, assis)
     for nom, faire in HUMAINS:
         if not seuls or nom in seuls:
             c = corps.Corps()
-            faits.append((nom, c, faire(c), (0, 2, 4)))
+            debout = faire(c)
+            assis = [tenues.a_bord(p, debout[-1].tenue) for p in tenues.POSTURES]
+            faits.append((nom, c, debout + assis, (0, 2, 4, 8), (5, 6, 7)))
     for nom, faire in ZOMBIES:
         if not seuls or nom in seuls:
             pres, loin, mouvements = zombies.foule(faire)
-            faits += [(nom, pres, mouvements, (0, 1)), (nom + '_loin', loin, mouvements, (0, 1))]
+            faits += [(nom, pres, mouvements, (0, 1), ()), (nom + '_loin', loin, mouvements, (0, 1), ())]
     squelette = corps.charger_squelette(os.path.join(racine, 'quaternius-swat', 'swat.glb'))
-    for nom, c, mouvements, sol in faits:
-        corps.ecrire(c, os.path.join(sortie, nom + '.vat'), *corps.images(squelette, mouvements), sol)
+    for nom, c, mouvements, sol, assis in faits:
+        corps.ecrire(c, os.path.join(sortie, nom + '.vat'), *corps.images(squelette, mouvements), sol, assis)
 
 
 main()
