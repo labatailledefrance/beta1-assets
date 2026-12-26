@@ -398,6 +398,7 @@ personnages = [
   { id = "colon-homme", titre = "Civil (colon), homme", priorite = 2, etat = "integre" },
   { id = "colon-femme", titre = "Civil (colon), femme", priorite = 2, etat = "integre" },
   { id = "ouvrier", titre = "Ouvrier du génie civil (gilet, casque)", priorite = 2, etat = "integre" },
+  { id = "pilote", titre = "Pilote éjecté (casque, gilet de sauvetage)", priorite = 2, etat = "integre" },
   { id = "gendarme", titre = "Gendarme", priorite = 2, etat = "integre" },
   { id = "policier", titre = "Policier", priorite = 2, etat = "integre" },
   { id = "pompier", titre = "Sapeur-pompier (tenue de feu)", priorite = 2, etat = "integre" },

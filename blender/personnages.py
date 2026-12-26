@@ -39,6 +39,7 @@ HUMAINS = [
     ('pompier', gens.pompier),
     ('sanitaire', gens.sanitaire),
     ('ouvrier', gens.ouvrier),
+    ('pilote', gens.pilote),
     ('colon-homme', gens.colon_homme),
     ('colon-femme', gens.colon_femme),
     ('personnel-sante', gens.soignant),
