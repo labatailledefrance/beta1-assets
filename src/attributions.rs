@@ -3,6 +3,8 @@
 //! Le test `attributions_a_jour` échoue si le fichier du dépôt n'est pas celui
 //! qu'on génère : impossible d'ajouter un asset sans son attribution.
 
+use beta1_mods::assets::Asset as AssetDeMod;
+
 use crate::manifeste::{AUTORISATION, Asset};
 
 pub const FICHIER: &str = include_str!("../ATTRIBUTIONS.md");
@@ -59,6 +61,23 @@ pub fn generer(assets: &[Asset]) -> String {
             cellule(&a.auteur),
             licence,
             modifs
+        ));
+    }
+    o
+}
+
+/// Lignes des assets des mods, chacun avec l'identifiant du sien, à la suite de celles de `base`.
+pub fn des_mods<'a>(assets: impl Iterator<Item = (&'a str, &'a AssetDeMod)>) -> String {
+    let mut o = String::new();
+    for (m, a) in assets {
+        o.push_str(&format!(
+            "| [{} (mod {})]({}) | {} | {} | {} |\n",
+            cellule(&a.titre),
+            m,
+            a.page.as_deref().unwrap_or("#"),
+            cellule(&a.auteur),
+            cellule(&a.licence),
+            cellule(a.modifications.as_deref().unwrap_or("aucune"))
         ));
     }
     o

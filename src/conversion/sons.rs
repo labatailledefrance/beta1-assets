@@ -75,6 +75,16 @@ pub(crate) fn encoder(v: &[f64], niveau: f64) -> Vec<u8> {
     wav::encoder(&e, R)
 }
 
+/// Le son d'un mod, au format du jeu (mono, 16 bits, 44,1 kHz), à son niveau ; tel quel s'il l'est déjà.
+pub fn d_un_mod(chemin: &Path) -> Result<Vec<u8>, String> {
+    let w = wav::lire(chemin)?;
+    if (w.canaux, w.largeur, w.frequence) == (1, 2, R) {
+        return fs::read(chemin).map_err(|e| format!("{}: {e}", chemin.display()));
+    }
+    let v = lire(chemin)?;
+    Ok(encoder(&v, crete(&v).min(1.0)))
+}
+
 pub(crate) fn vitesse(v: &[f64], k: f64) -> Vec<f64> {
     (0..(v.len() as f64 / k) as usize).map(|i| v[(i as f64 * k) as usize]).collect()
 }

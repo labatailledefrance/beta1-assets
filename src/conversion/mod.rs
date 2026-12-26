@@ -31,6 +31,7 @@ pub mod sons;
 pub mod textures;
 pub mod wav;
 
+use std::ffi::OsStr;
 use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::Command;
@@ -135,6 +136,42 @@ pub struct Blender {
     pub cache: Option<PathBuf>,
 }
 
+impl Blender {
+    /// Première ligne de `--version` : une entrée de chaque rendu.
+    pub fn version(&self) -> Result<String, String> {
+        let v = Command::new(&self.executable)
+            .arg("--version")
+            .output()
+            .map_err(|e| format!("{} : {e}", self.executable.display()))?;
+        Ok(String::from_utf8_lossy(&v.stdout).lines().next().unwrap_or_default().to_owned())
+    }
+
+    /// Lance un script de [`Blender::scripts`] avec ces arguments.
+    pub fn lancer(&self, script: &str, arguments: &[&OsStr]) -> Result<(), String> {
+        let etat = Command::new(&self.executable)
+            .args(["-b", "--factory-startup", "--python-exit-code", "1", "-P"])
+            .arg(self.scripts.join(script))
+            .arg("--")
+            .args(arguments)
+            .status()
+            .map_err(|e| format!("{} : {e}", self.executable.display()))?;
+        if etat.success() { Ok(()) } else { Err(format!("Blender, {script} : {etat}")) }
+    }
+
+    /// Pose dans `sortie` ce que `rendre` produit (dans le dossier donné), repris du cache si sa clé y
+    /// est ; rend s'il l'a été.
+    pub fn poser(
+        &self,
+        cle: &str,
+        sortie: &Path,
+        rendre: impl FnOnce(&Path) -> Result<(), String>,
+    ) -> Result<bool, String> {
+        let Some(cache) = &self.cache else { return rendre(sortie).map(|()| false) };
+        fs::create_dir_all(cache).map_err(|e| format!("{}: {e}", cache.display()))?;
+        rendus::poser(cache, cle, sortie, rendre)
+    }
+}
+
 /// Scripts Blender, dans l'ordre de la conversion.
 pub const SCRIPTS: [&str; 23] = [
     "vehicules.py",
@@ -166,7 +203,15 @@ fn ecrire(chemin: &Path, contenu: &[u8]) -> Result<(), String> {
     fs::write(chemin, contenu).map_err(|e| format!("{}: {e}", chemin.display()))
 }
 
-pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option<&Blender>) -> Result<(), String> {
+/// Convertit les fichiers téléchargés sous `racine` ; `photos` : la même racine, où des mods ont remplacé des
+/// photos de textures ([`crate::mods::photos`]).
+pub fn convertir(
+    assets: &[Asset],
+    racine: &Path,
+    photos: Option<&Path>,
+    sortie: &Path,
+    blender: Option<&Blender>,
+) -> Result<(), String> {
     let requises = if blender.is_some() { entrees() } else { entrees_sans_blender() };
     let manquants: Vec<String> = requises
         .into_iter()
@@ -181,13 +226,14 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     for d in [&modeles, &polices] {
         fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
     }
-    ecrire(&modeles.join("textures.p24t"), &textures::convertir(racine)?)?;
+    let photos = photos.unwrap_or(racine);
+    ecrire(&modeles.join("textures.p24t"), &textures::convertir(photos)?)?;
     println!("textures : {} couches", textures::COUCHES.len());
-    ecrire(&modeles.join("batiments.p24t"), &textures::convertir_batiments(racine)?)?;
+    ecrire(&modeles.join("batiments.p24t"), &textures::convertir_batiments(photos)?)?;
     println!("grain des bâtiments : {} couches", textures::BATIMENTS.len());
-    ecrire(&modeles.join("matieres.p24m"), &matieres::convertir(racine)?)?;
+    ecrire(&modeles.join("matieres.p24m"), &matieres::convertir(photos)?)?;
     println!("matières des bâtiments : {} opaques, {} ajourées", matieres::OPAQUES, matieres::AJOUREES);
-    ecrire(&modeles.join("sol.p24t"), &textures::convertir_sol(racine)?)?;
+    ecrire(&modeles.join("sol.p24t"), &textures::convertir_sol(photos)?)?;
     println!("grain du sol : {} couches", textures::SOL.len());
     let s = sons::convertir(racine, &sortie.join("sons"))?;
     println!("sons : {} fichiers", s.len());
@@ -199,38 +245,12 @@ pub fn convertir(assets: &[Asset], racine: &Path, sortie: &Path, blender: Option
     }
     ecrire(&sortie.join("ATTRIBUTIONS.md"), attributions::generer(assets).as_bytes())?;
     if let Some(b) = blender {
-        // Version de Blender : une entrée de chaque rendu.
-        let version = Command::new(&b.executable)
-            .arg("--version")
-            .output()
-            .map_err(|e| format!("{} : {e}", b.executable.display()))?;
-        let version = String::from_utf8_lossy(&version.stdout).lines().next().unwrap_or_default().to_owned();
+        let version = b.version()?;
         for script in SCRIPTS {
-            let chemin = b.scripts.join(script);
-            let rendre = |dossier: &Path| -> Result<(), String> {
-                let etat = Command::new(&b.executable)
-                    .args(["-b", "--factory-startup", "--python-exit-code", "1", "-P"])
-                    .arg(&chemin)
-                    .arg("--")
-                    .arg(racine)
-                    .arg(dossier)
-                    .status()
-                    .map_err(|e| format!("{} : {e}", b.executable.display()))?;
-                if etat.success() { Ok(()) } else { Err(format!("Blender, {script} : {etat}")) }
-            };
-            match &b.cache {
-                None => rendre(&modeles)?,
-                Some(cache) => {
-                    let contenu = rendus::contenu(&b.scripts, script)?;
-                    let cle = rendus::cle(script, &contenu, &version, assets);
-                    fs::create_dir_all(cache).map_err(|e| format!("{}: {e}", cache.display()))?;
-                    if rendus::poser(cache, &cle, &modeles, rendre)? {
-                        println!("{script} : rendu {cle} repris du cache");
-                    } else {
-                        println!("{script} : rendu {cle} fait et rangé");
-                    }
-                }
-            }
+            let cle = rendus::cle(script, &rendus::contenu(&b.scripts, script)?, &version, assets);
+            let rendre = |dossier: &Path| b.lancer(script, &[racine.as_os_str(), dossier.as_os_str()]);
+            let repris = b.poser(&cle, &modeles, rendre)?;
+            println!("{script} : rendu {cle} {}", if repris { "repris du cache" } else { "fait" });
         }
     }
     Ok(())

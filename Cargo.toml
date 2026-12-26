@@ -23,7 +23,10 @@ clap = { version = "=4.6.7", features = ["derive"] }
 zip = { version = "=9.5.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 # Manifeste.
-toml = { version = "=1.2.1", default-features = false, features = ["parse", "serde"] }
+toml = { version = "=1.2.3", default-features = false, features = ["parse", "serde"] }
+# Mods d'un opérateur : même lecture de mod.toml et d'assets.toml que le serveur, mêmes chemins que le client.
+beta1-common = { version = "=0.149.0", git = "https://github.com/labatailledefrance/beta1-common", tag = "v0.149.0" }
+beta1-mods = { version = "=0.149.0", git = "https://github.com/labatailledefrance/beta1-common", tag = "v0.149.0" }
 # API de Sketchfab, en-tête JSON des fichiers GLB.
 serde_json = "=1.0.157"
 # Textures de Poly Haven (JPEG), en Rust pur.

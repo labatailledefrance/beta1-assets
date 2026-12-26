@@ -86,6 +86,19 @@ pub fn contenu(scripts: &Path, script: &str) -> Result<Vec<u8>, String> {
 
 /// Clé d'un rendu : script, version de Blender, et empreintes des sources s'il en lit.
 pub fn cle(script: &str, contenu: &[u8], blender: &str, assets: &[Asset]) -> String {
+    let mut sources = String::new();
+    if !SANS_SOURCES.contains(&script) {
+        for a in assets {
+            for f in &a.fichier {
+                sources.push_str(&format!("\n{}/{} {}", a.id, f.nom, f.sha256));
+            }
+        }
+    }
+    cle_de(script, contenu, blender, &sources)
+}
+
+/// Clé d'un rendu dont `sources` dit tout ce qui y entre, en plus du script et de Blender.
+pub fn cle_de(script: &str, contenu: &[u8], blender: &str, sources: &str) -> String {
     let mut h = Sha256::new();
     h.update(VERSION.as_bytes());
     h.update([0]);
@@ -94,14 +107,18 @@ pub fn cle(script: &str, contenu: &[u8], blender: &str, assets: &[Asset]) -> Str
     h.update(contenu);
     h.update([0]);
     h.update(blender.as_bytes());
-    if !SANS_SOURCES.contains(&script) {
-        for a in assets {
-            for f in &a.fichier {
-                h.update(format!("\n{}/{} {}", a.id, f.nom, f.sha256).as_bytes());
-            }
-        }
-    }
+    h.update(sources.as_bytes());
     h.finalize().iter().take(16).map(|o| format!("{o:02x}")).collect()
+}
+
+/// Lien physique de `src` en `dst` (copie si le lien échoue). Ce qui était en `dst` est retiré, jamais
+/// récrit : ce peut être un lien vers un rendu du cache.
+pub fn lier_fichier(src: &Path, dst: &Path) -> Result<(), String> {
+    let _ = fs::remove_file(dst);
+    if fs::hard_link(src, dst).is_err() {
+        fs::copy(src, dst).map_err(|e| format!("{} → {}: {e}", src.display(), dst.display()))?;
+    }
+    Ok(())
 }
 
 /// Lien physique de chaque fichier de `de` dans `vers` (copie si le lien échoue).
@@ -119,10 +136,7 @@ fn lier(de: &Path, vers: &Path) -> Result<usize, String> {
             n += lier(&src, &dst)?;
             continue;
         }
-        let _ = fs::remove_file(&dst);
-        if fs::hard_link(&src, &dst).is_err() {
-            fs::copy(&src, &dst).map_err(|e| format!("{} → {}: {e}", src.display(), dst.display()))?;
-        }
+        lier_fichier(&src, &dst)?;
         n += 1;
     }
     Ok(n)
@@ -375,6 +389,7 @@ mod tests {
                     "toiles.py",
                 ],
                 "personnages.py" => &["corps.py", "gens.py", "soldats.py", "tenues.py", "zombies.py", "armes.py"],
+                "militaires.py" => &["glb.py"],
                 _ => &[],
             };
             let lus = fichiers(&scripts, script).unwrap();
