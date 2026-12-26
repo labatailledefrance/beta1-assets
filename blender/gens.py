@@ -120,6 +120,57 @@ def pompier(c):
     return civil()
 
 
+def pilote(c):
+    """Pilote de chasse éjecté : combinaison verte, pantalon anti-G, gilet de sauvetage, casque à visière relevée."""
+    drap = lambda P, N: lin('5b6040') * (0.82 + 0.36 * bruit(P, 0.05, 3))[:, None]
+    anti_g = lambda P, N: lin('474b33') * (0.80 + 0.4 * bruit(P, 0.06, 6))[:, None]
+    tronc(c, drap)
+    c.paire(lambda c: manche(c, drap, 1.04))
+    c.paire(lambda c: main_ouverte(c, uni('6a6f4c', 0.12)))
+    def bas(c):
+        jambe(c, drap, 1.02)
+        jambe(c, anti_g, 1.10, z1=0.36, blouse=False)
+        botte(c, uni('1c1b19', 0.10), uni('121211', 0.1))
+    c.paire(bas)
+    c.paire(lambda c: poche(c, 0.030, 0.206, 0.66, (0.130, 0.024, 0.170), anti_g, 'cuisseg'))
+    tete(c, PEAU, '3a2c20')
+    # Fermeture à glissière, écusson et bandeau de nom.
+    q = [(np.interp(z, [t[0] for t in TRONC], [t[1] for t in TRONC]) * 1.02 - 0.004, 0, z) for z in np.linspace(0.93, 1.44, 9)]
+    c.ajouter(*bande(q, (1, 0, 0), 0.012, 0.006), uni('2c2c28', 0), poids_tronc)
+    # Gilet de sauvetage : deux boudins sur la poitrine et la nuque, brassière et sangles du harnais.
+    toile = uni('3f4530', 0.12)
+    for s in (1, -1):
+        q = [(0.158, s * 0.072, 1.180), (0.176, s * 0.078, 1.270), (0.164, s * 0.092, 1.390), (0.092, s * 0.116, 1.490), (-0.010, s * 0.118, 1.528), (-0.092, s * 0.070, 1.520)]
+        c.ajouter(*fil(q, (0.030, 0.046, 0.046, 0.036, 0.034, 0.028), 9), toile, 'poitrine')
+        q = [(0.138, s * 0.120, 1.440), (0.150, s * 0.140, 1.300), (0.130, s * 0.166, 1.130), (0.060, s * 0.186, 1.010), (-0.080, s * 0.170, 1.000)]
+        c.ajouter(*bande(q, [(1, s * 0.3, 0.2), (1, s * 0.4, 0), (0.8, s * 0.6, 0), (0.3, s, 0), (-0.6, s, 0)], 0.044, 0.010), uni('2f3226', 0.05), poids_tronc)
+        c.ajouter(*pave((0.158, s * 0.140, 1.250), (0.014, 0.050, 0.034), None, 0.004), SORTES[ACIER], GILET)
+    A = anneaux('z', [(-0.008, 0, z) for z in (1.098, 1.102, 1.146, 1.150)], [(0.118, 0.168), (0.136, 0.188), (0.135, 0.186), (0.118, 0.168)], 18, 2.4)
+    c.ajouter(*tube(A), uni('2f3226', 0.08), poids_tronc)
+    c.ajouter(*pave((0.140, 0, 1.124), (0.024, 0.070, 0.046), None, 0.006), SORTES[NOIR], GILET)
+    for y in (0.105, -0.105):
+        poche(c, 0.140, y, 1.060, (0.044, 0.080, 0.090), toile, {'ventre': 0.7, 'bassin': 0.3})
+    a = Arme(c, 'poitrine')
+    a.fil([(0.205, 0.090, 1.200), (0.205, 0.090, 1.250), (0.200, 0.088, 1.300)], (0.014, 0.014, 0.010), uni('d86a1c', 0.05), 7)
+    # Casque de vol : coque claire, visière sombre relevée, écouteurs, masque à oxygène décroché d'un côté.
+    coque = uni('c9cac4', 0.10)
+    bord = lambda t: np.interp(np.abs((t + np.pi) % (2 * np.pi) - np.pi), (0.0, 0.75, 1.20, 2.1, np.pi), (1.738, 1.728, 1.612, 1.604, 1.590))
+    A = calotte(0.134, 0.116, 0.144, 1.700, bord, k=7)
+    A = np.concatenate((((A[0] - A[0].mean(0)) * (0.88, 0.88, 1) + A[0].mean(0))[None], A))
+    c.ajouter(*tube(A, (False, True)), coque, 'tete', 60)
+    t = np.radians(np.linspace(-74, 74, 13))
+    g = np.stack([np.stack((-0.002 + r * np.cos(t), r * 0.86 * np.sin(t), np.full(13, z) - 0.010 * np.abs(np.sin(t))), 1)
+                  for r, z in ((0.128, 1.742), (0.143, 1.744), (0.138, 1.796), (0.112, 1.832), (0.100, 1.830))], 1)
+    c.ajouter(*tube(g), uni('15191d', 0.03), 'tete', 60)
+    a = Arme(c, 'tete')
+    for s in (1, -1):
+        a.cyl((-0.010, s * 0.100, 1.668), (-0.010, s * 0.124, 1.668), 0.044, coque, 12, 0.036)
+        a.pose(pave((0.052, s * 0.106, 1.636), (0.030, 0.012, 0.018), None, 0.003), SORTES[ACIER])
+    a.fil([(0.060, -0.112, 1.630), (0.096, -0.118, 1.600), (0.112, -0.112, 1.560), (0.106, -0.104, 1.530)], (0.020, 0.036, 0.034, 0.018), uni('2b2f2c', 0.05), 9)
+    a.fil([(0.104, -0.104, 1.535), (0.120, -0.110, 1.480), (0.150, -0.100, 1.400), (0.166, -0.060, 1.300)], 0.014, uni('33372f', 0.05), 7)
+    return civil()
+
+
 def ouvrier(c):
     """Ouvrier du génie civil : gilet orange à bandes, casque de chantier, pantalon de travail, gants."""
     toile = lambda P, N: lin('39465a') * (0.8 + 0.4 * bruit(P, 0.05, 3))[:, None]
