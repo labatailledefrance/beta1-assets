@@ -29,9 +29,9 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │                          PHA Mistral, engins de débarquement, ferry, roulier, frégates,
 │                          patrouilleurs, vedettes, cargos, véhicules militaires et civils,
 │                          engins, trains, épaves, stocks, mobilier urbain, constructions,
-│                          armes, arbres et effets, modélisés par le projet (outils communs
-│                          dans glb.py, nappes.py, formes.py, cellule.py, voilure.py, roulants.py,
-│                          navires.py, coques.py, mecanique.py et corps.py)
+│                          armes, monuments, arbres et effets, modélisés par le projet (outils
+│                          communs dans glb.py, nappes.py, formes.py, cellule.py, voilure.py,
+│                          roulants.py, navires.py, coques.py, mecanique.py, batisses.py, corps.py)
 ├── essais/                essai de conversion sans Blender et empreintes attendues
 └── Dockerfile             image ghcr.io/labatailledefrance/beta1-assets, Blender compris
 ```

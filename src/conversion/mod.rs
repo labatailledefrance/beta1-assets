@@ -8,9 +8,9 @@
 //!   `constructions-projet.p24v` (Blender, scripts de `blender/`), `textures.p24t`, matières des
 //!   bâtiments vus de près en `matieres.p24m` ; véhicules militaires et civils, hélicoptères,
 //!   avions et drones à hélices, trains, frégates, patrouilleurs, vedettes, cargos et munitions en
-//!   vol, armes et outils portés vus seuls, modélisés par `blender/terrestres.py`, `civils.py`,
-//!   `helicos.py`, `avions.py`, `trains.py`, `flotte.py`, `munitions.py` et `armement.py` sans
-//!   source, en `vehicules/<nom>.p24v` ; épaves (`blender/civils.py`) en `epaves-projet.p24v` ;
+//!   vol, armes et outils portés vus seuls, monuments, modélisés par `blender/terrestres.py`,
+//!   `civils.py`, `helicos.py`, `avions.py`, `trains.py`, `flotte.py`, `munitions.py`, `armement.py`
+//!   et `monuments.py` sans source, en `vehicules/<nom>.p24v` ; épaves (`blender/civils.py`) en `epaves-projet.p24v` ;
 //!   cargaison et mobilier urbain, modélisés par `blender/objets.py` sans source, en
 //!   `objets-projet.p24v` ;
 //! - `sons/` : WAV mono 16 bits et deux OGG, et les sons provisoires ;
@@ -173,7 +173,7 @@ impl Blender {
 }
 
 /// Scripts Blender, dans l'ordre de la conversion.
-pub const SCRIPTS: [&str; 23] = [
+pub const SCRIPTS: [&str; 24] = [
     "vehicules.py",
     "personnages.py",
     "arbres.py",
@@ -193,6 +193,7 @@ pub const SCRIPTS: [&str; 23] = [
     "civils.py",
     "trains.py",
     "constructions.py",
+    "monuments.py",
     "munitions.py",
     "objets.py",
     "armement.py",
