@@ -414,6 +414,7 @@ class Mouvement:
     def __init__(self, source, n, boucle=True, tenue=None, avant=None, appuis=True, bassin=None, pose=None, ips=None):
         self.source, self.n, self.boucle, self.tenue, self.avant, self.appuis = source, n, boucle, tenue, avant, appuis
         self.bassin, self.pose, self.ips = bassin, pose, ips
+        self.prises = None          # de l'arme que tient un tir
 
 
 def images(arm, mouvements):

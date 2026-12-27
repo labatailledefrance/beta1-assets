@@ -2,7 +2,7 @@
 # image se calcule, les os depuis le repos, puis les bras et les jambes par cinématique inverse.
 #
 # Dans l'ordre que lit le client, après les postures à bord : bâtir à la pelle, travailler à genoux, tirer un genou à
-# terre, descendre sous voile, blessé étendu, tenir la lance à incendie.
+# terre, descendre sous voile, blessé étendu, tenir la lance à incendie, recharger un genou à terre, tirer couché.
 from tenues import *
 
 HANCHE = JOINT['cuisseg'][2]
@@ -166,6 +166,64 @@ def tir_a_genou(tir):
     return Mouvement(None, 12, True, tenue, None, False, None, pose, 12.0)
 
 
+# Le rechargement, une fois : ce que l'arme a de basculé, la part de la main gauche hors de sa prise, et où elle va, du
+# chargeur (0) à la poche du ventre (1), un rien sous le puits (en m) avant d'y pousser le neuf.
+RECHARGE = [
+    (0.00, (0.0, 0.0, 0.0, 0.00)),
+    (0.14, (0.8, 1.0, 0.0, 0.02)),       # la main au chargeur
+    (0.24, (1.0, 1.0, 0.1, 0.13)),       # il tombe
+    (0.40, (1.0, 1.0, 1.0, 0.00)),       # à la poche
+    (0.50, (1.0, 1.0, 1.0, 0.00)),
+    (0.66, (1.0, 1.0, 0.0, 0.12)),       # le neuf sous le puits
+    (0.72, (0.9, 1.0, 0.0, 0.01)),       # poussé
+    (0.80, (0.7, 1.0, 0.0, 0.01)),
+    (0.93, (0.0, 0.0, 0.0, 0.00)),
+]
+# Le milieu d'un chargeur en place, dans le repère de l'arme.
+PUITS = (0.095, 0.0, -0.095)
+
+
+def recharger(prises):
+    """Un genou à terre, l'arme basculée canon en l'air ; la main gauche change le chargeur, les yeux sur le puits."""
+    def pose(R, t):
+        k = float(cles(t, RECHARGE)[0])
+        R[RANG['bassin']] = rot('Z', -10)
+        buste(-16, 11, (4, 10 + 20 * k, 6 * k))(R)
+        return np.array((0.0, 0.0, BAISSE))
+
+    def tenue(R, Q, t):
+        a_genou(R, Q)
+        bascule, libre, poche_, dessous = cles(t, RECHARGE)
+        Ra = rot('Z', 12 * bascule) @ rot('Y', -34 * bascule) @ rot('X', 24 * bascule)
+        o = Q[RANG['brasd']] + np.array((0.055, 0.050, 0.048)) - Ra @ np.array(prises['epaule'])
+        placer(R, Q, prises, Ra, o + bascule * np.array((0.03, 0.03, -0.09)))
+        i, m = RANG['poitrine'], RANG['maing']
+        prise, tourne = Q[m].copy(), R[m].copy()
+        puits = Q[RANG['arme']] + Ra @ (np.array(PUITS) - (0, 0, dessous))
+        ventre = Q[i] + R[i] @ (np.array((0.235, 0.095, 1.130)) - JOINT['poitrine'])
+        saisir(R, Q, 'g', puits * (1 - poche_) + ventre * poche_, Ra[:, 2] * (1 - poche_) + R[i][:, 2] * poche_, (-0.10, 0.75, -0.55))
+        a, b = (mathutils.Matrix(x.tolist()).to_quaternion() for x in (tourne, R[m]))
+        plier(R, Q, 'g', prise * (1 - libre) + Q[m] * libre, np.array(a.slerp(b, libre).to_matrix()), np.array((-0.10, 0.60, -0.75)))
+    return Mouvement(None, 24, True, tenue, None, False, None, pose, 8.0)
+
+
+def tir_couche(tir):
+    """À plat ventre derrière l'arme du tir debout `tir`, sur les coudes, jambes écartées, talons à plat."""
+    def pose(R, t):
+        for n, a in (('bassin', 88), ('ventre', 84), ('torse', 76), ('poitrine', 68), ('claviculeg', 68), ('claviculed', 68)):
+            R[RANG[n]] = rot('Z', -6) @ rot('Y', a)
+        R[RANG['cou']], R[RANG['tete']] = rot('Y', 40), rot('Z', -3) @ rot('Y', 10) @ rot('X', 12)
+        for c, s in (('g', -1), ('d', 1)):
+            R[RANG['cuisse' + c]] = rot('Z', s * 13 - 6) @ rot('Y', 91)
+            R[RANG['tibia' + c]] = rot('Z', s * 15 - 6) @ rot('Y', 92)
+            # Le pied à plat, sa pointe en dehors, la semelle vers l'arrière.
+            pointe = unite(np.array((-0.45, -s, -0.10)))
+            haut = unite(np.array((1.0, 0, 0)) - pointe * pointe[0])
+            R[RANG['pied' + c]] = np.stack((pointe, np.cross(haut, pointe), haut), 1)
+        return np.array((-0.18, 0.04, 0.17 - JOINT['bassin'][2]))
+    return Mouvement(None, 12, True, tir.tenue, None, False, None, pose, 12.0)
+
+
 def sous_voile():
     """Mains aux élévateurs, jambes serrées et fléchies ; l'arme le long du côté droit."""
     arme = pendre('arme', (0.030, -0.225, 1.090), (0.10, 0.03, -0.99), (1, 0, 0))
@@ -234,6 +292,10 @@ def gestes(corps_, debout, pompier=False):
     (lance if pompier else pelle)(corps_)
     faits = [genoux if pompier else a_la_pelle(corps_), travail_a_genoux(corps_), tir_a_genou(debout[2]) if arme else genoux,
              sous_voile(), etendu(corps_), a_la_lance() if pompier else 2]
+    if arme and debout[2].prises.get('hanche'):       # au lance-flammes : ni chargeur, ni tir à plat ventre
+        faits += [genoux + 1, genoux + 1]
+    else:
+        faits += [recharger(debout[2].prises), tir_couche(debout[2])] if arme else [genoux, genoux]
     course = debout[1].tenue            # qui range ce que ce rôle porte d'autre (tablette)
     for g in faits:
         if course and not isinstance(g, int):
