@@ -64,7 +64,7 @@ fn pixel(r: &RecetteEffet, u: f64, v: f64, t: f64) -> ([f64; 3], f64) {
             (c.map(|x| x * ombre), a.min(1.0))
         }
         // Fusée éclairante : cœur blanc, halo qui vacille, parachute sombre au-dessus.
-        "lueur" => {
+        _ => {
             let (cx, cy) = (0.0, -0.1);
             let d = ((u - cx).powi(2) + (v - cy).powi(2)).sqrt();
             let vacille = 0.85 + 0.15 * (std::f64::consts::TAU * 3.0 * t).sin() * fbm(t * 4.0, 0.5, 5);
@@ -77,38 +77,6 @@ fn pixel(r: &RecetteEffet, u: f64, v: f64, t: f64) -> ([f64; 3], f64) {
                 let k = halo * 1.3 + coeur;
                 (c.map(|x| (x * (0.6 + 0.4 * coeur)).min(1.0)), k.min(1.0))
             }
-        }
-        // Explosion nucléaire jouée une fois : boule de feu qui monte, tige, chapeau
-        // qui s'étale ; du feu vers le gris.
-        "champignon" => {
-            let haut = -0.7 + 1.1 * t;
-            let rayon = 0.15 + 0.35 * t;
-            let chapeau = ((u / (rayon * 1.6)).powi(2) + ((v - haut) / rayon).powi(2)).sqrt();
-            let tige = if v < haut && v > -1.0 { (u / (0.08 + 0.1 * t)).abs() } else { 9.0 };
-            let n = fbm(u * 3.0, v * 3.0 - t * 2.0, 23);
-            let a = lisse(1.1, 0.7, chapeau + 0.3 * (n - 0.5)).max(lisse(1.1, 0.6, tige + 0.4 * (n - 0.5)));
-            let feu = (1.0 - t * 1.4).max(0.0) * (1.0 - chapeau).max(0.0);
-            let gris = [0.45, 0.42, 0.40];
-            let col = [0, 1, 2].map(|k| gris[k] + (c[k] - gris[k]) * (0.4 + feu).min(1.0));
-            (col, a)
-        }
-        // Jet de flammes de gauche à droite, en boucle.
-        "jet" => {
-            let x = (u + 1.0) / 2.0;
-            let largeur = 0.05 + 0.3 * x;
-            let n = fbm(x * 6.0 - t * 6.0, v * 4.0 + st, 37);
-            let a = lisse(1.0, 0.4, v.abs() / largeur + 0.5 * (n - 0.5)) * lisse(1.0, 0.8, x);
-            let chaud = (1.0 - x).max(0.0);
-            let col = [c[0], (c[1] + 0.5 * chaud).min(1.0), (c[2] + 0.6 * chaud * chaud).min(1.0)];
-            (col, a)
-        }
-        // Rideau d'eau largué, qui tombe et s'élargit vers le bas, en boucle.
-        _ => {
-            let y = (1.0 - v) / 2.0;
-            let largeur = 0.25 + 0.6 * y;
-            let stries = fbm(u * 9.0, v * 2.0 + t * 4.0, 41);
-            let a = lisse(1.0, 0.6, u.abs() / largeur) * (0.35 + 0.65 * stries) * lisse(0.0, 0.15, y);
-            (c, a.min(1.0))
         }
     }
 }
