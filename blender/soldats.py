@@ -13,11 +13,13 @@ COURSE = ((0.220, -0.095, 1.105), (0.42, 0.62, 0.66))
 def mouvements(prises, repos=REPOS, course=COURSE, **tir):
     """Attente, course, tir, mort, marche : l'ordre que lit le client."""
     r = tenir(prises, *repos)
-    return [Mouvement('Idle_Gun', 10, True, r, buste(-14, 5)),
-            Mouvement('Run', 16, True, tenir(prises, *course, balance=5.0)),
-            Mouvement('Idle_Gun_Shoot', 12, True, epauler(prises, **tir), buste(-32, 9, (12, 8, -3) if not tir.get('hanche') else (0, 6, 0))),
-            Mouvement('Death', 14, False, lacher(prises, r)),
-            Mouvement('Walk', 20, True, tenir(prises, *repos, balance=2.5))]
+    m = [Mouvement('Idle_Gun', 10, True, r, buste(-14, 5)),
+         Mouvement('Run', 16, True, tenir(prises, *course, balance=5.0)),
+         Mouvement('Idle_Gun_Shoot', 12, True, epauler(prises, **tir), buste(-32, 9, (12, 8, -3) if not tir.get('hanche') else (0, 6, 0))),
+         Mouvement('Death', 14, False, lacher(prises, r)),
+         Mouvement('Walk', 20, True, tenir(prises, *repos, balance=2.5))]
+    m[2].prises = prises
+    return m
 
 
 def homme(c, treillis=TREILLIS, toile=TOILE, peau=PEAU, barbe=None, tete_nue=False, gant=GANT, **gil):
