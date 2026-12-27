@@ -1,10 +1,11 @@
 # Personnages animés -> fichiers .vat (animation de sommets), modélisés par le projet (E-01).
 # Corps, tenues, équipement et armes sont construits ici (corps.py, armes.py, tenues.py, soldats.py, gens.py,
 # zombies.py) ; les animations sont celles du squelette CC0 de Quaternius, dont les bras et les appuis sont
-# recalculés : l'homme armé tient son arme, le zombie tend les bras.
+# recalculés : l'homme armé tient son arme, le zombie tend les bras ; les gestes du travail, eux, sont du projet.
 # Ordre des animations : humains, 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche, puis à bord d'un véhicule
 # ouvert (une image, l'origine sur le siège) : 5 passager, 6 au volant, 7 au guidon, à califourchon ; 8 debout derrière une
-# arme de bord ; zombies, 0 attente, 1 marche, 2 course, 3 coup, 4 mort.
+# arme de bord ; puis les gestes de gestes.py : 9 à la pelle, 10 travail à genoux, 11 tir un genou à terre, 12 sous voile,
+# 13 blessé étendu, 14 à la lance à incendie ; zombies, 0 attente, 1 marche, 2 course, 3 coup, 4 mort.
 # Repère de sortie : +X avant, +Z haut. Format (petit-boutien) :
 #   "P24V", u32 nb sommets, u32 nb indices, u32 nb images, u32 nb animations,
 #   animations (u32 première image, u32 nb images, f32 images/s),
@@ -17,6 +18,7 @@ import sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import corps
 import gens
+import gestes
 import soldats
 import tenues
 import zombies
@@ -64,13 +66,15 @@ ZOMBIES = [
 def main():
     racine, sortie, *seuls = sys.argv[sys.argv.index('--') + 1:]
     os.makedirs(sortie, exist_ok=True)
-    faits = []                      # (nom, corps, mouvements, animations dont les pieds touchent toujours le sol, assis)
+    # (nom, corps, mouvements, rangs de ceux dont les pieds touchent toujours le sol, rangs de ceux laissés à leur hauteur)
+    faits = []
     for nom, faire in HUMAINS:
         if not seuls or nom in seuls:
             c = corps.Corps()
             debout = faire(c)
             assis = [tenues.a_bord(p, debout[-1].tenue) for p in tenues.POSTURES]
-            faits.append((nom, c, debout + assis, (0, 2, 4, 8), (5, 6, 7)))
+            propres = gestes.gestes(c, debout, nom == 'pompier')
+            faits.append((nom, c, debout + assis + propres, (0, 2, 4, 8, 9, 10, 11, 14), (5, 6, 7, 12, 13)))
     for nom, faire in ZOMBIES:
         if not seuls or nom in seuls:
             pres, loin, mouvements = zombies.foule(faire)
