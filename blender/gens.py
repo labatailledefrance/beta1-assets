@@ -192,6 +192,56 @@ def ouvrier(c):
     return civil()
 
 
+def mecanicien(c):
+    """Mécanicien militaire : combinaison tachée de cambouis, casquette, casque antibruit au cou, outils à la ceinture ;
+    le fusil en main."""
+    def drap(P, N):
+        t = lin('565c42') * (0.80 + 0.40 * bruit(P, 0.05, 3))[:, None]
+        # Le cambouis : aux cuisses et sur le ventre, là où il s'essuie les mains.
+        k = np.clip((bruit(P, 0.07, 11) - 0.56) * 5, 0, 1) * np.where((P[:, 2] > 0.45) & (P[:, 2] < 1.25) & (P[:, 0] > 0.02), 0.75, 0.25)
+        return t * (1 - k)[:, None] + lin('1d1b17') * k[:, None]
+    tronc(c, drap)
+    c.paire(lambda c: (manche(c, drap, 1.06), main_(c, uni('2f3132', 0.12))))
+    c.paire(lambda c: c.ajouter(*tube(anneaux('y', [(-0.010, y, 1.435) for y in (0.655, 0.665, 0.722)], [(0.040, 0.040), (0.051, 0.050), (0.037, 0.033)], 9)), uni('8a7346', 0.12), poids_bras))
+    pantalon(c, drap, '2a2622', '171614', botte_=True, plis=0.08)
+    veste(c, drap, 0.900, 1.470, 1.075, col=drap)
+    for s in (1, -1):
+        c.ajouter(*bande([(np.interp(z, [t[0] for t in TRONC], [t[1] for t in TRONC]) * 1.09 - 0.002, s * 0.007, z) for z in np.linspace(0.93, 1.43, 8)], (1, 0, 0), 0.010, 0.006), uni('8f9190', 0), poids_tronc)
+        poche(c, 0.128, s * 0.082, 1.330, (0.022, 0.092, 0.100), drap)
+        poche(c, 0.020, s * 0.198, 0.690, (0.130, 0.026, 0.165), drap, 'cuisse' + ('g' if s > 0 else 'd'))
+    c.ajouter(*pave((0.141, -0.082, 1.392), (0.006, 0.080, 0.018)), uni('2f3326', 0), GILET)              # bande patronymique
+    for k, t in enumerate(('22377f', 'e2e4e2', 'b8262c')):
+        c.ajouter(*pave((0.012 - 0.022 * k, 0.285, 1.505), (0.022, 0.044, 0.004)), uni(t, 0), poids_bras)
+    # Ceinture à outils : clés, tournevis, marteau, chiffon rouge.
+    cuir, h = uni('5a3f28', 0.15), {'bassin': 0.8, 'ventre': 0.2}
+    A = anneaux('z', [(-0.008, 0, z) for z in (0.985, 0.990, 1.030, 1.035)], [(0.126, 0.178), (0.133, 0.186), (0.131, 0.183), (0.124, 0.174)], 16, 2.4)
+    c.ajouter(*tube(A), cuir, {'bassin': 0.6, 'ventre': 0.4}, 40)
+    c.ajouter(*pave((0.128, 0, 1.010), (0.012, 0.050, 0.044), None, 0.004), SORTES['gris'], h)
+    a = Arme(c, 'bassin')
+    a.pose(pave((0.040, 0.200, 0.935), (0.135, 0.044, 0.150), None, 0.010), cuir)
+    for k, (x, r, z, t) in enumerate(((0.085, 0.010, 1.085, 'rouge'), (0.058, 0.010, 1.070, 'jaune'), (0.030, 0.008, 1.095, 'gris'), (0.002, 0.009, 1.060, 'gris'))):
+        a.fil([(x, 0.202, 0.99), (x, 0.202, z - 0.055), (x, 0.203, z)], (r * 0.7, r, r * 0.9), t, 6)
+        if k > 1:                       # la tête d'une clé plate
+            a.pose(pave((x, 0.203, z + 0.008), (0.030, 0.009, 0.026), None, 0.004), t)
+    a.pose(pave((0.010, -0.200, 0.940), (0.110, 0.042, 0.140), None, 0.010), cuir)
+    a.cyl((-0.050, -0.212, 1.045), (-0.062, -0.212, 0.780), 0.012, BOIS, 6)
+    a.pose(pave((-0.048, -0.212, 1.060), (0.105, 0.028, 0.030), rot('Y', -3), 0.005), ACIER)
+    q = [(-0.105, 0.110, 1.000), (-0.142, 0.112, 0.960), (-0.150, 0.108, 0.860), (-0.140, 0.104, 0.790)]
+    c.ajouter(*bande(q, [(-0.4, 0, 1), (-1, 0, 0.2), (-1, 0, 0), (-1, 0, 0)], 0.075, 0.010), uni('8c2f28', 0.2), h)
+    tete(c, PEAU, '2c2119', '2c2119')
+    casquette(c, '4a5038')
+    # Casque antibruit, descendu autour du cou.
+    a = Arme(c, 'poitrine')
+    t = np.radians(np.linspace(-118, 118, 11))
+    a.fil([(-0.022 - 0.088 * math.cos(u), 0.096 * math.sin(u), 1.512 + 0.012 * math.cos(u)) for u in t], 0.0085, NOIR, 6)
+    for s in (1, -1):
+        d = unite(np.array((0.55, -s * 0.75, 0.10)))
+        p = np.array((0.052, s * 0.094, 1.500))
+        a.fil([p - d * 0.026, p - d * 0.020, p + d * 0.010, p + d * 0.018], (0.024, 0.036, 0.036, 0.028), 'jaune', 9)
+        a.fil([p + d * 0.016, p + d * 0.030], 0.030, NOIR, 9)
+    return mouvements(hk416(Arme(c)))
+
+
 def casque_chantier(c, couleur):
     bord = lambda t: 1.720 + 0.0 * t
     A = calotte(0.124, 0.104, 0.122, 1.718, bord, k=5, haut=86)
