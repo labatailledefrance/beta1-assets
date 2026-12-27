@@ -2,7 +2,8 @@
 # image se calcule, les os depuis le repos, puis les bras et les jambes par cinématique inverse.
 #
 # Dans l'ordre que lit le client, après les postures à bord : bâtir à la pelle, travailler à genoux, tirer un genou à
-# terre, descendre sous voile, blessé étendu, tenir la lance à incendie, recharger un genou à terre, tirer couché.
+# terre, descendre sous voile, blessé étendu, tenir la lance à incendie, recharger un genou à terre, tirer couché, porter un
+# corps en marche, puis à l'arrêt, tirer à l'épaule.
 from tenues import *
 
 HANCHE = JOINT['cuisseg'][2]
@@ -285,10 +286,80 @@ def a_la_lance():
     return Mouvement(None, 8, True, tenue, None, False, None, pose, 8.0)
 
 
-def gestes(corps_, debout, pompier=False):
-    """Les gestes d'un humain, à la suite de ses animations `debout` et de ses postures à bord ; un nombre pour ce qu'il ne
-    fait pas : le rang de l'animation montrée à la place."""
+# Un corps dans sa housse, plié sur l'épaule droite : le milieu de la housse des pieds, devant, à la tête, derrière (x, y, z),
+# sa demi-largeur et sa demi-épaisseur ; dans le repère du buste au repos.
+CHARGE = [
+    ((0.250, -0.150, 0.690), 0.055, 0.030), ((0.262, -0.150, 0.715), 0.095, 0.080), ((0.275, -0.150, 0.800), 0.100, 0.070),
+    ((0.285, -0.152, 1.000), 0.105, 0.066), ((0.285, -0.158, 1.180), 0.115, 0.074), ((0.262, -0.170, 1.350), 0.130, 0.084),
+    ((0.190, -0.190, 1.500), 0.145, 0.092), ((0.075, -0.205, 1.592), 0.158, 0.096), ((-0.060, -0.210, 1.605), 0.165, 0.096),
+    ((-0.185, -0.205, 1.530), 0.170, 0.100), ((-0.270, -0.195, 1.390), 0.180, 0.108), ((-0.305, -0.185, 1.220), 0.200, 0.115),
+    ((-0.310, -0.178, 1.060), 0.205, 0.108), ((-0.305, -0.174, 0.945), 0.165, 0.090), ((-0.300, -0.172, 0.860), 0.105, 0.088),
+    ((-0.292, -0.172, 0.770), 0.098, 0.086), ((-0.280, -0.172, 0.722), 0.060, 0.040),
+]
+
+
+def depouille(c):
+    """La housse de `CHARGE`, sur l'os « outil » : toile enduite, plis, fermeture, sangles."""
+    m, b, e = (np.array([v[i] for v in CHARGE], float) for i in range(3))
+    d = np.gradient(m, axis=0)
+    d /= np.linalg.norm(d, axis=1, keepdims=True)
+    dehors = np.cross(np.array((0, 1.0, 0)), d)             # du côté opposé au porteur
+    travers = np.cross(d, dehors)
+    k = np.arange(12) * 2 * math.pi / 12
+    A = m[:, None] + travers[:, None] * (b[:, None] * np.cos(k))[..., None] + dehors[:, None] * (e[:, None] * np.sin(k))[..., None]
+    toile = uni('43483b', 0.22)
+    c.ajouter(*tube(froisser(A, 0.10, 0.09, 31)), toile, 'outil', 60)
+    c.ajouter(*bande(m[1:-1] + dehors[1:-1] * (e[1:-1] + 0.002)[:, None], dehors[1:-1], 0.016, 0.005), uni('1b1c1a', 0), 'outil')
+    for i in (3, 6, 11):
+        t = np.linspace(-0.35, math.pi + 0.35, 9)
+        q = m[i] + travers[i] * ((b[i] + 0.004) * np.cos(t))[:, None] + dehors[i] * ((e[i] + 0.006) * np.sin(t))[:, None]
+        c.ajouter(*bande(q, q - m[i], 0.032, 0.006), uni('2b2a22', 0.1), 'outil')
+
+
+def porter(source, n):
+    """Un corps sur l'épaule droite : le bras droit le tient devant, le gauche balance, le buste fait contrepoids."""
+    def avant(R):
+        for os_, k in (('ventre', 0.4), ('torse', 0.7), ('poitrine', 1.0), ('claviculeg', 1.0), ('claviculed', 1.0)):
+            R[RANG[os_]] = rot('X', -6 * k) @ rot('Y', 10 * k)
+        R[RANG['cou']] = rot('X', -12) @ rot('Y', 14)
+        R[RANG['tete']] = rot('Z', 8) @ rot('X', -13) @ rot('Y', 6)
+
+    def tenue(R, Q, t):
+        ip = RANG['poitrine']
+        poser = lambda p: Q[ip] + R[ip] @ (np.array(p, float) - JOINT['poitrine'])
+        # Il pèse : il suit le buste, et s'affaisse à chaque pas.
+        R[RANG['outil']] = R[ip] @ rot('X', 1.5 * math.sin(2 * math.pi * t))
+        Q[RANG['outil']] = poser((0, 0, 0)) - (0, 0, 0.008 * abs(math.sin(2 * math.pi * t)))
+        Rm = R[ip] @ rot_main('d', np.array((-0.25, 0.95, -0.10)), np.array((0.10, 0.10, 0.98)))
+        plier(R, Q, 'd', poser((0.375, -0.215, 1.130)), Rm, np.array((0.15, -0.95, -0.25)))
+    return Mouvement(source, n, True, tenue, avant)
+
+
+def a_l_epaule(corps_):
+    """Lance-roquettes sur l'épaule droite (os « outil »), un genou à terre ; le fusil dans le dos."""
+    arme = en_bandouliere(corps_)
+
+    def pose(R, t):
+        tronc_penche(R, 7 + 0.6 * math.sin(2 * math.pi * t), -14, -4)
+        R[RANG['tete']] = rot('X', 8) @ rot('Y', 4)
+        return np.array((0.0, 0.0, BAISSE))
+
+    def tenue(R, Q, t):
+        a_genou(R, Q)
+        Ra = rot('Y', 0.5 * math.cos(2 * math.pi * t))
+        o = Q[RANG['brasd']] + np.array((0.120, 0.020, 0.120))
+        R[RANG['outil']], Q[RANG['outil']] = Ra, o
+        saisir(R, Q, 'd', o + Ra @ np.array((0.065, 0, -0.105)), Ra[:, 2], (-0.20, -0.75, -0.60))
+        ECARTS.append(saisir(R, Q, 'g', o + Ra @ np.array((0.290, 0.010, -0.070)), Ra[:, 0], (0.10, 0.45, -0.88)))
+        arme(R, Q, t)
+    return Mouvement(None, 8, True, tenue, None, False, None, pose, 4.0)
+
+
+def gestes(corps_, debout, role=''):
+    """Les gestes d'un humain de ce `role`, à la suite de ses animations `debout` et de ses postures à bord ; un nombre pour
+    ce qu'il ne fait pas : le rang de l'animation montrée à la place."""
     arme, genoux = debout[2].source != 'Interact', len(debout) + len(POSTURES) + 1
+    pompier = role == 'pompier'
     (lance if pompier else pelle)(corps_)
     faits = [genoux if pompier else a_la_pelle(corps_), travail_a_genoux(corps_), tir_a_genou(debout[2]) if arme else genoux,
              sous_voile(), etendu(corps_), a_la_lance() if pompier else 2]
@@ -296,7 +367,9 @@ def gestes(corps_, debout, pompier=False):
         faits += [genoux + 1, genoux + 1]
     else:
         faits += [recharger(debout[2].prises), tir_couche(debout[2])] if arme else [genoux, genoux]
-    course = debout[1].tenue            # qui range ce que ce rôle porte d'autre (tablette)
+    faits += [porter('Walk', 20), porter('Idle_Neutral', 10)] if role == 'sanitaire' else [4, 0]
+    faits.append(a_l_epaule(corps_) if role == 'soldat-antichar' else genoux + 1 if arme else genoux)
+    course = debout[1].tenue            # qui range ce que ce rôle porte d'autre (tablette, corps)
     for g in faits:
         if course and not isinstance(g, int):
             g.tenue = ensemble(course, g.tenue)

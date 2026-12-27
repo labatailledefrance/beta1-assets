@@ -5,8 +5,8 @@
 # Ordre des animations : humains, 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche, puis à bord d'un véhicule
 # ouvert (une image, l'origine sur le siège) : 5 passager, 6 au volant, 7 au guidon, à califourchon ; 8 debout derrière une
 # arme de bord ; puis les gestes de gestes.py : 9 à la pelle, 10 travail à genoux, 11 tir un genou à terre, 12 sous voile,
-# 13 blessé étendu, 14 à la lance à incendie, 15 recharger, 16 tir couché ; zombies, 0 attente, 1 marche, 2 course,
-# 3 coup, 4 mort.
+# 13 blessé étendu, 14 à la lance à incendie, 15 recharger, 16 tir couché, 17 un corps sur l'épaule en marche, 18 à
+# l'arrêt, 19 tir à l'épaule ; zombies, 0 attente, 1 marche, 2 course, 3 coup, 4 mort, 5 agripper, 6 griffer un mur.
 # Repère de sortie : +X avant, +Z haut. Format (petit-boutien) :
 #   "P24V", u32 nb sommets, u32 nb indices, u32 nb images, u32 nb animations,
 #   animations (u32 première image, u32 nb images, f32 images/s),
@@ -74,12 +74,12 @@ def main():
             c = corps.Corps()
             debout = faire(c)
             assis = [tenues.a_bord(p, debout[-1].tenue) for p in tenues.POSTURES]
-            propres = gestes.gestes(c, debout, nom == 'pompier')
-            faits.append((nom, c, debout + assis + propres, (0, 2, 4, 8, 9, 10, 11, 14, 15, 16), (5, 6, 7, 12, 13)))
+            propres = gestes.gestes(c, debout, nom)
+            faits.append((nom, c, debout + assis + propres, (0, 2, 4, 8, 9, 10, 11, 14, 15, 16, 17, 18, 19), (5, 6, 7, 12, 13)))
     for nom, faire in ZOMBIES:
         if not seuls or nom in seuls:
             pres, loin, mouvements = zombies.foule(faire)
-            faits += [(nom, pres, mouvements, (0, 1), ()), (nom + '_loin', loin, mouvements, (0, 1), ())]
+            faits += [(n, c, mouvements, (0, 1, 5, 6), ()) for n, c in ((nom, pres), (nom + '_loin', loin))]
     squelette = corps.charger_squelette(os.path.join(racine, 'quaternius-swat', 'swat.glb'))
     for nom, c, mouvements, sol, assis in faits:
         corps.ecrire(c, os.path.join(sortie, nom + '.vat'), *corps.images(squelette, mouvements), sol, assis)

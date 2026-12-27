@@ -1,5 +1,6 @@
 # Forces de l'ordre, secours, soignants et civils (E-01) : importé par personnages.py. Mêmes outils que les soldats.
 from soldats import *
+from gestes import depouille
 
 CIVIL = (('Idle_Neutral', 10, True), ('Run', 16, True), ('Interact', 10, True), ('Death', 14, False), ('Walk', 20, True))
 
@@ -41,7 +42,8 @@ def sanitaire(c):
     c.ajouter(*tube(anneaux('z', [(-0.004, 0, z) for z in (1.674, 1.678, 1.694, 1.698)], [(0.108, 0.090), (0.120, 0.100), (0.120, 0.100), (0.108, 0.090)], 16)), SORTES[NOIR], 'tete')
     A = anneaux('z', [(-0.008, 0, z) for z in (1.018, 1.022, 1.052, 1.056)], [(0.110, 0.160), (0.122, 0.174), (0.121, 0.172), (0.110, 0.160)], 18, 2.3)
     c.ajouter(*tube(A), uni('b9a23c', 0.1), poids_tronc)
-    return civil()
+    depouille(c)
+    return cacher(civil(), 'outil')
 
 
 BLEU_GN, BLEU_PN = '26324e', '1d2438'
