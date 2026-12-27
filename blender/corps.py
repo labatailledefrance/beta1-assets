@@ -27,7 +27,9 @@ for _s, _c in ((1, 'g'), (-1, 'd')):
            for n, (p, j, q) in _COTE.items()]
 RANG = {n: i for i, (n, *_) in enumerate(OS)}
 JOINT = {n: j for n, _, j, _ in OS}
-LIBRES = ('arme', 'outil')         # os sans parent, placés par la tenue : ce que tiennent les mains, ce qui pend
+# Os sans parent, placés par la tenue : ce que tiennent les mains, ce qui pend, et l'outil d'un geste, caché le reste du
+# temps (réduit à un point dans la poitrine).
+LIBRES = ('arme', 'outil', 'travail')
 RANG.update({n: len(OS) + i for i, n in enumerate(LIBRES)})
 NB = len(OS) + len(LIBRES)
 HANCHE_Q = 0.964            # hauteur de la hanche du squelette de Quaternius
@@ -406,33 +408,46 @@ def rot_main(cote, doigts, pouce):
 class Mouvement:
     """Une animation d'un personnage : source, nombre d'images, boucle ; `avant` corrige les rotations d'une image,
     `tenue` place l'arme et les bras une fois les articulations posées ; `bassin` : le déplacement du bassin, à la place
-    de celui de la source."""
+    de celui de la source. Un geste du projet n'a pas de source (`None`) : sa `pose` tourne les os depuis le repos à
+    l'instant t (de 0 à 1) et rend le déplacement du bassin ; `ips` : ses images par seconde."""
 
-    def __init__(self, source, n, boucle=True, tenue=None, avant=None, appuis=True, bassin=None):
+    def __init__(self, source, n, boucle=True, tenue=None, avant=None, appuis=True, bassin=None, pose=None, ips=None):
         self.source, self.n, self.boucle, self.tenue, self.avant, self.appuis = source, n, boucle, tenue, avant, appuis
-        self.bassin = bassin
+        self.bassin, self.pose, self.ips = bassin, pose, ips
 
 
 def images(arm, mouvements):
-    """Matrices (images, os, 3, 4) de tous les mouvements, et la table des animations."""
+    """Matrices (images, os, 3, 4) de tous les mouvements, et la table des animations. Un nombre à la place d'un mouvement :
+    les images de l'animation de ce rang, sans les écrire deux fois."""
     M, table = [], []
     for mv in mouvements:
-        R, T, C, ips = relever(arm, mv.source, mv.n, mv.boucle)
+        if isinstance(mv, int):
+            table.append(mv)
+            continue
+        if mv.pose:
+            R, T, C = np.tile(np.eye(3), (mv.n, len(OS), 1, 1)), np.zeros((mv.n, 3)), np.zeros((mv.n, 2, 3))
+            ips = mv.ips
+        else:
+            R, T, C, ips = relever(arm, mv.source, mv.n, mv.boucle)
         table.append((len(M), mv.n, ips))
         for k in range(mv.n):
+            t = k / mv.n if mv.boucle else k / (mv.n - 1)
             Rk = np.concatenate((R[k], np.tile(np.eye(3), (len(LIBRES), 1, 1))))
+            if mv.pose:
+                T[k] = mv.pose(Rk, t)
             if mv.avant:
                 mv.avant(Rk)
             depart = T[k] if mv.bassin is None else np.array(mv.bassin)
             Q = np.concatenate((enchainer(Rk, depart), np.zeros((len(LIBRES), 3))))
+            Rk[RANG['travail']], Q[RANG['travail']] = 0, Q[RANG['poitrine']]
             if mv.appuis:
                 for i, s in enumerate('gd'):
                     appuyer(Rk, Q, s, C[k, i])
             if mv.tenue:
-                mv.tenue(Rk, Q, k / mv.n if mv.boucle else k / (mv.n - 1))
+                mv.tenue(Rk, Q, t)
             J = np.stack([JOINT.get(n, np.zeros(3)) for n in list(RANG)])
             M.append(np.concatenate((Rk, (Q - np.einsum('oij,oj->oi', Rk, J))[..., None]), -1))
-    return np.stack(M), table
+    return np.stack(M), [table[t] if isinstance(t, int) else t for t in table]
 
 
 # ---------------------------------------------------------------------------
@@ -507,10 +522,13 @@ def ecrire(corps, chemin, M, table, sol=(), assis=()):
     B = np.einsum('vo,moij->mvij', W, M)
     X = np.einsum('mvij,vj->mvi', B[..., :3], P) + B[..., 3]
     Y = unite(np.einsum('mvij,vj->mvi', B[..., :3], N))
+    porte = W[:, RANG['travail']] == 0          # l'outil d'un geste peut entrer dans le sol
+    deja = set()
     for r, (d, n, _) in enumerate(table):
-        if r in assis:
+        if r in assis or d in deja:
             continue
-        bas = X[d:d + n, :, 2].min(1)
+        deja.add(d)
+        bas = X[d:d + n, porte, 2].min(1)
         X[d:d + n, :, 2] -= (bas if r in sol else np.minimum(bas, 0) * 0.5)[:, None]       # l'équipement s'écrase un peu
     I = np.concatenate((X, octaedre(Y)[..., None]), -1).astype('<f4')
     with open(chemin, 'wb') as o:

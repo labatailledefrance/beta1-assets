@@ -390,7 +390,9 @@ mod tests {
                     "largage.py",
                     "toiles.py",
                 ],
-                "personnages.py" => &["corps.py", "gens.py", "soldats.py", "tenues.py", "zombies.py", "armes.py"],
+                "personnages.py" => {
+                    &["corps.py", "gens.py", "gestes.py", "soldats.py", "tenues.py", "zombies.py", "armes.py"]
+                }
                 "militaires.py" => &["glb.py"],
                 _ => &[],
             };
