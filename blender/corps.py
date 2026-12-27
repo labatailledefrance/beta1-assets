@@ -29,7 +29,8 @@ RANG = {n: i for i, (n, *_) in enumerate(OS)}
 JOINT = {n: j for n, _, j, _ in OS}
 # Os sans parent, placés par la tenue : ce que tiennent les mains, ce qui pend, et l'outil d'un geste, caché le reste du
 # temps (réduit à un point dans la poitrine).
-LIBRES = ('arme', 'outil', 'travail')
+LIBRES = ('arme', 'outil', 'travail', 'masse', 'piquet', 'jumelles', 'bande')
+OUTILS = LIBRES[2:]         # ce qui ne sert qu'à un geste, caché le reste du temps
 RANG.update({n: len(OS) + i for i, n in enumerate(LIBRES)})
 NB = len(OS) + len(LIBRES)
 HANCHE_Q = 0.964            # hauteur de la hanche du squelette de Quaternius
@@ -440,7 +441,8 @@ def images(arm, mouvements):
                 mv.avant(Rk)
             depart = T[k] if mv.bassin is None else np.array(mv.bassin)
             Q = np.concatenate((enchainer(Rk, depart), np.zeros((len(LIBRES), 3))))
-            Rk[RANG['travail']], Q[RANG['travail']] = 0, Q[RANG['poitrine']]
+            for n in OUTILS:
+                Rk[RANG[n]], Q[RANG[n]] = 0, Q[RANG['poitrine']]
             if mv.appuis:
                 for i, s in enumerate('gd'):
                     appuyer(Rk, Q, s, C[k, i])
@@ -523,7 +525,7 @@ def ecrire(corps, chemin, M, table, sol=(), assis=()):
     B = np.einsum('vo,moij->mvij', W, M)
     X = np.einsum('mvij,vj->mvi', B[..., :3], P) + B[..., 3]
     Y = unite(np.einsum('mvij,vj->mvi', B[..., :3], N))
-    porte = W[:, RANG['travail']] == 0          # l'outil d'un geste peut entrer dans le sol
+    porte = ~W[:, [RANG[n] for n in OUTILS]].any(1)         # l'outil d'un geste peut entrer dans le sol
     deja = set()
     for r, (d, n, _) in enumerate(table):
         if r in assis or d in deja:

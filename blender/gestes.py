@@ -3,7 +3,8 @@
 #
 # Dans l'ordre que lit le client, après les postures à bord : bâtir à la pelle, travailler à genoux, tirer un genou à
 # terre, descendre sous voile, blessé étendu, tenir la lance à incendie, recharger un genou à terre, tirer couché, porter un
-# corps en marche, puis à l'arrêt, tirer à l'épaule.
+# corps en marche, puis à l'arrêt, tirer à l'épaule, planter un piquet à la masse, passer la bande d'une mitrailleuse,
+# observer aux jumelles.
 from tenues import *
 
 HANCHE = JOINT['cuisseg'][2]
@@ -95,6 +96,46 @@ def lance(c):
     a.fil([(0.02, 0, 0.080), (0.00, 0, 0.115), (-0.05, 0, 0.125)], 0.008, 'rouge', 5)
     a.fil([(-0.05, 0, 0.055), (-0.20, -0.01, 0.040), (-0.42, -0.05, -0.10), (-0.62, -0.09, -0.42), (-0.80, -0.10, -0.82), (-1.05, -0.08, -1.02), (-1.45, 0.02, -1.03)],
           0.026, uni('b9a06a', 0.15), 8)
+
+
+PIQUET = np.array((1.105, -0.015, 0.880))       # la tête du piquet qu'il plante, là où retombe la masse
+
+
+def masse(c):
+    """Masse, de la main qui la tient au bout de son manche (origine) à sa tête, vers +X ; et le piquet, planté."""
+    a = Arme(c, 'masse')
+    a.cyl((-0.07, 0, 0), (0.80, 0, 0), 0.0165, BOIS, 6)
+    a.pose(pave((0.775, 0, 0), (0.075, 0.075, 0.190), None, 0.012), ACIER)
+    x, y, z = PIQUET
+    for d in ((0.016, 0), (0, 0.016)):              # une cornière
+        c.ajouter(*pave((x + d[0] / 2, y + d[1] / 2, z / 2 - 0.05), (0.007 + d[0], 0.007 + d[1], z + 0.10)), uni('5a4a3c', 0.3), 'piquet')
+
+
+def jumelles(c):
+    """Jumelles : origine entre les oculaires, objectifs vers +X."""
+    a = Arme(c, 'jumelles')
+    for s in (1, -1):
+        a.fil([(-0.004, s * 0.033, 0), (0.030, s * 0.035, 0), (0.050, s * 0.046, 0), (0.135, s * 0.050, 0), (0.150, s * 0.050, 0)], (0.017, 0.019, 0.027, 0.031, 0.028), NOIR, 8)
+    a.pave(0.045, 0.110, 0.030, -0.014, 0.016, NOIR, 0.004)
+
+
+# La bande que passe le second d'une mitrailleuse : de la boîte, à sa droite, à ses mains, puis au sol, vers l'arme.
+BANDE = [(0.66, -0.300, 0.150), (0.70, -0.240, 0.235), (0.76, -0.130, 0.215), (0.82, -0.045, 0.190), (0.88, 0.040, 0.195), (0.96, 0.110, 0.160),
+         (1.06, 0.120, 0.060), (1.18, 0.085, 0.022), (1.34, 0.030, 0.022), (1.50, 0.020, 0.022)]
+MAINS = ((0.905, 0.065, 0.195), (0.770, -0.110, 0.212))        # la gauche et la droite, sur elle
+
+
+def bande_et_boite(c):
+    """Boîte à munitions ouverte et sa bande, à leur place au sol : l'os ne bouge que d'un rien."""
+    a = Arme(c, 'bande')
+    a.pave(0.52, 0.78, (-0.39, -0.23), 0.0, 0.165, VERT, 0.006)
+    a.pave(0.515, 0.785, (-0.40, -0.392), 0.02, 0.19, VERT)
+    q = np.array(BANDE)
+    travers = np.cross(np.gradient(q, axis=0), (0, 0, 1.0))
+    travers = np.array([unite(v) for v in travers])
+    dessus = np.cross(travers, np.gradient(q, axis=0))
+    c.ajouter(*bande(q, [unite(v) for v in dessus], 0.062, 0.010), SORTES['laiton'], 'bande')
+    c.ajouter(*bande(q + 0.007 * np.array([unite(v) for v in dessus]), [unite(v) for v in dessus], 0.018, 0.006), SORTES[ACIER], 'bande')
 
 
 # ---------------------------------------------------------------------------
@@ -223,6 +264,91 @@ def tir_couche(tir):
             R[RANG['pied' + c]] = np.stack((pointe, np.cross(haut, pointe), haut), 1)
         return np.array((-0.18, 0.04, 0.17 - JOINT['bassin'][2]))
     return Mouvement(None, 12, True, tir.tenue, None, False, None, pose, 12.0)
+
+
+def a_plat_ventre(source, n, ips, tenue, tete=(0, 10, 0)):
+    """La posture du tir couché `source`, les bras placés par `tenue`, la tête tournée de `tete` (roulis, tangage, lacet)."""
+    def pose(R, t):
+        T = source.pose(R, t)
+        R[RANG['cou']], R[RANG['tete']] = rot('Y', 44), rot('Z', tete[2]) @ rot('Y', tete[1]) @ rot('X', tete[0])
+        return T
+
+    def poser(R, Q, t):
+        tenue(R, Q, t)
+        # Le fusil à plat, à portée de la main droite.
+        R[RANG['arme']], Q[RANG['arme']] = rot('Z', 6) @ rot('X', 88), np.array((0.30, -0.56, 0.035))
+    return Mouvement(None, n, True, poser, None, False, None, pose, ips)
+
+
+def passer_la_bande(couche):
+    """Second d'une mitrailleuse, à plat ventre, tourné vers elle : ses deux mains soulèvent la bande et l'accompagnent."""
+    def tenue(R, Q, t):
+        leve = 0.012 * math.sin(2 * math.pi * t)
+        R[RANG['bande']], Q[RANG['bande']] = np.eye(3), np.array((0.0, 0.0, leve))
+        for c, s, p, k in (('g', 1, MAINS[0], 0.0), ('d', -1, MAINS[1], 0.5)):
+            # Les mains vont et viennent le long de la bande, l'une après l'autre.
+            d = 0.028 * math.sin(2 * math.pi * (t + k))
+            Rm = rot_main(c, np.array((0.80, -s * 0.30, 0.10)), np.array((0.15, -s * 0.35, 0.92)))
+            plier(R, Q, c, np.array(p) + (d, d, leve - 0.004) - Rm @ np.array((0, s * 0.10, -0.012)), Rm, np.array((-0.20, s * 0.80, -0.55)))
+    return a_plat_ventre(couche, 10, 8.0, tenue, (0, 22, -4))
+
+
+def observer(couche):
+    """À plat ventre, sur les coudes, les jumelles aux yeux ; le regard balaie lentement."""
+    def tenue(R, Q, t):
+        i = RANG['tete']
+        R[RANG['jumelles']] = R[i]
+        o = Q[RANG['jumelles']] = Q[i] + R[i] @ (np.array((0.118, 0, 1.672)) - JOINT['tete'])
+        for c, s in (('g', 1), ('d', -1)):
+            Rm = R[i] @ rot_main(c, np.array((0.72, -s * 0.52, 0.45)), np.array((-0.30, -s * 0.30, 0.90)))
+            plier(R, Q, c, o + R[i] @ np.array((0.085, s * 0.062, -0.020)) - Rm @ np.array((0.0, s * 0.085, -0.020)), Rm, np.array((-0.10, s * 0.55, -0.85)))
+
+    g = a_plat_ventre(couche, 8, 2.0, tenue)
+    pose = g.pose
+
+    def balayer(R, t):
+        T = pose(R, t)
+        a = 9 * math.sin(2 * math.pi * t)
+        R[RANG['cou']], R[RANG['tete']] = rot('Z', 0.5 * a) @ R[RANG['cou']], rot('Z', a) @ rot('Y', 2)
+        return T
+    g.pose = balayer
+    return g
+
+
+# Le coup de masse : la main droite au bout du manche, le sens du manche ; la gauche glisse de la tête (m) à la droite.
+COUP = [
+    (0.00, ((0.30, -0.10, 0.96), (0.94, 0.10, 0.02), 0.16)),        # la tête sur le piquet
+    (0.16, ((0.26, -0.14, 0.98), (0.80, -0.10, 0.55), 0.34)),       # elle remonte
+    (0.34, ((0.18, -0.20, 1.36), (0.25, -0.20, 1.00), 0.52)),       # à la verticale
+    (0.50, ((0.10, -0.12, 1.74), (-0.72, 0.02, 0.62), 0.30)),       # au-dessus de la tête, dans son dos
+    (0.62, ((0.24, -0.08, 1.66), (0.10, 0.04, 1.00), 0.20)),        # elle part
+    (0.74, ((0.34, -0.09, 1.26), (0.90, 0.09, 0.40), 0.16)),
+    (0.80, ((0.30, -0.10, 0.96), (0.94, 0.10, 0.02), 0.16)),        # le coup
+]
+ELAN = [(0.00, 24), (0.16, 20), (0.34, 6), (0.50, -8), (0.62, -2), (0.74, 16), (0.80, 26)]
+
+
+def a_la_masse(corps_):
+    """Debout devant son piquet, il lève la masse au-dessus de sa tête et l'abat."""
+    arme = en_bandouliere(corps_)
+
+    def pose(R, t):
+        penche = float(cles(t, ELAN))
+        tronc_penche(R, penche, 0, 10 - 0.3 * penche)
+        return np.array((-0.02 - 0.0012 * penche, 0.0, -0.045 - 0.0016 * max(penche, 0)))
+
+    def tenue(R, Q, t):
+        pieds(R, Q, (0.12, 0.07, 0), (-0.14, -0.06, 0), (10, -26))
+        o, sens, gauche = (cles(t, [(d, v[i]) for d, v in COUP]) for i in range(3))
+        d = unite(sens)
+        cote = unite(np.cross((0, 0, 1.0), (1.0, 0, 0)))
+        haut = unite(np.cross(d, cote))
+        R[RANG['masse']], Q[RANG['masse']] = np.stack((d, np.cross(haut, d), haut), 1), o
+        R[RANG['piquet']], Q[RANG['piquet']] = np.eye(3), np.zeros(3)
+        saisir(R, Q, 'd', o, d, (-0.30, -0.80, -0.30))
+        ECARTS.append(saisir(R, Q, 'g', o + d * float(gauche), d, (-0.20, 0.85, -0.30)))
+        arme(R, Q, t)
+    return Mouvement(None, 16, True, tenue, None, False, None, pose, 12.0)
 
 
 def sous_voile():
@@ -355,20 +481,35 @@ def a_l_epaule(corps_):
     return Mouvement(None, 8, True, tenue, None, False, None, pose, 4.0)
 
 
+# Ceux qu'une formation met à côté d'une arme servie à deux : son second observe, ou passe la bande d'une mitrailleuse.
+OBSERVENT = ('soldat', 'soldat-chef', 'soldat-mitrailleur', 'soldat-antichar')
+POURVOIENT = ('soldat',)
+
+
 def gestes(corps_, debout, role=''):
     """Les gestes d'un humain de ce `role`, à la suite de ses animations `debout` et de ses postures à bord ; un nombre pour
     ce qu'il ne fait pas : le rang de l'animation montrée à la place."""
     arme, genoux = debout[2].source != 'Interact', len(debout) + len(POSTURES) + 1
     pompier = role == 'pompier'
     (lance if pompier else pelle)(corps_)
+    if not pompier:
+        masse(corps_)
+    if role in OBSERVENT:
+        jumelles(corps_)
+    if role in POURVOIENT:
+        bande_et_boite(corps_)
     faits = [genoux if pompier else a_la_pelle(corps_), travail_a_genoux(corps_), tir_a_genou(debout[2]) if arme else genoux,
              sous_voile(), etendu(corps_), a_la_lance() if pompier else 2]
     if arme and debout[2].prises.get('hanche'):       # au lance-flammes : ni chargeur, ni tir à plat ventre
-        faits += [genoux + 1, genoux + 1]
+        couche = genoux + 1
+        faits += [couche, couche]
     else:
+        couche = genoux + 6 if arme else genoux
         faits += [recharger(debout[2].prises), tir_couche(debout[2])] if arme else [genoux, genoux]
     faits += [porter('Walk', 20), porter('Idle_Neutral', 10)] if role == 'sanitaire' else [4, 0]
     faits.append(a_l_epaule(corps_) if role == 'soldat-antichar' else genoux + 1 if arme else genoux)
+    faits.append(genoux if pompier else a_la_masse(corps_))
+    faits += [passer_la_bande(faits[7]) if role in POURVOIENT else couche, observer(faits[7]) if role in OBSERVENT else couche]
     course = debout[1].tenue            # qui range ce que ce rôle porte d'autre (tablette, corps)
     for g in faits:
         if course and not isinstance(g, int):
