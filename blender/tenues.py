@@ -449,6 +449,20 @@ def pendre(os_, ou, sens, dessus=(0, 0, 1), sur='poitrine'):
     return f
 
 
+def ranger(os_):
+    """Ce que porte l'os `os_` ne se voit pas : réduit à un point dans la poitrine."""
+    def f(R, Q, t):
+        R[RANG[os_]], Q[RANG[os_]] = 0, Q[RANG['poitrine']]
+    return f
+
+
+def cacher(mouvements, os_):
+    """Les `mouvements`, sans ce que porte l'os `os_`, qui ne sert qu'à un geste."""
+    for m in mouvements:
+        m.tenue = ensemble(m.tenue, ranger(os_)) if m.tenue else ranger(os_)
+    return mouvements
+
+
 # Occupants d'un véhicule ouvert, dans l'ordre des postures du protocole (`beta1-common`, `affichage::sieges`) : assis, le
 # dessous du bassin est à l'origine du personnage, là où est le siège ; le servant d'une arme de bord est debout, l'origine
 # à ses pieds.

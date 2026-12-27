@@ -133,7 +133,8 @@ def antichar(c):
     q = [(-0.17, -0.165, 1.440), (-0.02, -0.125, 1.515), (0.130, -0.070, 1.440), (0.176, 0.040, 1.310), (0.130, 0.160, 1.150), (0.0, 0.215, 1.070), (-0.15, 0.170, 1.040)]
     n = [(-0.5, -0.4, 0.8), (0, -0.2, 1), (0.9, 0, 0.5), (1, 0, 0.1), (0.8, 0.7, 0), (0, 1, 0), (-0.8, 0.7, 0)]
     c.ajouter(*bande(q, n, 0.040, 0.009), SORTES[NOIR], GILET)
-    return mouvements(hk416(Arme(c)))
+    at4(Arme(c, 'outil'))
+    return cacher(mouvements(hk416(Arme(c))), 'outil')
 
 
 FEUILLES = camouflage(FEUILLAGE, 0.10, 2, 0.18)

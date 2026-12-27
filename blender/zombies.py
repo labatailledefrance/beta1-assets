@@ -1,6 +1,7 @@
 # Zombies (E-01) : importé par personnages.py. Même corps que les vivants, peau morte, vêtements déchirés et souillés,
 # en maillage léger ; au loin, le même corps réduit.
 from gens import *
+from gestes import cles, pieds, tronc_penche
 
 LOIN = 320                      # triangles
 SANG, SANG_SEC, BOUE = '6a100c', '3a0f0b', '4a3b28'
@@ -59,11 +60,69 @@ def voute(penche, roulis, tete=(14, 6, 0)):
     return f
 
 
+def main_de(R, Q, cote, point, doigts, coude=(-0.1, 0.55, -0.8)):
+    """La paume à `point`, les doigts selon `doigts`, le pouce en dedans et en haut."""
+    s = 1 if cote == 'g' else -1
+    d = unite(np.array(doigts, float) * (1, s, 1))
+    plier(R, Q, cote, np.asarray(point, float) - d * 0.09, rot_main(cote, d, (0.10, -s, 0.35)), np.array(coude, float) * (1, s, 1))
+
+
+def agripper(roulis, tete):
+    """Il attrape sa proie des deux mains, la tire à lui et mord."""
+    def pose(R, t):
+        penche, plus_bas = cles(t, [(0.00, (12, 4)), (0.22, (24, -6)), (0.50, (36, 10)), (0.62, (40, 16)), (0.85, (18, 2))])
+        tronc_penche(R, penche, 7 * math.sin(2 * math.pi * t), plus_bas)
+        R[RANG['tete']] = rot('X', tete[0] * 0.6 + roulis) @ R[RANG['tete']]
+        return np.array((-0.10 + 0.004 * penche, 0.0, -0.075 - 0.0010 * penche))
+
+    def tenue(R, Q, t):
+        pieds(R, Q, (0.20, 0.03, 0), (-0.24, -0.04, 0), (6, -24))
+        for c, s, u in (('g', 1, t), ('d', -1, (t + 0.06) % 1.0)):
+            tire = float(cles(u, [(0.00, 0.0), (0.18, 0.05), (0.52, 1.0), (0.64, 0.95), (0.88, 0.15)]))
+            main_de(R, Q, c, (0.74 - 0.27 * tire, s * (0.17 - 0.05 * tire), 1.40 - 0.10 * tire), (0.88, -0.30, -0.30 - 0.25 * tire))
+    return Mouvement(None, 16, True, tenue, None, False, None, pose, 11.0)
+
+
+def griffer(roulis, tete):
+    """Contre un mur, il griffe et cherche à monter : une main après l'autre, un genou après l'autre."""
+    def pose(R, t):
+        s = math.sin(2 * math.pi * t)
+        tronc_penche(R, 9, 9 * s, -30)
+        R[RANG['tete']] = rot('X', tete[0] * 0.5 - 4 * s) @ R[RANG['tete']]
+        return np.array((0.02, 0.02 * s, -0.045))
+
+    def tenue(R, Q, t):
+        monte = [max(0.0, math.sin(2 * math.pi * (t + d))) for d in (0.0, 0.5)]
+        pieds(R, Q, *[(0.03 + 0.20 * m, 0.0, 0.34 * m) for m in monte], (4, -4))
+        for c, s, u in (('g', 1, (t + 0.55) % 1.0), ('d', -1, (t + 0.05) % 1.0)):
+            x, z = cles(u, [(0.00, (0.43, 1.86)), (0.45, (0.43, 1.30)), (0.62, (0.34, 1.42)), (0.88, (0.38, 1.88))])
+            main_de(R, Q, c, (x, s * 0.19, z), (0.40, -0.10, 0.90), (-0.45, 0.80, -0.35))
+    return Mouvement(None, 16, True, tenue, None, False, None, pose, 12.0)
+
+
+def affole(tours):
+    """En feu : les bras battent l'air au-dessus des épaules, `tours` fois par cycle."""
+    def f(R, Q, t):
+        for s, nom in ((1, 'g'), (-1, 'd')):
+            a = 2 * math.pi * tours * t + (0.0 if s > 0 else 2.2)
+            d = unite(np.array((0.40 + 0.45 * math.sin(a), s * (0.55 + 0.30 * math.cos(a)), 0.35 + 0.50 * math.cos(a + 0.7))))
+            main_de(R, Q, nom, Q[RANG['bras' + nom]] + d * 0.56, (d[0], s * d[1], d[2] + 0.3), (-0.5, 0.6, -0.6))
+    return f
+
+
+def en_flammes():
+    """La démarche d'un zombie qui brûle : il se débat, le buste jeté d'un côté puis de l'autre."""
+    m = demarche(7, (12, 0, 0))
+    for mv, tours, penche in ((m[0], 1, 8), (m[1], 2, 10), (m[2], 2, 6)):
+        mv.tenue, mv.avant = affole(tours), voute(penche, -4, (-10, -16, 12))
+    return m
+
+
 def demarche(roulis=5, tete=(14, 6, 0)):
-    """Attente, marche, course, coup, mort : l'ordre que lit le client."""
+    """Attente, marche, course, coup, mort, agripper, griffer un mur : l'ordre que lit le client."""
     return [Mouvement('Idle_Neutral', 10, True, tendus(0.15), voute(12, roulis, tete)), Mouvement('Walk', 20, True, tendus(0.12, 0.04), voute(14, roulis, tete)),
             Mouvement('Run', 16, True, tendus(0.22), voute(8, roulis, (tete[0] * 0.5, -4, 0))), Mouvement('Punch_Right', 12, True, None, voute(8, 0, (6, 0, 0))),
-            Mouvement('Death', 14, False)]
+            Mouvement('Death', 14, False), agripper(roulis, tete), griffer(roulis, tete)]
 
 
 def corps_mort(c, haut, bas, peau, chaussure='2c2622', femme=False, courtes=False, manches=None, cheveux_=None, longs=0.0, chignon=False, k=1.0):
@@ -201,4 +260,4 @@ def en_feu(c):
     corps_mort(c, braise, braise, braise, femme=False)
     veste(c, braise, 0.900, 1.470, 1.06, plis=0.12)
     c.pieces = [Piece(p.P, p.F, braise, p.poids, p.angle) for p in c.pieces]
-    return demarche(7, (12, 0, 0))
+    return en_flammes()
