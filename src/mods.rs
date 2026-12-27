@@ -53,7 +53,9 @@ pub fn image(inventaire: &Inventaire) -> Image {
     let photos = conversion::entrees_sans_blender();
     use CategorieModele as C;
     Image {
-        vehicules: modeles(|c| matches!(c, C::Vehicules | C::Aeronefs | C::Navires | C::Munitions | C::Armes)),
+        vehicules: modeles(|c| {
+            matches!(c, C::Vehicules | C::Aeronefs | C::Navires | C::Munitions | C::Armes | C::Monuments)
+        }),
         constructions: modeles(|c| matches!(c, C::Constructions | C::Objets | C::Epaves)),
         personnages: inventaire.personnages.iter().map(|p| p.id.clone()).collect(),
         icones: sorties("icones/", ".png"),
