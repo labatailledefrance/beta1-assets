@@ -190,7 +190,7 @@ fn synthese(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Vec<f64> {
         .unwrap_or_else(|| musique(duree))
 }
 
-/// Armes : départs, obus en vol, explosion nucléaire.
+/// Armes : départs, obus en vol, explosion nucléaire ; bâtiment qui s'effondre.
 fn armes(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Option<Vec<f64>> {
     let len = n(duree);
     let t = |i: usize| i as f64 / f64::from(R);
@@ -234,6 +234,23 @@ fn armes(modele: &str, duree: f64, vit: f64, rng: &mut Mt) -> Option<Vec<f64>> {
                     0.8 * enveloppe_exp(s, 0.002, 0.15) * crac[i]
                         + 9.0 * enveloppe_exp(s, 0.8, duree / 2.5) * gronde[i]
                         + 0.3 * enveloppe_exp(s, 0.3, duree / 3.0) * (TAU * 31.0 * s).sin()
+                })
+                .collect()
+        }
+        // Bâtiment qui s'effondre : les planchers tombent d'un bloc, puis les gravats roulent.
+        "eboulement" => {
+            let b = bruit(rng, len);
+            let (masse, plaques) = (passe_bas(&passe_bas(&b, 0.02), 0.05), passe_bas(&b, 0.2));
+            let gravats = {
+                let i = instants(rng, duree, 0.022, 0.9);
+                impulsions(rng, len, &i, 0.02, 0.35)
+            };
+            (0..len)
+                .map(|i| {
+                    let s = t(i);
+                    let fin = ((duree - s) / 0.6).clamp(0.0, 1.0);
+                    fin * (enveloppe_exp(s, 0.12, 1.0) * (9.0 * masse[i] + 0.5 * plaques[i])
+                        + 1.1 * enveloppe_exp(s, 0.35, 1.2) * gravats[i])
                 })
                 .collect()
         }
@@ -388,6 +405,30 @@ fn ambiances(modele: &str, duree: f64, rng: &mut Mt) -> Option<Vec<f64>> {
                     env * (2.0 * jet[i] * (1.0 + 0.25 * (TAU * 9.0 * s).sin()) + 0.2 * b[i])
                 })
                 .collect()
+        }
+        // Lance à incendie : l'eau chuinte sous pression, l'ajutage gronde, le jet éclabousse.
+        "jet-d-eau" => {
+            let b = bruit(rng, len);
+            let (chuinte, gronde) = (passe_haut(&passe_bas(&b, 0.45), 0.06), passe_bas(&b, 0.03));
+            let eclabousse = {
+                let i = instants(rng, duree, 0.03, 0.9);
+                impulsions(rng, len, &i, 0.006, 0.5)
+            };
+            let tremble = |i: usize| 1.0 + 0.12 * (TAU * 7.0 * t(i)).sin();
+            let v: Vec<f64> =
+                (0..len).map(|i| tremble(i) * (0.9 * chuinte[i] + 1.2 * gronde[i]) + 0.35 * eclabousse[i]).collect();
+            boucler(&v, 0.5)
+        }
+        // Largage d'eau : la masse qui tombe, ses embruns, et ce qui frappe les arbres.
+        "largage" => {
+            let b = bruit(rng, len);
+            let (masse, embruns) = (passe_bas(&passe_bas(&b, 0.05), 0.12), passe_haut(&passe_bas(&b, 0.3), 0.08));
+            let frappe = {
+                let i = instants(rng, duree, 0.02, 0.9);
+                impulsions(rng, len, &i, 0.012, 0.3)
+            };
+            let v: Vec<f64> = (0..len).map(|i| 3.0 * masse[i] + 1.2 * embruns[i] + 0.5 * frappe[i]).collect();
+            boucler(&v, 0.5)
         }
         // Pluie : gouttes serrées sur un souffle clair.
         "pluie" => {

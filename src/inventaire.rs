@@ -174,11 +174,12 @@ pub const CATEGORIES_ICONES: [&str; 8] =
 /// Genres de sons et d'effets connus des générateurs.
 pub const GENRES_SONS: [&str; 6] = ["coup", "rafale", "explosion", "boucle", "foule", "synthese"];
 pub const SOURCES_SONS: [&str; 2] = ["fusil", "mosin"];
-pub const MODELES_SONS: [&str; 22] = [
+pub const MODELES_SONS: [&str; 25] = [
     "bloop",
     "sifflement",
     "souffle",
     "nucleaire",
+    "eboulement",
     "pas",
     "chenilles",
     "postcombustion",
@@ -190,6 +191,8 @@ pub const MODELES_SONS: [&str; 22] = [
     "scie",
     "incendie",
     "lance-flammes",
+    "jet-d-eau",
+    "largage",
     "pluie",
     "ville",
     "oiseaux",
@@ -200,7 +203,7 @@ pub const MODELES_SONS: [&str; 22] = [
 ];
 /// Modèles de son en plus des précédents (interface, musique).
 pub const MODELES_SONS_INTERFACE: [&str; 2] = ["vote", "musique"];
-pub const GENRES_EFFETS: [&str; 5] = ["fumee", "lueur", "champignon", "jet", "rideau"];
+pub const GENRES_EFFETS: [&str; 2] = ["fumee", "lueur"];
 
 /// Identifiant servi : `[a-z0-9_-]`, 1 à 64 caractères.
 fn id_valide(id: &str) -> bool {

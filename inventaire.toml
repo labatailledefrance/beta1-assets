@@ -514,6 +514,7 @@ sons = [
   { id = "explosion-bombe", titre = "Explosion de bombe", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.55, duree = 2.8 } },
   { id = "explosion-bombe-lointaine", titre = "Explosion de bombe, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.55, duree = 2.8, lointain = true } },
   { id = "explosion-nucleaire", titre = "Explosion nucléaire", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "nucleaire", duree = 8.0 } },
+  { id = "effondrement", titre = "Effondrement d'un bâtiment", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "eboulement", duree = 5.0 } },
   # Zombies.
   { id = "zombies-foule", titre = "Rumeur de foule de zombies (boucle)", priorite = 1, etat = "provisoire", recette = { genre = "foule", duree = 6.0 } },
   { id = "zombies-course", titre = "Course de zombies (boucle)", priorite = 1, etat = "provisoire", recette = { genre = "synthese", modele = "pas", duree = 2.0 } },
@@ -531,6 +532,8 @@ sons = [
   { id = "chantier-scie", titre = "Chantier : scie", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "scie", duree = 3.0 } },
   { id = "incendie", titre = "Incendie (boucle)", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "incendie", duree = 6.0 } },
   { id = "lance-flammes", titre = "Lance-flammes", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "lance-flammes", duree = 3.0 } },
+  { id = "lance-incendie", titre = "Lance à incendie (boucle)", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "jet-d-eau", duree = 4.0 } },
+  { id = "largage-eau", titre = "Largage d'eau ou de retardant (boucle)", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "largage", duree = 5.0 } },
   { id = "pluie", titre = "Pluie (boucle)", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "pluie", duree = 6.0 } },
   { id = "ville-vide", titre = "Ville vide (boucle)", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "ville", duree = 8.0 } },
   { id = "oiseaux", titre = "Oiseaux (boucle)", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "oiseaux", duree = 6.0 } },
@@ -745,10 +748,9 @@ icones = [
 
 # --- Effets (planches animées) -----------------------------------------------
 # Intégrés : modeles/effets.p24t (blender/effets.py). Provisoires :
-# modeles/effets-provisoires.p24t, une planche de 24 images de 128 px chacun,
+# modeles/effets-provisoires.p24t, une planche de 16 images de 64 px chacun,
 # dans l'ordre ci-dessous, damier magenta léger (src/conversion/provisoires/effets.rs).
-# genre "fumee" (nuage qui gonfle), "lueur" (fusée éclairante), "champignon"
-# (explosion nucléaire), "jet" (jet de flammes), "rideau" (largage d'eau).
+# genre "fumee" (nuage qui gonfle), "lueur" (fusée éclairante).
 effets = [
   { id = "flammes", titre = "Flammes au sol et de cime", priorite = 1, etat = "integre" },
   { id = "fumee", titre = "Fumée des incendies", priorite = 1, etat = "integre" },
@@ -757,10 +759,10 @@ effets = [
   { id = "ecran-de-fumee", titre = "Écran de fumée (grenades et obus fumigènes)", priorite = 2, etat = "provisoire", recette = { genre = "fumee", couleur = [222, 222, 214] } },
   { id = "gaz-lacrymogene", titre = "Gaz lacrymogène", priorite = 3, etat = "provisoire", recette = { genre = "fumee", couleur = [214, 214, 168] } },
   { id = "obus-eclairant", titre = "Obus éclairant : fusée sous parachute et sa lumière", priorite = 3, etat = "provisoire", recette = { genre = "lueur", couleur = [255, 244, 210] } },
-  { id = "explosion-nucleaire", titre = "Explosion nucléaire : boule de feu et champignon", priorite = 3, etat = "provisoire", recette = { genre = "champignon", couleur = [255, 170, 70] } },
-  { id = "jet-lance-flammes", titre = "Jet du lance-flammes", priorite = 3, etat = "provisoire", recette = { genre = "jet", couleur = [255, 140, 40] } },
-  { id = "largage-eau", titre = "Largage d'eau (Canadair, Dash 8)", priorite = 3, etat = "provisoire", recette = { genre = "rideau", couleur = [205, 220, 235] } },
-  { id = "largage-retardant", titre = "Largage de retardant (Dash 8)", priorite = 3, etat = "provisoire", recette = { genre = "rideau", couleur = [200, 70, 60] } },
+  { id = "explosion-nucleaire", titre = "Explosion nucléaire : boule de feu et champignon (volumes, sans planche)", priorite = 3, etat = "integre" },
+  { id = "jet-lance-flammes", titre = "Jet du lance-flammes (shader, sans planche)", priorite = 3, etat = "integre" },
+  { id = "largage-eau", titre = "Largage d'eau (Canadair, Dash 8 ; shader, sans planche)", priorite = 3, etat = "integre" },
+  { id = "largage-retardant", titre = "Largage de retardant (Dash 8 ; shader, sans planche)", priorite = 3, etat = "integre" },
 ]
 
 # --- Textures du monde (tuilables, ramenées autour de leur moyenne) ----------
