@@ -23,6 +23,7 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │   ├── mods.rs            assets des mods : lecture, conversion, place dans la publication
 │   ├── conversion/        textures et sons en Rust, appel de Blender pour les maillages ;
 │   │                      provisoires/ : sons, icônes, effets et textures provisoires
+│   │                      surfaces/ : matières des murs, des toits, des sols et des chaussées, calculées
 │   └── publication.rs     publication complète, servie aux joueurs
 ├── blender/               scripts Blender : véhicules, personnages animés, matériel militaire,
 │                          A400M, C-130, Rafale, bombardiers d'eau, drones, hélicoptères,
