@@ -11,6 +11,7 @@ ORGE = np.array((150, 104, 48)) / 255
 
 def roue_agraire(x, y, r, l, rj, cote, barrettes, sorte='jante'):
     """Roue à barrettes en chevron ; `y` : milieu ; `sorte` : celle de son voile."""
+    debut = len(NAPPES)
     o, d = np.array((x, y, r)), (0, cote, 0)
     h, g = l / 2, r - rj
     e = 0.052 * r / 0.9                                 # hauteur des barrettes
@@ -35,12 +36,13 @@ def roue_agraire(x, y, r, l, rj, cote, barrettes, sorte='jante'):
                 nappe(np.stack([A[i][:2], A[i][:1:-1]]), [[(0, 0), (0.05, 0)], [(0, 0.05), (0.05, 0.05)]], f'bout-barrette-{r:.2f}', 'pneu-agraire', (0, s * k_, 0), (0, 0), q=np.stack([q[i][:2], q[i][:1:-1]]), densite=0.4)
     b = h * 0.72
     voile = [(b, rj + 0.002), (b + 0.014, rj - 0.014), (b - 0.01, rj - 0.035), (b - 0.12, rj - 0.06), (b - 0.17, rj * 0.72), (b - 0.12, rj * 0.50), (b - 0.12, rj * 0.40), (b - 0.05, rj * 0.36), (b - 0.02, rj * 0.24), (b - 0.02, 0.0)]
-    tourne(o, d, voile, sorte, 28, f'jante-agraire-{r:.2f}', (2, 4), peint=True)
-    tourne(o, d, [(-b, rj), (-b + 0.10, rj - 0.02), (-b + 0.12, rj * 0.5), (-b + 0.12, 0.0)], 'passage', 16, f'dos-agraire-{r:.2f}', (0, 0))
+    tourne(o, d, voile, sorte, 28, f'jante-agraire-{r:.2f}', (2, 4), peint=True, vers=1)
+    tourne(o, d, [(-b, rj), (-b + 0.10, rj - 0.02), (-b + 0.12, rj * 0.5), (-b + 0.12, 0.0)], 'passage', 16, f'dos-agraire-{r:.2f}', (0, 0), vers=-1)
     for k in range(8):                                  # pattes du voile
         a = 2 * math.pi * k / 8
         p = o + np.array((math.cos(a), 0, math.sin(a))) * rj * 0.86 + np.array((0, cote * (b - 0.095), 0))
         pave(lambda v, a=a, p=p: np.asarray(v, float) @ np.array([[math.cos(a), 0, math.sin(a)], [0, cote, 0], [-math.sin(a), 0, math.cos(a)]]) + p, -0.045, 0.045, -0.02, 0.035, -0.055, 0.055, 'jante-unie', plan='patte-jante')
+    rattacher(debut, Roue(o, r, h, cote))
 
 
 def peindre_pneu_agraire(r, rj, etat, graine):

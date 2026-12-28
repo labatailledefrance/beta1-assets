@@ -2,12 +2,12 @@
 from soldats import *
 from gestes import depouille
 
-CIVIL = (('Idle_Neutral', 10, True), ('Run', 16, True), ('Interact', 10, True), ('Death', 14, False), ('Walk', 20, True))
+CIVIL = ((allures.DEBOUT, 10, True), (allures.COURSE, 16, True), (allures.OUVRAGE, 10, True), (allures.MORT, 14, False), (allures.MARCHE, 20, True))
 
 
 def civil(tenue=None):
     """Attente, course, geste, mort, marche d'un homme sans arme."""
-    return [Mouvement(s, n, b, tenue) for s, n, b in CIVIL]
+    return [Mouvement(a, n, b, tenue) for a, n, b in CIVIL]
 
 
 def sanitaire(c):

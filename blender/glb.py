@@ -1,5 +1,5 @@
-# Modèles glTF (.glb) -> .p24v, le format des modèles du client : outils communs de militaires.py (modèles du
-# manifeste) et de mod.py (modèles d'un mod).
+# Modèles glTF (.glb) -> .p24v, le format des modèles du client : lecture et réduction des modèles d'un mod (mod.py), et
+# écriture, dont se sert aussi nappes.py.
 #
 # Deux niveaux de détail : 0 près de la caméra (une dizaine de milliers de
 # triangles), 1 au loin (un ou deux milliers). Chaque pièce est réduite à la
@@ -14,7 +14,11 @@
 # u8 genre ; u8 nombre de matériaux, et par matériau : couleur (3 u8 sRGB),
 # u32 taille de la texture JPEG (0 : couleur unie), ses octets ; u8 nombre de
 # pièces ; par pièce : u8 rôle, u8 axe, u8 parent (indice d'une pièce
-# précédente, 255 : aucun), pivot (3 f32), puis deux niveaux ; par niveau :
+# précédente, 255 : aucun), pivot (3 f32), pour une roue (rôle 5) : son rayon
+# (f32), u8 1 si elle est retournée d'un demi-tour autour de Z, u8 pièce dont
+# elle reprend le maillage (255 : le sien, autour de son pivot) ; pour une
+# chenille (rôle 6) : longueur d'un maillon (f32), u16 nombre de points de sa
+# ligne, ces points (x, z : 2 f32) ; puis deux niveaux ; par niveau :
 # u8 nombre de sous-maillages ; par sous-maillage : u8 matériau, u32 sommets,
 # positions (3 f32 par sommet), normales (3 f32), UV (2 f32, (0, 0) en haut à
 # gauche de la texture), u32 indices, indices (u16, trois par triangle).

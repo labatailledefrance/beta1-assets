@@ -1,4 +1,4 @@
-# PHA classe Mistral (E-01) -> modeles/vehicules/pha-mistral.p24v, format de militaires.py.
+# PHA classe Mistral (E-01) -> modeles/vehicules/pha-mistral.p24v.
 #
 # Modélisé par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers. Cotes
 # publiques : 199 m de long, 32 m de large, 6,3 m de tirant d'eau ; le reste (pont

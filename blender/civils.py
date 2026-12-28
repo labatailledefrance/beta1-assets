@@ -1,5 +1,5 @@
 # Véhicules civils et de service (E-01) -> modeles/vehicules/<nom>.p24v, et leurs épaves, rassemblées dans
-# modeles/epaves-projet.p24v ; format de militaires.py.
+# modeles/epaves-projet.p24v ; format de glb.py.
 #
 # Modélisés par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers, sans marque. Les formes sont dans les
 # modules importés ; outils communs : roulants.py ; construction et sortie : nappes.py. Repère : mètres, +X

@@ -111,9 +111,10 @@ def rond(r, n=16, u=0.0, v=0.0):
 
 
 def tourne(o, d, profil, sorte, n=16, plan=None, pas=(0, 0), peint=False, miroir=False, densite=1.0, creneaux=None,
-           lisse=False):
+           lisse=False, vers=0):
     """Pièce de révolution : `profil` = [(hauteur le long de `d`, rayon)], depuis `o`. `peint` : elle se peint en
-    (hauteur, rayon, angle), sinon au point du modèle. `creneaux` : {rang du profil : rayon une fois sur deux}."""
+    (hauteur, rayon, angle), sinon au point du modèle. `creneaux` : {rang du profil : rayon une fois sur deux}. `vers` :
+    1 ou -1 pour un voile, qui n'a qu'une face, vers `d` ou à l'opposé ; 0 : un volume, vu du dehors."""
     o, d = np.asarray(o, float), np.asarray(d, float)
     d = d / np.linalg.norm(d)
     p = np.cross(d, (0.0, 0.0, 1.0) if abs(d[2]) < 0.9 else (1.0, 0.0, 0.0)); p /= np.linalg.norm(p)
@@ -130,8 +131,10 @@ def tourne(o, d, profil, sorte, n=16, plan=None, pas=(0, 0), peint=False, miroir
     # Vu du dehors du volume : chaque anneau s'éloigne du milieu de la pièce.
     m = o + d * (H.min() + H.max()) / 2
     axe = np.array([o + d * h * 0.02 + (m - o) * 0.98 for h in H])
-    nappe(A, u, plan or plan_neuf(sorte), sorte, axe, pas, miroir=miroir, densite=densite, lisse=lisse,
+    nappe(A, u, plan or plan_neuf(sorte), sorte, d * vers if vers else axe, pas, miroir=miroir, densite=densite, lisse=lisse,
           q=np.stack(np.broadcast_arrays(H[:, None], R, t[None]), 2) if peint else None)
+    for x in NAPPES[-2 if miroir else -1:]:
+        x.tour = True
 
 
 def coque(stations, arches=(), n=8, epaule=-2, sortes=('flanc', 'dessus'), bouts=('avant', 'arriere'), plan='coque',
@@ -237,6 +240,7 @@ def persiennes(f, u0, u1, v0, v1, n, sorte, fond='ouie', e=0.03, miroir=False, p
 def roue(x, y, r, l, rj, cote=1, n=48, creux=0.05, moyeu=0.06, plan='roue', double=False, rm=0.12):
     """Roue d'axe Y, à l'aplomb du sol. `l` : largeur ; `rj` : rayon de la jante ; `cote` : +1 à gauche ;
     `creux` : retrait du voile ; `moyeu` : saillie du moyeu, de rayon `rm`. Peinture : (hauteur, rayon, angle)."""
+    debut = len(NAPPES)
     o, d = (x, y, r), (0, cote, 0)
     h = l / 2
     g = r - rj
@@ -249,13 +253,24 @@ def roue(x, y, r, l, rj, cote=1, n=48, creux=0.05, moyeu=0.06, plan='roue', doub
     voile = [(b, rj + 0.002), (b + 0.012, rj - 0.012), (b - 0.004, rj - 0.03), (b - creux, rj - 0.055),
              (b - creux * 0.7, rm + 0.07), (b - creux * 0.55, rm + 0.012), (b - creux * 0.5 + moyeu * 0.55, rm),
              (b - creux * 0.5 + moyeu, rm * 0.72), (b - creux * 0.5 + moyeu, 0.0)]
-    tourne(o, d, voile, 'jante', n // 2, f'{plan}-jante-{creux}', (4, 4), peint=True)
+    tourne(o, d, voile, 'jante', n // 2, f'{plan}-jante-{creux}', (4, 4), peint=True, vers=1)
     dos = [(-b, rj), (-b + 0.10, rj - 0.02), (-b + 0.10, 0.0)]
-    tourne(o, d, dos, 'passage', 12, plan + '-dos', (0, 0))
+    tourne(o, d, dos, 'passage', 12, plan + '-dos', (0, 0), vers=-1)
+    rattacher(debut, Roue(o, r, h, cote))
+
+
+def rattacher(n, organe):
+    """Les nappes ajoutées depuis la `n`-ième sont celles de cette roue ou de cette chenille."""
+    ORGANES.append(organe)
+    for x in NAPPES[n:]:
+        x.organe = organe
 
 
 def deplacer(n, tour, o):
     """Tourne (matrice, points en lignes) puis place en `o` les nappes ajoutées depuis la `n`-ième."""
+    tour, o = np.asarray(tour, float), np.asarray(o, float)
+    for r in [r for r in ORGANES if any(x.organe is r for x in NAPPES[n:])]:
+        r.deplacer(tour, o)
     for x in NAPPES[n:]:
         x.P = x.P @ tour + o
         x.sens = x.sens @ tour + o if x.sens.ndim > 1 else x.sens @ tour
@@ -355,7 +370,9 @@ def enveloppe(galets, ep=0.0, n=20):
 
 
 def chenille(galets, y, l, maillons, plan='chenille', ep=0.05, loin=12):
-    """Chenille de chaque côté : patins en relief, un creux entre deux ; milieu en `y`, largeur `l`."""
+    """Chenille de chaque côté : patins en relief, un creux entre deux ; milieu en `y`, largeur `l`. Ce qui tient dans un de
+    ses `galets` tourne avec lui."""
+    debut = len(NAPPES)
     C = enveloppe(galets)
     C = np.concatenate([C, C[:1]])
     s = cumul(np.linalg.norm(np.diff(C, axis=0), axis=1))
@@ -386,6 +403,8 @@ def chenille(galets, y, l, maillons, plan='chenille', ep=0.05, loin=12):
             nappe(A[1:3], U[1:3], f'{plan}-1', 'chenille', np.array([c, c]), (1, loin), q=Q[1:3], miroir=True)
         else:
             nappe(A[i:i + 2], U[i:i + 2] - (0.0, v[i]), f'{plan}-0', 'chenille', s_, (1, loin), q=Q[i:i + 2], miroir=True)
+    rattacher(debut, Chenille(np.stack([P[:-1, 0], 0 * P[:-1, 0], P[:-1, 1]], 1), s[-1] / maillons))
+    ORGANES.extend(Roue((x, 0.0, z), r, l * 0.75, y=y) for x, z, r in galets)
     return coeur
 
 

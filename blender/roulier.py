@@ -1,4 +1,4 @@
-# Roulier porte-conteneurs affrété (E-01) -> modeles/vehicules/roulier.p24v, format de militaires.py.
+# Roulier porte-conteneurs affrété (E-01) -> modeles/vehicules/roulier.p24v.
 #
 # Modélisé par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers. Gabarit des
 # MN Calao et MN Tangara, affrétés par le ministère des Armées : 160 m de long, 27 m de
@@ -239,13 +239,16 @@ def canot_de_chute():
 
 
 def bords(X, z, marge=0.2):
-    p = coque_en(np.asarray(X, float), z)[:, :2] - (0, marge)
+    """Bord d'un pont, en dedans du bordé tel qu'il est maillé : droit entre LIGNE et LISSE, vu de loin."""
+    X = np.asarray(X, float)
+    bas, haut = coque_en(X, LIGNE), coque_en(X, LISSE)
+    p = np.minimum(coque_en(X, z), bas + (haut - bas) * (z - LIGNE) / (LISSE - LIGNE))[:, :2] - (0, marge)
     return np.maximum(p, [-99, 0.0])
 
 
 def ponts():
     # Pont avant et face interne du pavois.
-    X = np.array([-14, 20, 35, 47, 57, 63, 68, 72, 75, 77.4, 79, 79.8])
+    X = np.array([-14, 20, 35, 47, 57, 65.5, 69, 72, 74.4, 76.4, 77.9, 79, 79.7])     # abscisses du bordé
     pied, haut = bords(X, PA, 0.22), bords(X, LISSE, 0.22)
     dalle_pont(pied, PA, 'pont-avant', 'pont-avant', 0.75, (2, 1))
     u = cumul(np.hypot(*np.diff(pied, axis=0).T))

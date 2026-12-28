@@ -5,7 +5,7 @@
 
 use beta1_mods::assets::Asset as AssetDeMod;
 
-use crate::manifeste::{AUTORISATION, Asset};
+use crate::manifeste::Asset;
 
 pub const FICHIER: &str = include_str!("../ATTRIBUTIONS.md");
 
@@ -47,19 +47,13 @@ pub fn generer(assets: &[Asset]) -> String {
         if let Some(r) = &a.remarque {
             modifs.push_str(&format!(" (remarque : {})", cellule(r)));
         }
-        // Œuvre utilisée par autorisation : pas de lien, sa licence publique ne le permettant pas seule.
-        let licence = match &a.licence_origine {
-            Some(origine) if a.licence == AUTORISATION => {
-                format!("autorisation de l'auteur (licence publique : {})", cellule(origine))
-            }
-            _ => format!("[{}]({})", a.licence, lien_licence(&a.licence)),
-        };
         o.push_str(&format!(
-            "| [{}]({}) | {} | {} | {} |\n",
+            "| [{}]({}) | {} | [{}]({}) | {} |\n",
             cellule(&a.titre),
             a.page,
             cellule(&a.auteur),
-            licence,
+            a.licence,
+            lien_licence(&a.licence),
             modifs
         ));
     }

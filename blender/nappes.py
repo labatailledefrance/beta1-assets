@@ -11,14 +11,15 @@
 # assombrie par l'occlusion ambiante cuite par Cycles.
 #
 # Sortie : modeles/vehicules/<nom>.p24v, ou un fichier de plusieurs modèles, format de
-# militaires.py ; mètres, +X avant, +Y gauche, +Z haut.
+# glb.py ; mètres, +X avant, +Y gauche, +Z haut.
 import bpy, os, struct, math, tempfile
 from contextlib import contextmanager
 import numpy as np
 
 VERSION = 2
 AVION, NAVIRE, CONSTRUCTION = 2, 4, 5
-CAISSE, ROTOR, TRAIN = 0, 3, 4
+TERRESTRE = 0
+CAISSE, ROTOR, TRAIN, ROUE, CHENILLE = 0, 3, 4, 5, 6
 AUCUN = 255
 LARGEUR, HAUTEUR = 4096, 2048
 DENSITE_MAX = 200.0     # texels par mètre, au plus (fixée par `atlas`)
@@ -52,9 +53,43 @@ class Nappe:
         self.q = P if q is None else q
         self.premiere, self.piece, self.trous, self.loin, self.lisse = premiere, piece, trous, loin, lisse
         self.atelier = ATELIER
+        self.organe = None      # `Roue` ou `Chenille` dont elle fait partie
+        self.tour = False       # de révolution : son tour suit les colonnes de l'atlas
+
+
+class Roue:
+    """Roue d'axe Y qui roule au sol : son moyeu, son rayon, sa demi-largeur, son côté (+1 à gauche). `y` : pour les deux
+    galets d'un essieu, qui tournent ensemble, le milieu de chacun ; leur moyeu est alors dans l'axe."""
+
+    def __init__(self, centre, r, demi, cote=1, y=0.0):
+        self.centre, self.r, self.demi, self.cote, self.y = np.asarray(centre, float), r, demi, cote, y
+        self.roule = True
+
+    def contient(self, P):
+        """Tout ce qui tient dans son volume tourne avec elle : crampons, boulons, dents d'un barbotin."""
+        d = P - self.centre
+        travers = np.abs(np.abs(d[..., 1]) - self.y) if self.y else np.abs(d[..., 1])
+        return bool((np.hypot(d[..., 0], d[..., 2]) <= max(self.r * 1.06, self.r + 0.06)).all() and (travers <= self.demi * 1.12).all())
+
+    def deplacer(self, tour, o):
+        """Portée ailleurs qu'au sol (roue de secours, engin sur un plateau), elle ne roule plus."""
+        self.centre = self.centre @ tour + o
+        self.roule &= bool(np.allclose(tour, np.eye(3))) and abs(o[2]) < 0.3 * self.r
+
+
+class Chenille:
+    """Courroie qui tourne : sa ligne (n, 3), fermée, de tour direct vu avec +X à droite, et la longueur d'un maillon."""
+
+    def __init__(self, ligne, maillon):
+        self.ligne, self.maillon, self.roule = np.asarray(ligne, float), maillon, True
+
+    def deplacer(self, tour, o):
+        self.ligne = self.ligne @ tour + o
+        self.roule &= bool(np.allclose(tour, np.eye(3))) and abs(o[2]) < 0.1
 
 
 NAPPES = []
+ORGANES = []    # roues et chenilles du modèle
 PLANS = {}      # nom -> [u0, v0, largeur, hauteur, densité]
 SORTES = []     # numéro -> nom de la sorte de surface, pour la peinture
 ATELIER = False # les nappes ajoutées ne sont pas dessinées (voir `atelier`)
@@ -63,6 +98,7 @@ ATELIER = False # les nappes ajoutées ne sont pas dessinées (voir `atelier`)
 def vider():
     """Oublie le modèle précédent."""
     NAPPES.clear()
+    ORGANES.clear()
     PLANS.clear()
     SORTES.clear()
 
@@ -572,15 +608,49 @@ def niveau(o):
             + inverse.reshape(-1).astype('<u2').tobytes()), n
 
 
+def rouler(genre):
+    """Roues et chenilles d'un véhicule, avec leurs nappes, chacune rattachée à l'organe où elle tient tout entière."""
+    vus = [r for r in ORGANES if r.roule] if genre == TERRESTRE and REPERE[0] > 0 else []
+    roues = [r for r in vus if isinstance(r, Roue)]
+    for x in NAPPES:
+        if x.organe is None:
+            x.organe = next((r for r in roues if not x.atelier and r.contient(x.P)), None)
+        elif x.organe not in vus:
+            x.organe = None
+    return [(r, L) for r in vus if (L := [x for x in NAPPES if x.organe is r and not x.atelier])]
+
+
+def meme_forme(a, b):
+    """L'organe `b` = (organe, nappes) est-il la même roue que `a`, au besoin retournée d'un demi-tour autour de Z ?"""
+    (ra, A), (rb, B) = a, b
+    if isinstance(ra, Chenille) or isinstance(rb, Chenille) or ra.r != rb.r or len(A) != len(B):
+        return False
+    tour = np.array([ra.cote * rb.cote, ra.cote * rb.cote, 1.0])
+    return all(x.plan == y.plan and x.P.shape == y.P.shape and np.abs((x.P - ra.centre) * tour + rb.centre - y.P).max() < 2e-3
+               for x, y in zip(A, B))
+
+
+def moyenner(ao, roues, places, densite):
+    """L'ombre d'une roue tourne avec elle : la même sur tout son tour, qui suit les colonnes de l'atlas."""
+    for plan in {x.plan for _, L in roues for x in L if x.tour}:
+        (x, y), (_, _, l, h, d) = places[plan], PLANS[plan]
+        z = np.s_[y:y + int(math.ceil(h * d * densite)) + 1, x:x + int(math.ceil(l * d * densite)) + 1]
+        ao[z] = ao[z].mean(axis=0)
+
+
 def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False, mobiles=()):
-    """Range, peint, cuit et rend les nappes : le modèle, dans le format de militaires.py.
+    """Range, peint, cuit et rend les nappes : le modèle, dans le format de glb.py.
 
     `repere` : (sens de X, x et z de l'origine) ; `peintres` : sorte -> fonction (points, flou) ->
     couleurs ; `rotors` : pivots, dans le repère de construction, des pièces 1 et suivantes ;
     `ombre` : portée de l'occlusion ambiante (m) ; `sol` : posé par terre ; `mobiles` : (rôle, axe, pièce
     parente, pivot) des pièces qui suivent les rotors : tourelle, canon, train, rotor d'hélicoptère. Une jambe de train se replie
-    d'un quart de tour, vers l'arrière (axe Y) ou vers l'axe de l'avion (axe X), puis disparaît."""
+    d'un quart de tour, vers l'arrière (axe Y) ou vers l'axe de l'avion (axe X), puis disparaît.
+
+    De près, chaque roue et chaque chenille d'un véhicule (`ORGANES`) est une pièce de plus ; au loin, elles restent
+    fondues dans la leur."""
     REPERE[:] = repere
+    organes = rouler(genre)
     places, densite = ranger()
     print('ATLAS', len(PLANS), 'plans,', round(densite, 1), 'texels par mètre')
     Q, S = tracer(places, densite)
@@ -593,26 +663,49 @@ def assembler(nom, genre, repere, peintres, rotors=(), ombre=2.5, sol=False, mob
     # Tourelle, canon et train ombrent la caisse, et elle eux ; un rotor, non.
     solidaires = [0, *(1 + len(rotors) + k for k, m in enumerate(mobiles) if m[0] != ROTOR)]
     ao = np.clip(occlusion(places, densite, ombre, sol, solidaires), 0, 1)
+    moyenner(ao, [x for x in organes if isinstance(x[0], Roue)], places, densite)
     C *= (0.42 + 0.58 * ao ** 1.15)[..., None]
     jpeg = en_jpeg(etaler(C, S != 255, MARGE))
     pieces = [(CAISSE, 2, AUCUN, (0.0, 0.0, 0.0))]
     pieces += [(ROTOR, 0, 0, vers_modele(np.array(p, float))) for p in rotors]
     pieces += [(role, axe, parent, vers_modele(np.array(p, float))) for role, axe, parent, p in mobiles]
-    corps = bytearray(struct.pack('<B', len(pieces)))
+    corps = bytearray(struct.pack('<B', len(pieces) + len(organes)))
     totaux = [0, 0]
     tous = []
     for k, (role, axe, parent, pivot) in enumerate(pieces):
         corps += struct.pack('<BBB3f', role, axe, parent, *pivot)
         for loin in (0, 1):
-            dessinees = [x for x in NAPPES if x.piece == k and not x.atelier]
+            dessinees = [x for x in NAPPES if x.piece == k and not x.atelier and (loin or x.organe is None)]
             o = maillage(f'p{k}-{loin}', dessinees, loin, places, densite)
             b, n = niveau(o)
             corps += b
             totaux[loin] += n
             if not loin:
                 tous.append(np.array([v.co for v in o.data.vertices]))
+    faites = []
+    for k, (r, L) in enumerate(organes, len(pieces)):
+        roue = isinstance(r, Roue)
+        pivot = vers_modele(r.centre if roue else np.zeros(3))
+        corps += struct.pack('<BBB3f', ROUE if roue else CHENILLE, 1, L[0].piece, *(pivot if roue else (0.0, 0.0, 0.0)))
+        forme = next(((i, a) for i, a in faites if meme_forme(a, (r, L))), None)
+        if roue:
+            retournee = forme is not None and forme[1][0].cote != r.cote
+            corps += struct.pack('<fBB', r.r, retournee, AUCUN if forme is None else forme[0])
+        else:
+            ligne = vers_modele(r.ligne)[:, [0, 2]]
+            corps += struct.pack('<fH', r.maillon, len(ligne)) + ligne.astype('<f4').tobytes()
+        if forme is None:
+            o = maillage(f'p{k}-0', L, 0, places, densite, pivot if roue else (0, 0, 0))
+            b, n = niveau(o)
+            corps += b
+            totaux[0] += n
+            tous.append(np.array([v.co for v in o.data.vertices]) + (pivot if roue else 0.0))
+            faites.append((k, (r, L)))
+        else:
+            corps += struct.pack('<B', 0)
+        corps += struct.pack('<B', 0)
     P = np.concatenate(tous)
-    print('MODELE', nom, 'pièces', len(pieces), 'triangles', totaux, 'min', P.min(0).round(2), 'max', P.max(0).round(2))
+    print('MODELE', nom, 'pièces', len(pieces), 'roues et chenilles', len(organes), 'de', len(faites), 'formes,', 'triangles', totaux, 'min', P.min(0).round(2), 'max', P.max(0).round(2))
     return (struct.pack('<B', len(nom)) + nom.encode() + struct.pack('<BB', genre, 1) + bytes((255, 255, 255))
             + struct.pack('<I', len(jpeg)) + jpeg + bytes(corps))
 

@@ -39,19 +39,19 @@ def dechire(tissu, peau, graine=1, seuil=0.74, zone=lambda P: np.ones(len(P), bo
     return lambda P, N: np.where(((bruit(P, 0.11, graine + 40) > seuil) & zone(P))[:, None], peau(P, N), tissu(P, N))
 
 
-def tendus(ampl, cote=0.0):
-    """Bras tendus vers la proie, mains molles, qui balancent."""
+def ballants(gauche, droit, ampl=5, retard=0.12, tours=1):
+    """Bras qui pendent ou se tendent vers la proie, mains molles, à la traîne du buste. Par côté : hauteur du bras depuis la
+    verticale, pli du coude (degrés), écart."""
     def f(R, Q, t):
-        for s, nom, h in ((1, 'g', 0.02 + cote), (-1, 'd', -0.10 - cote)):
-            a = ampl * math.sin(2 * math.pi * t + s)
-            d = unite(np.array((1.0, 0.10 * s, h + a)))
-            S = Q[RANG['bras' + nom]]
-            plier(R, Q, nom, S + d * (0.47 + 0.03 * s), rot_main(nom, unite(d + np.array((0, -0.10 * s, -0.45))), (0.0, -s, 0.15)), np.array((-0.1, 0.55 * s, -0.8)))
+        for s, c, (haut, coude, ecart) in ((1, 'g', gauche), (-1, 'd', droit)):
+            x = allures.onde(t, retard + 0.25 * s, tours)
+            a, b = (math.radians(v) for v in (haut + ampl * x, haut + coude + 1.6 * ampl * allures.onde(t, retard + 0.10 + 0.25 * s, tours)))
+            allures.bras_vers(R, Q, c, (math.sin(a), ecart * s, -math.cos(a)), (math.sin(b), -0.4 * ecart * s, -math.cos(b)), 0.45)
     return f
 
 
 def voute(penche, roulis, tete=(14, 6, 0)):
-    """Dos voûté, épaule basse, tête qui pend."""
+    """Ce qui distingue l'un de l'autre : dos plus ou moins voûté, épaule basse, tête qui pend."""
     def f(R):
         for n, k in (('ventre', 0.4), ('torse', 0.7), ('poitrine', 1.0), ('claviculeg', 1.0), ('claviculed', 1.0)):
             R[RANG[n]] = rot('Y', penche * k) @ rot('X', roulis * k) @ R[RANG[n]]
@@ -80,7 +80,7 @@ def agripper(roulis, tete):
         for c, s, u in (('g', 1, t), ('d', -1, (t + 0.06) % 1.0)):
             tire = float(cles(u, [(0.00, 0.0), (0.18, 0.05), (0.52, 1.0), (0.64, 0.95), (0.88, 0.15)]))
             main_de(R, Q, c, (0.74 - 0.27 * tire, s * (0.17 - 0.05 * tire), 1.40 - 0.10 * tire), (0.88, -0.30, -0.30 - 0.25 * tire))
-    return Mouvement(None, 16, True, tenue, None, False, None, pose, 11.0)
+    return Mouvement(None, 16, True, tenue, None, pose, 11.0)
 
 
 def griffer(roulis, tete):
@@ -97,7 +97,7 @@ def griffer(roulis, tete):
         for c, s, u in (('g', 1, (t + 0.55) % 1.0), ('d', -1, (t + 0.05) % 1.0)):
             x, z = cles(u, [(0.00, (0.43, 1.86)), (0.45, (0.43, 1.30)), (0.62, (0.34, 1.42)), (0.88, (0.38, 1.88))])
             main_de(R, Q, c, (x, s * 0.19, z), (0.40, -0.10, 0.90), (-0.45, 0.80, -0.35))
-    return Mouvement(None, 16, True, tenue, None, False, None, pose, 12.0)
+    return Mouvement(None, 16, True, tenue, None, pose, 12.0)
 
 
 def affole(tours):
@@ -119,10 +119,16 @@ def en_flammes():
 
 
 def demarche(roulis=5, tete=(14, 6, 0)):
-    """Attente, marche, course, coup, mort, agripper, griffer un mur : l'ordre que lit le client."""
-    return [Mouvement('Idle_Neutral', 10, True, tendus(0.15), voute(12, roulis, tete)), Mouvement('Walk', 20, True, tendus(0.12, 0.04), voute(14, roulis, tete)),
-            Mouvement('Run', 16, True, tendus(0.22), voute(8, roulis, (tete[0] * 0.5, -4, 0))), Mouvement('Punch_Right', 12, True, None, voute(8, 0, (6, 0, 0))),
-            Mouvement('Death', 14, False), agripper(roulis, tete), griffer(roulis, tete)]
+    """Attente, marche, course, coup, mort, agripper, griffer un mur : l'ordre que lit le client. L'épaule qui tombe dit
+    quelle jambe traîne, et de quel côté il s'abat."""
+    k = 1 if roulis > 0 else -1
+    pend, tend = (10, 16, 0.14), (58, 24, 0.12)
+    bras = lambda a, b, *v: ballants(*((a, b) if k > 0 else (b, a)), *v)
+    return [Mouvement(allures.vaciller(k), 10, True, bras((26, 34, 0.16), pend, 3), voute(5, roulis, tete)),
+            Mouvement(allures.errer(k), 20, True, bras(tend, pend, 6), voute(4, roulis * 0.6, tete)),
+            Mouvement(allures.poursuivre(k), 16, True, bras((84, 16, 0.10), (62, 34, 0.16), 15), voute(2, roulis * 0.6, (tete[0] * 0.5, -4, 0))),
+            Mouvement(allures.frapper(), 12, True, None, voute(3, 0, (6, 0, 0))), Mouvement(allures.s_abattre(k), 14, False),
+            agripper(roulis, tete), griffer(roulis, tete)]
 
 
 def corps_mort(c, haut, bas, peau, chaussure='2c2622', femme=False, courtes=False, manches=None, cheveux_=None, longs=0.0, chignon=False, k=1.0):

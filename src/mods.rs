@@ -127,19 +127,14 @@ pub fn sources(mods: &[Mod]) -> Vec<Oeuvre> {
             titre: a.titre.clone(),
             auteur: a.auteur.clone(),
             licence: a.licence.clone(),
-            licence_origine: None,
-            autorisation: None,
             page: a.page.clone().unwrap_or_default(),
             modifications: a.modifications.clone().unwrap_or_default(),
             remarque: None,
             fichier: vec![Fichier {
-                url: Some(s.url.clone()),
-                sketchfab: None,
-                fourni: false,
+                url: s.url.clone(),
                 nom: nom_source(a),
                 octets: s.octets,
                 sha256: s.sha256.clone(),
-                extraire: Vec::new(),
             }],
         });
     }

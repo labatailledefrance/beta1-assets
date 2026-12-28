@@ -1,10 +1,10 @@
 //! Contrôle d'un fichier reçu : taille, SHA-256, puis licence inscrite dans
 //! l'en-tête d'un GLB.
 //!
-//! Sketchfab inscrit l'auteur et la licence dans `asset.extras` de chaque
-//! GLB : si elle y est, elle doit être celle du manifeste. Un modèle dont
-//! l'auteur aurait changé la licence est ainsi refusé même si quelqu'un a mis
-//! à jour l'empreinte sans regarder.
+//! Un site de modèles inscrit parfois l'auteur et la licence dans `asset.extras`
+//! d'un GLB : si elle y est, elle doit être celle que déclare le mod. Un modèle
+//! dont l'auteur aurait changé la licence est ainsi refusé même si quelqu'un a
+//! mis à jour l'empreinte sans regarder.
 
 use std::fs::File;
 use std::io::{self, Read};
@@ -33,7 +33,7 @@ pub fn empreinte(chemin: &Path) -> io::Result<(String, u64)> {
 }
 
 /// Taille, SHA-256 et, pour un GLB, licence de l'en-tête : `licence` est celle
-/// qu'il doit porter ([`Asset::licence_glb`](crate::manifeste::Asset::licence_glb)).
+/// qu'il doit porter, s'il en porte une.
 pub fn verifier(f: &Fichier, licence: &str, chemin: &Path) -> Result<(), String> {
     let (sha256, octets) = empreinte(chemin).map_err(|e| format!("{}: {e}", chemin.display()))?;
     if octets != f.octets {
@@ -45,12 +45,11 @@ pub fn verifier(f: &Fichier, licence: &str, chemin: &Path) -> Result<(), String>
     if f.nom.ends_with(".glb") {
         let entete = entete_glb(chemin)?;
         if let Some(l) = licence_glb(&entete)? {
-            // Sketchfab : « CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) »,
-            // « SKETCHFAB Standard (https://sketchfab.com/licenses) » : le nom, avant
-            // le lien, est exactement celui du manifeste, à la casse près.
+            // « CC-BY-4.0 (http://creativecommons.org/licenses/by/4.0/) » : le nom, avant le
+            // lien, est exactement celui qui est déclaré, à la casse près.
             let nom = l.split(" (").next().unwrap_or_default().trim();
             if !nom.eq_ignore_ascii_case(licence) {
-                return Err(format!("licence du GLB « {l} », manifeste : {licence}"));
+                return Err(format!("licence du GLB « {l} », déclarée : {licence}"));
             }
         }
     }
@@ -106,15 +105,7 @@ pub(crate) mod tests {
         let chemin = dossier.join(nom);
         std::fs::write(&chemin, contenu).unwrap();
         let (sha256, octets) = empreinte(&chemin).unwrap();
-        let f = Fichier {
-            url: Some("https://opengameart.org/x".into()),
-            sketchfab: None,
-            fourni: false,
-            nom: nom.into(),
-            octets,
-            sha256,
-            extraire: vec![],
-        };
+        let f = Fichier { url: "https://exemple.fr/x".into(), nom: nom.into(), octets, sha256 };
         (f, chemin)
     }
 
@@ -157,13 +148,11 @@ pub(crate) mod tests {
         let (f, chemin) = fichier_pour("n.glb", &glb(cc_by_nc), &d);
         assert!(verifier(&f, "CC-BY-NC-4.0", &chemin).is_ok());
         assert!(verifier(&f, "CC-BY-4.0", &chemin).is_err());
-        // Licence d'origine d'une œuvre utilisée par autorisation, sans tenir compte de la casse.
-        let standard = r#"{"license":"SKETCHFAB Standard (https://sketchfab.com/licenses)"}"#;
-        let (f, chemin) = fichier_pour("s.glb", &glb(standard), &d);
-        assert!(verifier(&f, "Sketchfab Standard", &chemin).is_ok());
-        assert!(verifier(&f, "CC-BY-4.0", &chemin).is_err());
-        assert!(verifier(&f, "Sketchfab", &chemin).is_err(), "préfixe seul");
-        // Pas de licence dans l'en-tête (Quaternius) : seul le manifeste fait foi.
+        // Sans tenir compte de la casse, mais en entier.
+        let (f, chemin) = fichier_pour("s.glb", &glb(r#"{"license":"cc-by-4.0 (x)"}"#), &d);
+        assert!(verifier(&f, "CC-BY-4.0", &chemin).is_ok());
+        assert!(verifier(&f, "CC-BY", &chemin).is_err(), "préfixe seul");
+        // Pas de licence dans l'en-tête : seule la déclaration fait foi.
         let (f, chemin) = fichier_pour("b.glb", &glb("{}"), &d);
         assert!(verifier(&f, "CC0-1.0", &chemin).is_ok());
         let (f, chemin) = fichier_pour("c.glb", b"pas un glb, assez long pour l'en-tete", &d);

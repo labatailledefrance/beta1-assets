@@ -1,5 +1,5 @@
-//! `assets` : vérifie le manifeste, télécharge et contrôle les assets tiers,
-//! génère ATTRIBUTIONS.md.
+//! `assets` : fait les assets du jeu, télécharge et contrôle ses polices et les sources des mods, génère
+//! ATTRIBUTIONS.md.
 
 use std::path::PathBuf;
 use std::process::ExitCode;
@@ -10,7 +10,7 @@ use beta1_assets::{attributions, conversion, manifeste, mods, publication, telec
 use clap::{Args, Parser, Subcommand};
 
 #[derive(Parser)]
-#[command(version, about = "Assets tiers de La Bataille de France (beta 1)")]
+#[command(version, about = "Assets de La Bataille de France (beta 1)")]
 struct Cli {
     #[command(subcommand)]
     commande: Commande,
@@ -24,20 +24,12 @@ enum Commande {
         racine: Option<PathBuf>,
     },
     /// Télécharge les fichiers absents sous --racine et les vérifie.
-    /// Modèles Sketchfab : jeton personnel dans SKETCHFAB_TOKEN.
     Telecharger {
         #[arg(long)]
         racine: PathBuf,
         /// Seulement ces assets (identifiants du manifeste).
         #[arg(long = "seulement")]
         seulement: Vec<String>,
-        /// Sans les modèles Sketchfab (pas de jeton, comme en CI).
-        #[arg(long)]
-        sans_sketchfab: bool,
-        /// Seulement ce qu'il faut à `convertir --sans-blender` (pas de
-        /// modèles : Poly Pizza refuse les IP de datacenter, dont la CI).
-        #[arg(long)]
-        sans_modeles: bool,
     },
     /// Convertit les fichiers téléchargés en assets du jeu (modèles, textures, sons, police).
     Convertir {
@@ -118,20 +110,13 @@ fn publier(o: &Publier, assets: &[manifeste::Asset]) -> Result<String, String> {
     // physiques), hors de ce que sert le nginx des données.
     let cache = o.sortie.parent().map_or_else(|| o.sortie.join("_rendus"), |p| p.join("rendus"));
     let b = conversion::Blender { executable: o.blender.clone(), scripts: o.scripts.clone(), cache: Some(cache) };
-    let jeton = std::env::var("SKETCHFAB_TOKEN").ok();
     let etat = publication::publier(&o.sortie, &o.publication, |travail| {
         let a_recevoir: Vec<manifeste::Asset> = assets.iter().cloned().chain(mods::sources(&mods)).collect();
-        let options = telechargement::Options::nouvelles(o.sources.clone(), jeton);
+        let options = telechargement::Options::nouvelles(o.sources.clone());
         let bilan = telechargement::telecharger(&a_recevoir, &options);
         if !bilan.echecs.is_empty() {
             let liste: Vec<String> = bilan.echecs.iter().map(|(c, e)| format!("{} ({e})", c.display())).collect();
-            return Err(format!(
-                "{} fichiers manquants : {} ; Poly Pizza refuse les IP de datacenter, et les fichiers \
-                 fournis ne se téléchargent pas : copier ces fichiers sous {} depuis une machine personnelle",
-                liste.len(),
-                liste.join(", "),
-                o.sources.display()
-            ));
+            return Err(format!("{} fichiers manquants : {}", liste.len(), liste.join(", ")));
         }
         conversion::convertir(assets, &o.sources, &mods::photos(&mods, &o.sources), travail, Some(&b))?;
         if !mods.is_empty() {
@@ -192,16 +177,8 @@ fn main() -> ExitCode {
             for a in &assets {
                 for f in &a.fichier {
                     let c = f.chemin(&racine, a);
-                    let r = if c.exists() {
-                        verification::verifier(f, a.licence_glb(), &c)
-                    } else {
-                        Err("absent".to_owned())
-                    };
-                    let r = r.and_then(|()| {
-                        let manquants: Vec<&str> =
-                            f.extraits().map(|(_, nom)| nom).filter(|nom| !c.with_file_name(nom).exists()).collect();
-                        if manquants.is_empty() { Ok(()) } else { Err(format!("non extraits : {manquants:?}")) }
-                    });
+                    let r =
+                        if c.exists() { verification::verifier(f, &a.licence, &c) } else { Err("absent".to_owned()) };
                     if let Err(e) = r {
                         eprintln!("{} : {e}", c.display());
                         echecs += 1;
@@ -211,28 +188,16 @@ fn main() -> ExitCode {
             println!("{} fichiers vérifiés, {echecs} en échec", n - echecs);
             if echecs == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE }
         }
-        Commande::Telecharger { racine, seulement, sans_sketchfab, sans_modeles } => {
+        Commande::Telecharger { racine, seulement } => {
             let inconnus: Vec<&String> = seulement.iter().filter(|s| !assets.iter().any(|a| &a.id == *s)).collect();
             if !inconnus.is_empty() {
                 eprintln!("assets inconnus : {inconnus:?}");
                 return ExitCode::FAILURE;
             }
-            let sketchfab = |a: &manifeste::Asset| a.fichier.iter().any(|f| f.sketchfab.is_some());
-            let choisis: Vec<manifeste::Asset> = assets
-                .into_iter()
-                .filter(|a| seulement.is_empty() || seulement.contains(&a.id))
-                .filter(|a| !(sans_sketchfab && sketchfab(a)))
-                .filter(|a| !sans_modeles || conversion::entrees_sans_blender().iter().any(|(id, _)| *id == a.id))
-                .collect();
-            let jeton = std::env::var("SKETCHFAB_TOKEN").ok();
-            let b = telechargement::telecharger(&choisis, &telechargement::Options::nouvelles(racine, jeton));
-            println!(
-                "{} reçus, {} déjà présents, {} extraits, {} en échec",
-                b.recus,
-                b.presents,
-                b.extraits,
-                b.echecs.len()
-            );
+            let choisis: Vec<manifeste::Asset> =
+                assets.into_iter().filter(|a| seulement.is_empty() || seulement.contains(&a.id)).collect();
+            let b = telechargement::telecharger(&choisis, &telechargement::Options::nouvelles(racine));
+            println!("{} reçus, {} déjà présents, {} en échec", b.recus, b.presents, b.echecs.len());
             if b.echecs.is_empty() { ExitCode::SUCCESS } else { ExitCode::FAILURE }
         }
         Commande::Convertir { racine, sortie, blender, scripts, sans_blender, cache } => {

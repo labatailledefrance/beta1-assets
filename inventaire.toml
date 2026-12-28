@@ -4,11 +4,10 @@
 # documentation. Un asset par ligne ; `id` est son nom servi.
 #
 # etat :
-#   "integre"      le vrai asset, converti depuis le manifeste ou fait par le projet ;
-#   "en-attendant" un asset converti, sous le niveau visé (bouche-trou de
-#                  Quaternius, son générique) : il sert jusqu'au vrai ;
-#   "provisoire"   fait par le projet, sans source tierce, et signalé comme tel
-#                  (damier magenta, étiquette) : il sert jusqu'au vrai.
+#   "integre"      le vrai asset, fait par le projet ;
+#   "en-attendant" un asset sous le niveau visé : il sert jusqu'au vrai ;
+#   "provisoire"   signalé comme tel (damier magenta, étiquette) : il sert
+#                  jusqu'au vrai.
 # priorite : 1 premier prototype jouable, 2 cœur du jeu, 3 plus tard.
 #
 # Qui fait les provisoires : `assets convertir` (src/conversion/provisoires/ :
@@ -24,8 +23,7 @@
 #   vehicules, aeronefs, navires, munitions,
 #   armes (armes et outils portés),
 #   monuments                                modeles/vehicules/<id>.p24v
-#   constructions                            modeles/constructions.p24v,
-#                                            modeles/constructions-projet.p24v
+#   constructions                            modeles/constructions-projet.p24v
 #   objets (cargaison, mobilier urbain)      modeles/objets-projet.p24v
 #   epaves                                   modeles/epaves-projet.p24v
 #   arbres (essences, état brûlé compris)    modeles/arbres.p24a
@@ -62,7 +60,6 @@ modeles = [
   { id = "vcp", titre = "VCP", categorie = "vehicules", priorite = 3, etat = "integre" },
   { id = "crotale-ng", titre = "Crotale NG", categorie = "vehicules", priorite = 3, etat = "integre" },
   { id = "samp-t-mamba", titre = "SAMP/T Mamba, lanceur", categorie = "vehicules", priorite = 3, etat = "integre" },
-  { id = "mmp", titre = "Poste de tir Akeron MP", categorie = "vehicules", priorite = 3, etat = "integre" },
   { id = "gbc-180", titre = "Camion GBC 180", categorie = "vehicules", priorite = 1, etat = "integre" },
   { id = "ppt", titre = "Camion PPT (porteur polyvalent terrestre)", categorie = "vehicules", priorite = 1, etat = "integre" },
   { id = "pplog", titre = "Camion PPLOG (porteur polyvalent logistique, bras hydraulique)", categorie = "vehicules", priorite = 1, etat = "integre" },
@@ -116,24 +113,15 @@ modeles = [
   { id = "moto-civile", titre = "Moto", categorie = "vehicules", priorite = 3, etat = "integre" },
   { id = "scooter", titre = "Scooter", categorie = "vehicules", priorite = 3, etat = "integre" },
   # Aéronefs.
-  { id = "rafale-c-cas-aasm", titre = "Rafale C, six AASM Hammer (incendiaires comprises)", categorie = "aeronefs", priorite = 2, etat = "integre" },
-  { id = "rafale-c-cas-2", titre = "Rafale C, appui air-sol (configuration 2)", categorie = "aeronefs", priorite = 2, etat = "integre" },
-  { id = "rafale-c-cas-3", titre = "Rafale C, appui air-sol (configuration 3)", categorie = "aeronefs", priorite = 2, etat = "integre" },
-  { id = "rafale-c-air-air", titre = "Rafale C, air-air", categorie = "aeronefs", priorite = 2, etat = "integre" },
-  { id = "rafale-c-air-air-2", titre = "Rafale C, air-air (configuration 2)", categorie = "aeronefs", priorite = 2, etat = "integre" },
-  { id = "rafale-c", titre = "Rafale C, fait par le projet (six AASM, deux MICA)", categorie = "aeronefs", priorite = 2, etat = "integre" },
+  { id = "rafale-c", titre = "Rafale C (six AASM, deux MICA)", categorie = "aeronefs", priorite = 2, etat = "integre" },
   { id = "rafale-b", titre = "Rafale B (biplace)", categorie = "aeronefs", priorite = 2, etat = "integre" },
   { id = "rafale-m", titre = "Rafale M (Marine, crosse d'appontage)", categorie = "aeronefs", priorite = 2, etat = "integre" },
-  { id = "mirage-2000d-multirole", titre = "Mirage 2000D, multirôle", categorie = "aeronefs", priorite = 3, etat = "integre" },
   { id = "mirage-2000d-strike", titre = "Mirage 2000D, frappe", categorie = "aeronefs", priorite = 3, etat = "integre" },
-  { id = "mirage-2000d-strike-2", titre = "Mirage 2000D, frappe (configuration 2)", categorie = "aeronefs", priorite = 3, etat = "integre" },
-  { id = "mirage-2000d-strike-3", titre = "Mirage 2000D, frappe (configuration 3)", categorie = "aeronefs", priorite = 3, etat = "integre" },
-  { id = "mirage-2000d-strike-4", titre = "Mirage 2000D, frappe (configuration 4)", categorie = "aeronefs", priorite = 3, etat = "integre" },
   { id = "mirage-2000-5f", titre = "Mirage 2000-5F", categorie = "aeronefs", priorite = 3, etat = "integre" },
   { id = "tigre-hap-aa", titre = "Tigre HAP", categorie = "aeronefs", priorite = 2, etat = "integre" },
   { id = "tigre-had-atgm", titre = "Tigre HAD antichar", categorie = "aeronefs", priorite = 2, etat = "integre" },
   { id = "tigre-had-aa", titre = "Tigre HAD Mistral", categorie = "aeronefs", priorite = 2, etat = "integre" },
-  { id = "nh90-caiman", titre = "NH90 TTH Caïman (mitrailleuses de sabord ajoutées par le projet)", categorie = "aeronefs", priorite = 1, etat = "integre" },
+  { id = "nh90-caiman", titre = "NH90 TTH Caïman (deux mitrailleuses de sabord)", categorie = "aeronefs", priorite = 1, etat = "integre" },
   { id = "nh90-nfh", titre = "NH90 NFH Caïman Marine", categorie = "aeronefs", priorite = 1, etat = "integre" },
   { id = "caracal", titre = "Caracal (H225M)", categorie = "aeronefs", priorite = 3, etat = "integre" },
   { id = "gazelle-canon", titre = "Gazelle SA341 canon", categorie = "aeronefs", priorite = 3, etat = "integre" },
@@ -162,8 +150,7 @@ modeles = [
   { id = "fremm-da", titre = "FREMM DA", categorie = "navires", priorite = 2, etat = "integre" },
   { id = "fdi", titre = "FDI", categorie = "navires", priorite = 3, etat = "integre" },
   { id = "brf", titre = "BRF (classe Jacques Chevallier)", categorie = "navires", priorite = 3, etat = "integre" },
-  { id = "sna-suffren", titre = "SNA classe Suffren (coque seule)", categorie = "navires", priorite = 3, etat = "integre" },
-  { id = "snle-le-triomphant", titre = "SNLE classe Triomphant (invisibles en jeu)", categorie = "navires", priorite = 3, etat = "integre" },
+  { id = "sna-suffren", titre = "SNA classe Suffren", categorie = "navires", priorite = 3, etat = "integre" },
   { id = "chasseur-de-mines", titre = "Chasseur de mines tripartite", categorie = "navires", priorite = 3, etat = "integre" },
   { id = "canot-commandos", titre = "Canot pneumatique des commandos", categorie = "navires", priorite = 3, etat = "integre" },
   { id = "drone-de-surface", titre = "Drone de surface de déminage (à vérifier)", categorie = "navires", priorite = 3, etat = "integre" },
@@ -378,8 +365,7 @@ modeles = [
 ]
 
 # --- Personnages (modeles/<id>.vat, un squelette commun) ---------------------
-# Modélisés par le projet (blender/personnages.py), sur le squelette CC0 de
-# Quaternius. Humains : 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche ; à
+# Modélisés et animés par le projet (blender/personnages.py). Humains : 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche ; à
 # bord d'un véhicule ouvert, 5 passager, 6 au volant, 7 au guidon, 8 servant.
 personnages = [
   { id = "soldat", titre = "Soldat : fusilier", priorite = 1, etat = "integre" },
@@ -417,8 +403,7 @@ personnages = [
 ]
 
 # --- Animations (dans les .vat des personnages qui les jouent) ---------------
-# Celles du squelette de Quaternius, bras et appuis recalculés (blender/corps.py), et les gestes calculés par le projet
-# (blender/gestes.py, blender/zombies.py).
+# Calculées par le projet (blender/allures.py, blender/gestes.py, blender/zombies.py).
 # Manquantes : ni faites, ni jouées par le client.
 animations = [
   { id = "attente", titre = "Attente (tous)", priorite = 1, etat = "integre" },
@@ -453,76 +438,79 @@ animations = [
 ]
 
 # --- Sons (sons/<id>.wav) ----------------------------------------------------
-# Recette d'un provisoire (src/conversion/provisoires/sons.rs) :
-#   genre "coup"      un coup tiré des enregistrements de fusil (source "fusil",
-#                     ou "mosin" pour un coup plus lourd), à `vitesse` (moins de 1 :
-#                     plus grave et plus long), gardé `duree` s ;
-#   genre "rafale"    `coups` coups de la même source, toutes les `cadence` s ;
-#   genre "explosion" l'explosion enregistrée, à `vitesse`, gardée `duree` s ;
-#   genre "boucle"    le moteur enregistré, à `vitesse`, en boucle de `duree` s ;
-#   genre "foule"     cris de zombies mêlés, en boucle de `duree` s ;
-#   genre "synthese"  synthétisé par le projet (`modele`), `duree` s.
-# `lointain` : entendu de loin (aigus coupés, écho) ; `etouffe` : arme silencieuse.
+# Tous calculés par le projet. Sans recette : src/conversion/sons.rs. Recette
+# (src/conversion/provisoires/sons.rs) :
+#   genre "coup"      un coup, d'après son `calibre` (mm), de `duree` s ;
+#   genre "rafale"    `coups` coups de ce calibre, un toutes les `cadence` s ;
+#   genre "explosion" d'après sa `charge` (kg de TNT), de `duree` s ;
+#   genre "moteur"    diesel au `regime` (tours par minute), en boucle de `duree` s,
+#                     avec sa part de `roulement` et d'`hydraulique` ;
+#   genre "foule"     voix de zombies mêlées, en boucle de `duree` s ;
+#   genre "synthese"  autre `modele`, de `duree` s.
+# `lointain` : entendu de loin (aigus mangés, échos du relief) ; `etouffe` : réducteur de son.
 sons = [
-  { id = "fusil", titre = "Tirs de fusil génériques (fusil_0 à fusil_2)", priorite = 1, etat = "en-attendant" },
-  { id = "mitrailleuse", titre = "Tirs de mitrailleuse génériques (mitrailleuse_0, mitrailleuse_1)", priorite = 1, etat = "en-attendant" },
-  { id = "canon25", titre = "Canon de 25 mm (tiré d'un coup de fusil)", priorite = 1, etat = "en-attendant" },
-  { id = "canon120", titre = "Canon de 120 mm (tiré de l'explosion)", priorite = 1, etat = "en-attendant" },
-  { id = "explosion", titre = "Explosions proche et lointaine (explosion_0, explosion_1)", priorite = 1, etat = "en-attendant" },
+  { id = "fusil", titre = "Tirs de fusil génériques (fusil_0 à fusil_2)", priorite = 1, etat = "integre" },
+  { id = "mitrailleuse", titre = "Tirs de mitrailleuse génériques (mitrailleuse_0, mitrailleuse_1)", priorite = 1, etat = "integre" },
+  { id = "canon25", titre = "Canon de 25 mm", priorite = 1, etat = "integre" },
+  { id = "canon120", titre = "Canon de 120 mm", priorite = 1, etat = "integre" },
+  { id = "explosion", titre = "Explosions proche et lointaine (explosion_0, explosion_1)", priorite = 1, etat = "integre" },
   { id = "zombie", titre = "Cris et râles de zombies (zombie_0 à zombie_9)", priorite = 1, etat = "integre" },
-  { id = "moteur", titre = "Moteur, pour tous les véhicules", priorite = 2, etat = "en-attendant" },
-  { id = "reacteur", titre = "Réacteur (synthétisé)", priorite = 2, etat = "integre" },
-  { id = "rotor", titre = "Rotor d'hélicoptère (synthétisé)", priorite = 2, etat = "integre" },
-  { id = "vagues", titre = "Mer", priorite = 2, etat = "integre" },
+  { id = "moteur", titre = "Moteur, pour tous les véhicules", priorite = 2, etat = "integre" },
+  { id = "reacteur", titre = "Réacteur", priorite = 2, etat = "integre" },
+  { id = "rotor", titre = "Rotor d'hélicoptère", priorite = 2, etat = "integre" },
+  { id = "vagues", titre = "Ressac sur une plage (boucle)", priorite = 2, etat = "integre" },
+  { id = "houle", titre = "Pleine mer : houle, et clapot contre une coque (boucle)", priorite = 2, etat = "integre" },
+  { id = "radio-ordre", titre = "Radio, ordre donné (radio-ordre-0 à radio-ordre-3)", priorite = 2, etat = "integre" },
+  { id = "radio-recu", titre = "Radio, accusé de réception d'une unité (radio-recu-0 à radio-recu-3)", priorite = 2, etat = "integre" },
   # Armes légères, proche et lointain.
-  { id = "tir-hk416f", titre = "Tir de HK416F", priorite = 1, etat = "provisoire", recette = { genre = "coup", source = "fusil", vitesse = 1.0, duree = 0.5 } },
-  { id = "tir-hk416f-lointain", titre = "Tir de HK416F, lointain", priorite = 1, etat = "provisoire", recette = { genre = "coup", source = "fusil", vitesse = 1.0, duree = 0.5, lointain = true } },
-  { id = "tir-hk416f-silencieux", titre = "Tir de HK416F silencieux", priorite = 1, etat = "provisoire", recette = { genre = "coup", source = "fusil", vitesse = 1.3, duree = 0.3, etouffe = true } },
-  { id = "tir-hk417", titre = "Tir de HK417", priorite = 1, etat = "provisoire", recette = { genre = "coup", source = "fusil", vitesse = 0.85, duree = 0.6 } },
-  { id = "tir-hk417-lointain", titre = "Tir de HK417, lointain", priorite = 1, etat = "provisoire", recette = { genre = "coup", source = "fusil", vitesse = 0.85, duree = 0.6, lointain = true } },
-  { id = "tir-scar-h", titre = "Tir de SCAR-H", priorite = 2, etat = "provisoire", recette = { genre = "coup", source = "fusil", vitesse = 0.9, duree = 0.6 } },
-  { id = "tir-scar-h-lointain", titre = "Tir de SCAR-H, lointain", priorite = 2, etat = "provisoire", recette = { genre = "coup", source = "fusil", vitesse = 0.9, duree = 0.6, lointain = true } },
-  { id = "tir-hecate-ii", titre = "Tir d'Hécate II", priorite = 1, etat = "provisoire", recette = { genre = "coup", source = "mosin", vitesse = 0.75, duree = 1.2 } },
-  { id = "tir-hecate-ii-lointain", titre = "Tir d'Hécate II, lointain", priorite = 1, etat = "provisoire", recette = { genre = "coup", source = "mosin", vitesse = 0.75, duree = 1.2, lointain = true } },
-  { id = "tir-minimi", titre = "Rafale de Minimi", priorite = 1, etat = "provisoire", recette = { genre = "rafale", source = "fusil", vitesse = 1.15, coups = 5, cadence = 0.075 } },
-  { id = "tir-minimi-lointain", titre = "Rafale de Minimi, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "rafale", source = "fusil", vitesse = 1.15, coups = 5, cadence = 0.075, lointain = true } },
-  { id = "tir-mag-58", titre = "Rafale de MAG 58", priorite = 1, etat = "provisoire", recette = { genre = "rafale", source = "fusil", vitesse = 1.0, coups = 5, cadence = 0.09 } },
-  { id = "tir-mag-58-lointain", titre = "Rafale de MAG 58, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "rafale", source = "fusil", vitesse = 1.0, coups = 5, cadence = 0.09, lointain = true } },
-  { id = "tir-mitrailleuse-7-62", titre = "Rafale de mitrailleuse de 7,62 mm (tourelleau, coaxiale)", priorite = 1, etat = "provisoire", recette = { genre = "rafale", source = "fusil", vitesse = 0.95, coups = 5, cadence = 0.095 } },
-  { id = "tir-mitrailleuse-7-62-lointain", titre = "Rafale de mitrailleuse de 7,62 mm, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "rafale", source = "fusil", vitesse = 0.95, coups = 5, cadence = 0.095, lointain = true } },
-  { id = "tir-mitrailleuse-12-7", titre = "Rafale de mitrailleuse de 12,7 mm", priorite = 1, etat = "provisoire", recette = { genre = "rafale", source = "mosin", vitesse = 0.8, coups = 4, cadence = 0.12 } },
-  { id = "tir-mitrailleuse-12-7-lointain", titre = "Rafale de mitrailleuse de 12,7 mm, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "rafale", source = "mosin", vitesse = 0.8, coups = 4, cadence = 0.12, lointain = true } },
-  { id = "tir-fusil-de-chasse", titre = "Tir de fusil de chasse", priorite = 3, etat = "provisoire", recette = { genre = "coup", source = "mosin", vitesse = 1.1, duree = 0.8 } },
-  { id = "tir-fusil-de-chasse-lointain", titre = "Tir de fusil de chasse, lointain", priorite = 3, etat = "provisoire", recette = { genre = "coup", source = "mosin", vitesse = 1.1, duree = 0.8, lointain = true } },
+  { id = "tir-hk416f", titre = "Tir de HK416F", priorite = 1, etat = "integre", recette = { genre = "coup", calibre = 5.56, duree = 0.6 } },
+  { id = "tir-hk416f-lointain", titre = "Tir de HK416F, lointain", priorite = 1, etat = "integre", recette = { genre = "coup", calibre = 5.56, duree = 0.6, lointain = true } },
+  { id = "tir-hk416f-silencieux", titre = "Tir de HK416F silencieux", priorite = 1, etat = "integre", recette = { genre = "coup", calibre = 5.56, duree = 0.32, etouffe = true } },
+  { id = "tir-hk417", titre = "Tir de HK417", priorite = 1, etat = "integre", recette = { genre = "coup", calibre = 7.62, duree = 0.7 } },
+  { id = "tir-hk417-lointain", titre = "Tir de HK417, lointain", priorite = 1, etat = "integre", recette = { genre = "coup", calibre = 7.62, duree = 0.7, lointain = true } },
+  { id = "tir-scar-h", titre = "Tir de SCAR-H", priorite = 2, etat = "integre", recette = { genre = "coup", calibre = 7.62, duree = 0.68 } },
+  { id = "tir-scar-h-lointain", titre = "Tir de SCAR-H, lointain", priorite = 2, etat = "integre", recette = { genre = "coup", calibre = 7.62, duree = 0.68, lointain = true } },
+  { id = "tir-hecate-ii", titre = "Tir d'Hécate II", priorite = 1, etat = "integre", recette = { genre = "coup", calibre = 12.7, duree = 1.3 } },
+  { id = "tir-hecate-ii-lointain", titre = "Tir d'Hécate II, lointain", priorite = 1, etat = "integre", recette = { genre = "coup", calibre = 12.7, duree = 1.3, lointain = true } },
+  { id = "tir-minimi", titre = "Rafale de Minimi", priorite = 1, etat = "integre", recette = { genre = "rafale", calibre = 5.56, coups = 5, cadence = 0.075 } },
+  { id = "tir-minimi-lointain", titre = "Rafale de Minimi, lointaine", priorite = 1, etat = "integre", recette = { genre = "rafale", calibre = 5.56, coups = 5, cadence = 0.075, lointain = true } },
+  { id = "tir-mag-58", titre = "Rafale de MAG 58", priorite = 1, etat = "integre", recette = { genre = "rafale", calibre = 7.62, coups = 5, cadence = 0.08 } },
+  { id = "tir-mag-58-lointain", titre = "Rafale de MAG 58, lointaine", priorite = 1, etat = "integre", recette = { genre = "rafale", calibre = 7.62, coups = 5, cadence = 0.08, lointain = true } },
+  { id = "tir-mitrailleuse-7-62", titre = "Rafale de mitrailleuse de 7,62 mm (tourelleau, coaxiale)", priorite = 1, etat = "integre", recette = { genre = "rafale", calibre = 7.62, coups = 5, cadence = 0.075 } },
+  { id = "tir-mitrailleuse-7-62-lointain", titre = "Rafale de mitrailleuse de 7,62 mm, lointaine", priorite = 1, etat = "integre", recette = { genre = "rafale", calibre = 7.62, coups = 5, cadence = 0.075, lointain = true } },
+  { id = "tir-mitrailleuse-12-7", titre = "Rafale de mitrailleuse de 12,7 mm", priorite = 1, etat = "integre", recette = { genre = "rafale", calibre = 12.7, coups = 4, cadence = 0.115 } },
+  { id = "tir-mitrailleuse-12-7-lointain", titre = "Rafale de mitrailleuse de 12,7 mm, lointaine", priorite = 1, etat = "integre", recette = { genre = "rafale", calibre = 12.7, coups = 4, cadence = 0.115, lointain = true } },
+  { id = "tir-fusil-de-chasse", titre = "Tir de fusil de chasse", priorite = 3, etat = "integre", recette = { genre = "coup", calibre = 18.0, duree = 0.9 } },
+  { id = "tir-fusil-de-chasse-lointain", titre = "Tir de fusil de chasse, lointain", priorite = 3, etat = "integre", recette = { genre = "coup", calibre = 18.0, duree = 0.9, lointain = true } },
   { id = "tir-lance-grenades-40", titre = "Départ d'une grenade de 40 mm", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "bloop", duree = 0.4 } },
   # Canons, mortiers, artillerie.
-  { id = "tir-canon-20", titre = "Canon de 20 mm", priorite = 3, etat = "provisoire", recette = { genre = "rafale", source = "mosin", vitesse = 1.2, coups = 4, cadence = 0.06 } },
-  { id = "tir-canon-30", titre = "Canon de 30 mm (Tigre)", priorite = 2, etat = "provisoire", recette = { genre = "rafale", source = "mosin", vitesse = 0.95, coups = 3, cadence = 0.1 } },
-  { id = "tir-canon-40-cta", titre = "Canon de 40 mm CTA (Jaguar)", priorite = 2, etat = "provisoire", recette = { genre = "coup", source = "mosin", vitesse = 0.8, duree = 0.9 } },
-  { id = "tir-canon-76", titre = "Canon de 76 mm (frégates)", priorite = 3, etat = "provisoire", recette = { genre = "coup", source = "mosin", vitesse = 0.6, duree = 1.5 } },
-  { id = "tir-mortier", titre = "Départ d'un obus de mortier", priorite = 2, etat = "provisoire", recette = { genre = "explosion", vitesse = 1.4, duree = 0.8 } },
-  { id = "depart-155", titre = "Départ du coup de 155 mm", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.5, duree = 2.5 } },
+  { id = "tir-canon-20", titre = "Canon de 20 mm", priorite = 3, etat = "integre", recette = { genre = "rafale", calibre = 20.0, coups = 4, cadence = 0.083 } },
+  { id = "tir-canon-30", titre = "Canon de 30 mm (Tigre)", priorite = 2, etat = "integre", recette = { genre = "rafale", calibre = 30.0, coups = 3, cadence = 0.085 } },
+  { id = "tir-canon-40-cta", titre = "Canon de 40 mm CTA (Jaguar)", priorite = 2, etat = "integre", recette = { genre = "coup", calibre = 40.0, duree = 1.3 } },
+  { id = "tir-canon-76", titre = "Canon de 76 mm (frégates)", priorite = 3, etat = "integre", recette = { genre = "coup", calibre = 76.0, duree = 1.9 } },
+  { id = "tir-mortier", titre = "Départ d'un obus de mortier", priorite = 2, etat = "integre", recette = { genre = "coup", calibre = 81.0, duree = 1.2 } },
+  { id = "depart-155", titre = "Départ du coup de 155 mm", priorite = 1, etat = "integre", recette = { genre = "coup", calibre = 155.0, duree = 3.0 } },
   { id = "sifflement-obus", titre = "Sifflement de l'obus en vol", priorite = 1, etat = "provisoire", recette = { genre = "synthese", modele = "sifflement", duree = 3.0 } },
   { id = "depart-roquette", titre = "Départ d'une roquette (AT4, 68 mm)", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "souffle", duree = 1.2 } },
   { id = "depart-missile", titre = "Départ d'un missile", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "souffle", duree = 2.0, vitesse = 0.8 } },
   { id = "depart-roquette-227", titre = "Départ d'une roquette de 227 mm (LRU)", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "souffle", duree = 3.0, vitesse = 0.6 } },
   # Explosions, proche et lointain.
-  { id = "explosion-grenade", titre = "Explosion de grenade", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 1.1, duree = 1.0 } },
-  { id = "explosion-grenade-lointaine", titre = "Explosion de grenade, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 1.1, duree = 1.0, lointain = true } },
-  { id = "explosion-obus", titre = "Explosion d'obus", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.8, duree = 1.6 } },
-  { id = "explosion-obus-lointaine", titre = "Explosion d'obus, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.8, duree = 1.6, lointain = true } },
-  { id = "explosion-roquette", titre = "Explosion de roquette", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.9, duree = 1.4 } },
-  { id = "explosion-roquette-lointaine", titre = "Explosion de roquette, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.9, duree = 1.4, lointain = true } },
-  { id = "explosion-bombe", titre = "Explosion de bombe", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.55, duree = 2.8 } },
-  { id = "explosion-bombe-lointaine", titre = "Explosion de bombe, lointaine", priorite = 1, etat = "provisoire", recette = { genre = "explosion", vitesse = 0.55, duree = 2.8, lointain = true } },
+  { id = "explosion-grenade", titre = "Explosion de grenade", priorite = 1, etat = "integre", recette = { genre = "explosion", charge = 0.2, duree = 1.3 } },
+  { id = "explosion-grenade-lointaine", titre = "Explosion de grenade, lointaine", priorite = 1, etat = "integre", recette = { genre = "explosion", charge = 0.2, duree = 1.3, lointain = true } },
+  { id = "explosion-obus", titre = "Explosion d'obus", priorite = 1, etat = "integre", recette = { genre = "explosion", charge = 8.0, duree = 2.4 } },
+  { id = "explosion-obus-lointaine", titre = "Explosion d'obus, lointaine", priorite = 1, etat = "integre", recette = { genre = "explosion", charge = 8.0, duree = 2.4, lointain = true } },
+  { id = "explosion-roquette", titre = "Explosion de roquette", priorite = 1, etat = "integre", recette = { genre = "explosion", charge = 3.0, duree = 2.0 } },
+  { id = "explosion-roquette-lointaine", titre = "Explosion de roquette, lointaine", priorite = 1, etat = "integre", recette = { genre = "explosion", charge = 3.0, duree = 2.0, lointain = true } },
+  { id = "explosion-bombe", titre = "Explosion de bombe", priorite = 1, etat = "integre", recette = { genre = "explosion", charge = 90.0, duree = 4.2 } },
+  { id = "explosion-bombe-lointaine", titre = "Explosion de bombe, lointaine", priorite = 1, etat = "integre", recette = { genre = "explosion", charge = 90.0, duree = 4.2, lointain = true } },
   { id = "explosion-nucleaire", titre = "Explosion nucléaire", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "nucleaire", duree = 8.0 } },
   { id = "effondrement", titre = "Effondrement d'un bâtiment", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "eboulement", duree = 5.0 } },
   # Zombies.
-  { id = "zombies-foule", titre = "Rumeur de foule de zombies (boucle)", priorite = 1, etat = "provisoire", recette = { genre = "foule", duree = 6.0 } },
+  { id = "zombies-foule", titre = "Rumeur de foule de zombies (boucle)", priorite = 1, etat = "integre", recette = { genre = "foule", duree = 14.0 } },
   { id = "zombies-course", titre = "Course de zombies (boucle)", priorite = 1, etat = "provisoire", recette = { genre = "synthese", modele = "pas", duree = 2.0 } },
   # Moteurs (boucles).
   { id = "moteur-chenille", titre = "Véhicule chenillé", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "chenilles", duree = 4.0 } },
-  { id = "moteur-camion", titre = "Camion", priorite = 2, etat = "provisoire", recette = { genre = "boucle", vitesse = 0.6, duree = 4.0 } },
+  { id = "moteur-camion", titre = "Camion", priorite = 2, etat = "integre", recette = { genre = "moteur", regime = 1250.0, roulement = 0.42, duree = 4.0 } },
   { id = "postcombustion", titre = "Réacteur en postcombustion", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "postcombustion", duree = 4.0 } },
   { id = "turbopropulseur", titre = "Turbopropulseur", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "turbopropulseur", duree = 4.0 } },
   { id = "moteur-navire", titre = "Navire", priorite = 2, etat = "provisoire", recette = { genre = "synthese", modele = "navire", duree = 4.0 } },
@@ -530,7 +518,7 @@ sons = [
   # Chantier, feu, ambiance, radio.
   { id = "chantier-pelle", titre = "Chantier : pelle", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "pelle", duree = 2.0 } },
   { id = "chantier-marteau", titre = "Chantier : marteau", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "marteau", duree = 2.0 } },
-  { id = "chantier-engin", titre = "Chantier : engin", priorite = 3, etat = "provisoire", recette = { genre = "boucle", vitesse = 0.45, duree = 4.0 } },
+  { id = "chantier-engin", titre = "Chantier : engin", priorite = 3, etat = "integre", recette = { genre = "moteur", regime = 1500.0, hydraulique = 0.30, duree = 4.0 } },
   { id = "chantier-scie", titre = "Chantier : scie", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "scie", duree = 3.0 } },
   { id = "incendie", titre = "Incendie (boucle)", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "incendie", duree = 6.0 } },
   { id = "lance-flammes", titre = "Lance-flammes", priorite = 3, etat = "provisoire", recette = { genre = "synthese", modele = "lance-flammes", duree = 3.0 } },

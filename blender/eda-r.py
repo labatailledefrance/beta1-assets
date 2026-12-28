@@ -1,5 +1,4 @@
-# EDA-R, engin de débarquement amphibie rapide (E-01) -> modeles/vehicules/eda-r.p24v,
-# format de militaires.py.
+# EDA-R, engin de débarquement amphibie rapide (E-01) -> modeles/vehicules/eda-r.p24v.
 #
 # Modélisé par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers. Cotes publiques :
 # 30 m de long, 12,8 m de large ; le reste est relevé sur un plan et des photographies

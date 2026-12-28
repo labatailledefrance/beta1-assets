@@ -1,7 +1,6 @@
 # Personnages animés -> fichiers .vat (animation de sommets), modélisés par le projet (E-01).
 # Corps, tenues, équipement et armes sont construits ici (corps.py, armes.py, tenues.py, soldats.py, gens.py,
-# zombies.py) ; les animations sont celles du squelette CC0 de Quaternius, dont les bras et les appuis sont
-# recalculés : l'homme armé tient son arme, le zombie tend les bras ; les gestes du travail, eux, sont du projet.
+# zombies.py), et leurs mouvements calculés (allures.py, gestes.py) : aucun fichier source.
 # Ordre des animations : humains, 0 attente, 1 course, 2 tir ou geste, 3 mort, 4 marche, puis à bord d'un véhicule
 # ouvert (une image, l'origine sur le siège) : 5 passager, 6 au volant, 7 au guidon, à califourchon ; 8 debout derrière une
 # arme de bord ; puis les gestes de gestes.py : 9 à la pelle, 10 travail à genoux, 11 tir un genou à terre, 12 sous voile,
@@ -12,7 +11,6 @@
 #   animations (u32 première image, u32 nb images, f32 images/s),
 #   couleurs f32x4 (linéaires) par sommet, indices u32,
 #   images : f32x3 position + f32 normale (octaèdre, 2 x 12 bits) par sommet.
-# Source : <racine>/quaternius-swat/swat.glb, rangée par `assets telecharger`.
 # blender -b --factory-startup -P blender/personnages.py -- <racine> <sortie> [nom…]
 import os
 import sys
@@ -66,7 +64,7 @@ ZOMBIES = [
 
 
 def main():
-    racine, sortie, *seuls = sys.argv[sys.argv.index('--') + 1:]
+    _racine, sortie, *seuls = sys.argv[sys.argv.index('--') + 1:]
     os.makedirs(sortie, exist_ok=True)
     # (nom, corps, mouvements, rangs de ceux dont les pieds touchent toujours le sol, rangs de ceux laissés à leur hauteur)
     faits = []
@@ -81,9 +79,8 @@ def main():
         if not seuls or nom in seuls:
             pres, loin, mouvements = zombies.foule(faire)
             faits += [(n, c, mouvements, (0, 1, 5, 6), ()) for n, c in ((nom, pres), (nom + '_loin', loin))]
-    squelette = corps.charger_squelette(os.path.join(racine, 'quaternius-swat', 'swat.glb'))
     for nom, c, mouvements, sol, assis in faits:
-        corps.ecrire(c, os.path.join(sortie, nom + '.vat'), *corps.images(squelette, mouvements), sol, assis)
+        corps.ecrire(c, os.path.join(sortie, nom + '.vat'), *corps.images(mouvements), sol, assis)
 
 
 main()

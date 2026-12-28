@@ -1,10 +1,11 @@
-# Gestes des personnages, animés par le projet (E-01) : importé par personnages.py. Aucune animation source : chaque
+# Gestes des personnages, animés par le projet (E-01) : importé par personnages.py. Chaque
 # image se calcule, les os depuis le repos, puis les bras et les jambes par cinématique inverse.
 #
 # Dans l'ordre que lit le client, après les postures à bord : bâtir à la pelle, travailler à genoux, tirer un genou à
 # terre, descendre sous voile, blessé étendu, tenir la lance à incendie, recharger un genou à terre, tirer couché, porter un
 # corps en marche, puis à l'arrêt, tirer à l'épaule, planter un piquet à la masse, passer la bande d'une mitrailleuse,
 # observer aux jumelles.
+import allures
 from tenues import *
 
 HANCHE = JOINT['cuisseg'][2]
@@ -172,7 +173,7 @@ def a_la_pelle(corps_):
         saisir(R, Q, 'd', o, d, (-0.55, -0.55, 0.10))
         ECARTS.append(saisir(R, Q, 'g', o + d * gauche, d, (-0.10, 0.70, -0.30)))
         arme(R, Q, t)
-    return Mouvement(None, 18, True, tenue, None, False, None, pose, 11.0)
+    return Mouvement(None, 18, True, tenue, None, pose, 11.0)
 
 
 def travail_a_genoux(corps_):
@@ -192,20 +193,20 @@ def travail_a_genoux(corps_):
             Rm = rot_main(c, np.array((0.80, -s * 0.25, -0.55)), np.array((0.30, -s * 0.90, 0.25)))
             plier(R, Q, c, p - Rm @ np.array((0, s * 0.09, 0)), Rm, np.array((-0.30, s * 0.80, -0.20)))
         arme(R, Q, t)
-    return Mouvement(None, 12, True, tenue, None, False, None, pose, 8.0)
+    return Mouvement(None, 12, True, tenue, None, pose, 8.0)
 
 
 def tir_a_genou(tir):
     """Le tir debout `tir`, un genou à terre."""
     def pose(R, t):
         R[RANG['bassin']] = rot('Z', -14)
-        tir.avant(R)
+        buste(-32, 9, (0, 6, 0) if tir.prises.get('hanche') else (12, 8, -3))(R)
         return np.array((0.0, 0.0, BAISSE))
 
     def tenue(R, Q, t):
         a_genou(R, Q)
         tir.tenue(R, Q, t)
-    return Mouvement(None, 12, True, tenue, None, False, None, pose, 12.0)
+    return Mouvement(None, 12, True, tenue, None, pose, 12.0)
 
 
 # Le rechargement, une fois : ce que l'arme a de basculé, la part de la main gauche hors de sa prise, et où elle va, du
@@ -246,7 +247,7 @@ def recharger(prises):
         saisir(R, Q, 'g', puits * (1 - poche_) + ventre * poche_, Ra[:, 2] * (1 - poche_) + R[i][:, 2] * poche_, (-0.10, 0.75, -0.55))
         a, b = (mathutils.Matrix(x.tolist()).to_quaternion() for x in (tourne, R[m]))
         plier(R, Q, 'g', prise * (1 - libre) + Q[m] * libre, np.array(a.slerp(b, libre).to_matrix()), np.array((-0.10, 0.60, -0.75)))
-    return Mouvement(None, 24, True, tenue, None, False, None, pose, 8.0)
+    return Mouvement(None, 24, True, tenue, None, pose, 8.0)
 
 
 def tir_couche(tir):
@@ -263,7 +264,7 @@ def tir_couche(tir):
             haut = unite(np.array((1.0, 0, 0)) - pointe * pointe[0])
             R[RANG['pied' + c]] = np.stack((pointe, np.cross(haut, pointe), haut), 1)
         return np.array((-0.18, 0.04, 0.17 - JOINT['bassin'][2]))
-    return Mouvement(None, 12, True, tir.tenue, None, False, None, pose, 12.0)
+    return Mouvement(None, 12, True, tir.tenue, None, pose, 12.0)
 
 
 def a_plat_ventre(source, n, ips, tenue, tete=(0, 10, 0)):
@@ -277,7 +278,7 @@ def a_plat_ventre(source, n, ips, tenue, tete=(0, 10, 0)):
         tenue(R, Q, t)
         # Le fusil à plat, à portée de la main droite.
         R[RANG['arme']], Q[RANG['arme']] = rot('Z', 6) @ rot('X', 88), np.array((0.30, -0.56, 0.035))
-    return Mouvement(None, n, True, poser, None, False, None, pose, ips)
+    return Mouvement(None, n, True, poser, None, pose, ips)
 
 
 def passer_la_bande(couche):
@@ -348,7 +349,7 @@ def a_la_masse(corps_):
         saisir(R, Q, 'd', o, d, (-0.30, -0.80, -0.30))
         ECARTS.append(saisir(R, Q, 'g', o + d * float(gauche), d, (-0.20, 0.85, -0.30)))
         arme(R, Q, t)
-    return Mouvement(None, 16, True, tenue, None, False, None, pose, 12.0)
+    return Mouvement(None, 16, True, tenue, None, pose, 12.0)
 
 
 def sous_voile():
@@ -368,7 +369,7 @@ def sous_voile():
         for c, s in (('g', 1), ('d', -1)):
             saisir(R, Q, c, np.array((0.03, s * 0.225, 1.94)), (0, 0, 1), (0.10, s * 0.95, 0.0))
         arme(R, Q, t)
-    return Mouvement(None, 8, True, tenue, None, False, None, pose, 3.0)
+    return Mouvement(None, 8, True, tenue, None, pose, 3.0)
 
 
 def etendu(corps_):
@@ -394,7 +395,7 @@ def etendu(corps_):
         Rm = rot_main('d', (0.90, -0.40, 0.0), (0.35, 0.90, 0.10))
         plier(R, Q, 'd', np.array((S[0] + 0.38, S[1] - 0.24, 0.055)), Rm, np.array((-0.20, -0.95, 0.0)))
         R[RANG['arme']], Q[RANG['arme']] = rot('Z', 12) @ rot('X', 88), np.array((0.02, -0.62, 0.035))
-    return Mouvement(None, 10, True, tenue, None, False, None, pose, 3.5)
+    return Mouvement(None, 10, True, tenue, None, pose, 3.5)
 
 
 def a_la_lance():
@@ -409,7 +410,7 @@ def a_la_lance():
         Ra = rot('Z', 1.2 * math.sin(u)) @ rot('Y', -9 + 1.0 * math.cos(2 * u))
         o = np.array((0.250, -0.115, 1.080)) + (0.006 * math.sin(3 * u), 0, 0.004 * math.cos(2 * u))
         placer(R, Q, dict(gauche=(0.215, 0, 0.048), dessous=True), Ra, o, 'travail')
-    return Mouvement(None, 8, True, tenue, None, False, None, pose, 8.0)
+    return Mouvement(None, 8, True, tenue, None, pose, 8.0)
 
 
 # Un corps dans sa housse, plié sur l'épaule droite : le milieu de la housse des pieds, devant, à la tête, derrière (x, y, z),
@@ -442,11 +443,11 @@ def depouille(c):
         c.ajouter(*bande(q, q - m[i], 0.032, 0.006), uni('2b2a22', 0.1), 'outil')
 
 
-def porter(source, n):
+def porter(allure, n):
     """Un corps sur l'épaule droite : le bras droit le tient devant, le gauche balance, le buste fait contrepoids."""
     def avant(R):
         for os_, k in (('ventre', 0.4), ('torse', 0.7), ('poitrine', 1.0), ('claviculeg', 1.0), ('claviculed', 1.0)):
-            R[RANG[os_]] = rot('X', -6 * k) @ rot('Y', 10 * k)
+            R[RANG[os_]] = rot('X', -6 * k) @ rot('Y', 5 * k) @ R[RANG[os_]]
         R[RANG['cou']] = rot('X', -12) @ rot('Y', 14)
         R[RANG['tete']] = rot('Z', 8) @ rot('X', -13) @ rot('Y', 6)
 
@@ -458,7 +459,7 @@ def porter(source, n):
         Q[RANG['outil']] = poser((0, 0, 0)) - (0, 0, 0.008 * abs(math.sin(2 * math.pi * t)))
         Rm = R[ip] @ rot_main('d', np.array((-0.25, 0.95, -0.10)), np.array((0.10, 0.10, 0.98)))
         plier(R, Q, 'd', poser((0.375, -0.215, 1.130)), Rm, np.array((0.15, -0.95, -0.25)))
-    return Mouvement(source, n, True, tenue, avant)
+    return Mouvement(allure, n, True, tenue, avant)
 
 
 def a_l_epaule(corps_):
@@ -478,7 +479,7 @@ def a_l_epaule(corps_):
         saisir(R, Q, 'd', o + Ra @ np.array((0.065, 0, -0.105)), Ra[:, 2], (-0.20, -0.75, -0.60))
         ECARTS.append(saisir(R, Q, 'g', o + Ra @ np.array((0.290, 0.010, -0.070)), Ra[:, 0], (0.10, 0.45, -0.88)))
         arme(R, Q, t)
-    return Mouvement(None, 8, True, tenue, None, False, None, pose, 4.0)
+    return Mouvement(None, 8, True, tenue, None, pose, 4.0)
 
 
 # Ceux qu'une formation met à côté d'une arme servie à deux : son second observe, ou passe la bande d'une mitrailleuse.
@@ -489,7 +490,7 @@ POURVOIENT = ('soldat',)
 def gestes(corps_, debout, role=''):
     """Les gestes d'un humain de ce `role`, à la suite de ses animations `debout` et de ses postures à bord ; un nombre pour
     ce qu'il ne fait pas : le rang de l'animation montrée à la place."""
-    arme, genoux = debout[2].source != 'Interact', len(debout) + len(POSTURES) + 1
+    arme, genoux = debout[2].prises is not None, len(debout) + len(POSTURES) + 1
     pompier = role == 'pompier'
     (lance if pompier else pelle)(corps_)
     if not pompier:
@@ -506,7 +507,7 @@ def gestes(corps_, debout, role=''):
     else:
         couche = genoux + 6 if arme else genoux
         faits += [recharger(debout[2].prises), tir_couche(debout[2])] if arme else [genoux, genoux]
-    faits += [porter('Walk', 20), porter('Idle_Neutral', 10)] if role == 'sanitaire' else [4, 0]
+    faits += [porter(allures.MARCHE, 20), porter(allures.DEBOUT, 10)] if role == 'sanitaire' else [4, 0]
     faits.append(a_l_epaule(corps_) if role == 'soldat-antichar' else genoux + 1 if arme else genoux)
     faits.append(genoux if pompier else a_la_masse(corps_))
     faits += [passer_la_bande(faits[7]) if role in POURVOIENT else couche, observer(faits[7]) if role in OBSERVENT else couche]

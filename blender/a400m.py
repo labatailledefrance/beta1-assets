@@ -1,4 +1,4 @@
-# A400M Atlas (E-01) -> modeles/vehicules/a400m.p24v, format de militaires.py.
+# A400M Atlas (E-01) -> modeles/vehicules/a400m.p24v.
 #
 # Modélisé par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers : des
 # surfaces calculées aux cotes publiques (EASA : 45,09 m de long, 42,36 m

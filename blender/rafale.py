@@ -1,4 +1,4 @@
-# Rafale C, B et M (E-01) -> modeles/vehicules/rafale-{c,b,m}.p24v, format de militaires.py.
+# Rafale C, B et M (E-01) -> modeles/vehicules/rafale-{c,b,m}.p24v.
 #
 # Modélisés par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers : des surfaces calculées aux cotes
 # publiques (15,27 m de long, 10,90 m d'envergure, 5,3 m de haut) ; les cotes de détail sont relevées sur des

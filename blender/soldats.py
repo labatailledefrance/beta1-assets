@@ -1,4 +1,5 @@
 # Soldats de l'armée de Terre (E-01) : importé par personnages.py. Un rôle = une tenue, un matériel, une arme.
+import allures
 from tenues import *
 
 TREILLIS = camouflage(BME, 0.14)
@@ -13,11 +14,11 @@ COURSE = ((0.220, -0.095, 1.105), (0.42, 0.62, 0.66))
 def mouvements(prises, repos=REPOS, course=COURSE, **tir):
     """Attente, course, tir, mort, marche : l'ordre que lit le client."""
     r = tenir(prises, *repos)
-    m = [Mouvement('Idle_Gun', 10, True, r, buste(-14, 5)),
-         Mouvement('Run', 16, True, tenir(prises, *course, balance=5.0)),
-         Mouvement('Idle_Gun_Shoot', 12, True, epauler(prises, **tir), buste(-32, 9, (12, 8, -3) if not tir.get('hanche') else (0, 6, 0))),
-         Mouvement('Death', 14, False, lacher(prises, r)),
-         Mouvement('Walk', 20, True, tenir(prises, *repos, balance=2.5))]
+    m = [Mouvement(allures.GARDE, 10, True, r),
+         Mouvement(allures.COURSE, 16, True, tenir(prises, *course, balance=5.0)),
+         Mouvement(allures.tirer(tir.get('secousses', 3), tir.get('hanche', False)), 12, True, epauler(prises, **tir)),
+         Mouvement(allures.MORT, 14, False, lacher(prises, r)),
+         Mouvement(allures.MARCHE, 20, True, tenir(prises, *repos, balance=2.5))]
     m[2].prises = prises
     return m
 

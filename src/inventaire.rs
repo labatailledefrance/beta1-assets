@@ -1,9 +1,9 @@
 //! Inventaire des assets : `inventaire.toml`, compilé dans le binaire.
 //!
 //! La liste complète de ce que le jeu affiche ou fait entendre, un asset par
-//! ligne, avec son état : intégré, en attendant (bouche-trou tiers), provisoire
-//! (fait par le projet en attendant le vrai), ou manquant (animations). Les
-//! provisoires des sons, des icônes et des effets sont faits depuis cette liste
+//! ligne, avec son état : intégré, en attendant (sous le niveau visé), provisoire
+//! (fait par le projet en attendant le vrai), ou manquant (animations). Les sons à
+//! recette et les provisoires des icônes et des effets sont faits depuis cette liste
 //! ([`crate::conversion::provisoires`]) ; les modèles et les personnages par les
 //! scripts Blender, que les tests confrontent à la liste.
 
@@ -20,7 +20,7 @@ pub const INVENTAIRE: &str = include_str!("../inventaire.toml");
 pub enum Etat {
     /// Le vrai asset.
     Integre,
-    /// Un asset tiers sous le niveau visé, en attendant le vrai.
+    /// Un asset sous le niveau visé, en attendant le vrai.
     EnAttendant,
     /// Fait par le projet et signalé comme tel, en attendant le vrai.
     Provisoire,
@@ -64,13 +64,23 @@ pub struct Simple {
     pub etat: Etat,
 }
 
-/// Recette d'un son provisoire (voir l'en-tête de `inventaire.toml`).
+/// Recette d'un son calculé (voir l'en-tête de `inventaire.toml`).
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct RecetteSon {
     pub genre: String,
+    /// Calibre d'une arme (mm), charge d'une explosion (kg de TNT), régime d'un moteur (tours par minute).
     #[serde(default)]
-    pub source: Option<String>,
+    pub calibre: f64,
+    #[serde(default)]
+    pub charge: f64,
+    #[serde(default)]
+    pub regime: f64,
+    /// Parts du roulement et de la pompe hydraulique dans le bruit d'un moteur.
+    #[serde(default)]
+    pub roulement: f64,
+    #[serde(default)]
+    pub hydraulique: f64,
     #[serde(default)]
     pub modele: Option<String>,
     #[serde(default = "un")]
@@ -161,8 +171,7 @@ pub const CATEGORIES_ICONES: [&str; 8] =
     ["ordres", "ressources", "lieux", "couches", "alertes", "chantiers", "interface", "curseurs"];
 
 /// Genres de sons et d'effets connus des générateurs.
-pub const GENRES_SONS: [&str; 6] = ["coup", "rafale", "explosion", "boucle", "foule", "synthese"];
-pub const SOURCES_SONS: [&str; 2] = ["fusil", "mosin"];
+pub const GENRES_SONS: [&str; 6] = ["coup", "rafale", "explosion", "moteur", "foule", "synthese"];
 pub const MODELES_SONS: [&str; 25] = [
     "bloop",
     "sifflement",
@@ -272,9 +281,9 @@ impl Inventaire {
         }
         for s in &self.sons {
             match (&s.recette, s.etat) {
-                (Some(r), Etat::Provisoire) => e.extend(erreurs_recette(&s.id, r)),
+                (Some(r), Etat::Provisoire | Etat::Integre) => e.extend(erreurs_recette(&s.id, r)),
                 (None, Etat::Provisoire) => e.push(format!("son {} : provisoire sans recette", s.id)),
-                (Some(_), _) => e.push(format!("son {} : recette d'un son qui n'est pas provisoire", s.id)),
+                (Some(_), _) => e.push(format!("son {} : recette d'un son qui n'est pas du projet", s.id)),
                 (None, _) => {}
             }
         }
@@ -323,10 +332,11 @@ fn erreurs_recette(id: &str, r: &RecetteSon) -> Vec<String> {
         e.push(format!("son {id} : genre {:?} inconnu", r.genre));
     }
     match r.genre.as_str() {
-        "coup" | "rafale" => match r.source.as_deref() {
-            Some(s) if SOURCES_SONS.contains(&s) => {}
-            s => e.push(format!("son {id} : source {s:?} inconnue")),
-        },
+        "coup" | "rafale" if !(4.0..=155.0).contains(&r.calibre) => {
+            e.push(format!("son {id} : calibre {} mm", r.calibre));
+        }
+        "explosion" if !(0.05..=1000.0).contains(&r.charge) => e.push(format!("son {id} : charge {} kg", r.charge)),
+        "moteur" if !(500.0..=4000.0).contains(&r.regime) => e.push(format!("son {id} : régime {} tr/min", r.regime)),
         "synthese" => match r.modele.as_deref() {
             Some(m) if MODELES_SONS.contains(&m) || MODELES_SONS_INTERFACE.contains(&m) => {}
             m => e.push(format!("son {id} : modèle {m:?} inconnu")),
@@ -374,8 +384,8 @@ mod tests {
     #[test]
     fn inventaire_valide() {
         let inv = inventaire();
-        let (i, a, p) = inv.comptes();
-        assert!(i > 0 && a > 0 && p > 0);
+        let (i, _, p) = inv.comptes();
+        assert!(i > 0 && p > 0);
     }
 
     #[test]
@@ -394,13 +404,10 @@ mod tests {
         assert!(Inventaire::lire(&mauvais).is_err());
     }
 
-    /// Les vrais modèles convertis par `militaires.py` (véhicules, aéronefs, navires,
-    /// constructions), et ceux que font les scripts sans source (`constructions.py`, `civils.py`…), sont
-    /// intégrés à l'inventaire.
+    /// Les modèles que font les scripts Blender sont intégrés à l'inventaire.
     #[test]
-    fn modeles_integres_convertis() {
+    fn modeles_faits_integres() {
         let inv = inventaire();
-        let script = include_str!("../blender/militaires.py");
         let projet = [
             include_str!("../blender/armement.py"),
             include_str!("../blender/avions.py"),
@@ -416,14 +423,7 @@ mod tests {
         let civils = include_str!("../blender/civils.py");
         let projet = projet.into_iter().flat_map(|s| tuples(s, "MODELES"));
         let projet = projet.chain(tuples(civils, "VEHICULES")).chain(tuples(civils, "EPAVES"));
-        for (id, _) in tuples(script, "MODELES").into_iter().chain(tuples(script, "CONSTRUCTIONS")).chain(projet) {
-            let nom = id.split_once('-').map_or(id.as_str(), |(auteur, reste)| {
-                if ["rran81", "lafayette50", "matte0", "javierfernandez"].contains(&auteur) {
-                    reste
-                } else {
-                    id.as_str()
-                }
-            });
+        for (nom, _) in projet {
             let m =
                 inv.modeles.iter().find(|m| m.id == nom).unwrap_or_else(|| panic!("{nom} : absent de l'inventaire"));
             assert_eq!(m.etat, Etat::Integre, "{nom}");
