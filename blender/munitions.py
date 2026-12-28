@@ -1,4 +1,4 @@
-# Munitions en vol (E-01) -> modeles/vehicules/<nom>.p24v, format de militaires.py : un fichier par
+# Munitions en vol (E-01) -> modeles/vehicules/<nom>.p24v : un fichier par
 # munition, nommée comme sa ressource.
 #
 # Modélisées par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers, aux dimensions publiques ;

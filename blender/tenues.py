@@ -416,7 +416,7 @@ def lacher(prises, tenue):
         bras = {n: R[RANG[n]].copy() for n in ('brasg', 'avantbrasg', 'maing', 'brasd', 'avantbrasd', 'maind')}
         tenue(R, Q, 0.0)
         k = float(marche(t, 0.05, 0.45))
-        for n in bras:                       # des mains sur l'arme aux bras de l'animation
+        for n in bras:                       # des mains sur l'arme aux bras qui tombent
             a, b = (mathutils.Matrix(m.tolist()).to_quaternion() for m in (R[RANG[n]], bras[n]))
             R[RANG[n]] = np.array(a.slerp(b, k).to_matrix())
         for s in 'gd':
@@ -480,15 +480,16 @@ POSTURES = {
 def a_bord(nom, tenue=None):
     """Personnage à bord, selon une des [`POSTURES`] ; `tenue` : celle de sa marche, qui place ce qu'il porte."""
     bassin, penche, cuisse, ecart, tibia, main_, doigts, pouce, coude = POSTURES[nom]
-    hanches = (0.0, 0.0, 0.0 if nom == 'servant' else -ASSISE)
+    hanches = np.array((0.0, 0.0, 0.0 if nom == 'servant' else -ASSISE))
 
-    def avant(R):
+    def pose(R, t):
         buste(0, penche, (0, 0, 0))(R)
         R[RANG['bassin']] = rot('Y', bassin)
         for c, s in (('g', 1), ('d', -1)):
             R[RANG['cuisse' + c]] = rot('Z', s * ecart) @ rot('Y', cuisse)
             R[RANG['tibia' + c]] = rot('Z', s * ecart * 0.5) @ rot('Y', tibia)
             R[RANG['pied' + c]] = rot('Z', s * ecart * 0.5)
+        return hanches
 
     def tenir_(R, Q, t):
         if tenue:
@@ -503,7 +504,7 @@ def a_bord(nom, tenue=None):
             m = np.array((1, s, 1))
             Rm = rot_main(c, np.array(doigts, float) * m, np.array(pouce, float) * m)
             plier(R, Q, c, np.array(main_) * m - Rm @ (PRISE * m), Rm, np.array(coude) * m)
-    return Mouvement('Idle_Gun', 1, True, tenir_, avant, False, hanches)
+    return Mouvement(None, 1, True, tenir_, None, pose, 6.0)
 
 
 def ensemble(*fs):

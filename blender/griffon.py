@@ -221,8 +221,8 @@ def poupe():
     immatriculation(plus(r, 0.0, -0.06, 0.02), 0.045, 0.22)
 
 
-def chassis():
-    coque(SECTIONS, [(x, ZR, 0.735) for x in (AV, *AR)], n=6, sortes=('caisse', 'toit'), bouts=('caisse', 'caisse'), fond=0.62)
+def chassis(epaule=-2):
+    coque(SECTIONS, [(x, ZR, 0.735) for x in (AV, *AR)], n=6, epaule=epaule, sortes=('caisse', 'toit'), bouts=('caisse', 'caisse'), fond=0.62)
     loft([(0.52, rectangle(-3.5, 3.2, -0.34, 0.34)), (0.80, rectangle(-3.6, 3.4, -0.70, 0.70)), (1.02, rectangle(-3.6, 3.4, -0.70, 0.70))], 'passage', None, 'passage', pas=(1, 1))
     for x in (AV, *AR):
         train(x, YR, R, L, RJ, rm=0.12, moyeu=0.08)
@@ -248,6 +248,8 @@ def toit(trappes, mat=True):
             barre(o + (0, 0, 0.44), o + (0.20 * c, 0.20 * s, 0.42), 0.013, 'plastique', 5)
             boule(o + (0.20 * c, 0.20 * s, 0.46), 0.040, 'plastique', 8, (0, 0))
     pave(repere((0.30, -0.92, TOIT - 0.02)), -0.15, 0.15, -0.12, 0.12, 0, 0.24, 'coffre-vert', 'coffre-vert', plan='brouilleur')
+    plaque(face((0.30, -1.041, TOIT + 0.10), (1, 0, 0), (0, 0, 1)), cadre(-0.12, 0.12, -0.085, 0.085, 0.015), 0.010, 'coffre-vert', plan='face-brouilleur', c=0.004)
+    plaque(face((0.30, -0.92, TOIT + 0.219), (1, 0, 0), (0, 1, 0)), cadre(-0.12, 0.12, -0.09, 0.09, 0.015), 0.010, 'coffre-vert', plan='capot-brouilleur', c=0.004)
     antenne((0.34, 0.98, TOIT - 0.02), 2.2)
     antenne((-3.40, -0.98, TOIT - 0.02), 2.4)
     antenne((-3.40, 0.98, TOIT - 0.02), 1.6)

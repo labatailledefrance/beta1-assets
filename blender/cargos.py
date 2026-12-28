@@ -7,19 +7,34 @@
 import math
 import numpy as np
 
+from ancres import ancre
 from coques import *
 
+# `ancre` : l'écubier (recul depuis l'étrave, hauteur au-dessus du livet) et la hauteur de l'ancre.
 VERSIONS = {
     'vraquier': dict(
         L=190.0, B=32.2, T=11.0, F=6.8, G=2.9, coque_=(128, 36, 38), pont=(84, 98, 90), nom='PENMARCH', marque=(236, 232, 222),
-        bande=(36, 72, 128), logis=(-81.0, -67.0, 10.6), etages=5),
+        bande=(36, 72, 128), logis=(-81.0, -67.0, 10.6), etages=5, ancre=(8.0, .3, 3.0)),
     'petrolier': dict(
         L=250.0, B=44.0, T=15.0, F=7.4, G=3.0, coque_=(44, 47, 52), pont=(118, 50, 40), nom='CHASSIRON', marque=(226, 228, 224),
-        bande=(176, 40, 36), logis=(-108.0, -91.0, 14.5), etages=5),
+        bande=(176, 40, 36), logis=(-108.0, -91.0, 14.5), etages=5, ancre=(10.5, .3, 3.5)),
 }
 PORT = 'MARSEILLE'
 ETAGE = 2.8
 CREME = np.array((206, 190, 150)) / 255
+
+
+def treuil(x, y, z, k, s):
+    """Treuil d'amarrage posé en z, à l'échelle `k` : deux tambours, dont un garni de son aussière, poupée du côté `s`."""
+    def tour(profil, sorte, n=20, pas=(1, 3)):
+        t = np.linspace(0, 2 * math.pi, n + 1)
+        peau([np.stack([x + k * r * np.cos(t), 0 * t + y + s * k * a, z + k * (1.3 + r * np.sin(t))], 1) for a, r in profil],
+             plan_neuf('treuil'), sorte, pas, densite=.8)
+    bloc(x - 1.0 * k, x + 1.0 * k, y - 1.95 * k, y + 1.95 * k, z, z + .5 * k, 'apparaux', densite=.6)
+    tour([(-1.88, .002), (-1.88, .95), (-1.72, .95), (-1.72, .5), (-.08, .5), (-.08, .95), (.08, .95), (.08, .5), (1.72, .5), (1.72, .95),
+          (1.88, .95), (1.88, .002)], 'apparaux')
+    tour([(.09, .5), (.09, .76), (1.71, .76), (1.71, .5)], 'aussiere')
+    tour([(1.88, .2), (1.98, .22), (2.04, .42), (2.1, .42), (2.22, .28), (2.42, .28), (2.54, .42), (2.6, .42), (2.62, .002)], 'apparaux', 14, (0, 0))
 
 
 class Cargo:
@@ -47,16 +62,19 @@ class Cargo:
         X += [h - a * k for a in (17, 14, 11, 8.5, 6.5, 4.8, 3.4, 2.2, 1.3, .6, .2)] + [h]
         self.c = Coque(etrave, arriere, [(livet_y, livet_z), (flot, 0.0), (bouchain, -T * .6), (quille, -T)], X,
                        [(3, 1.7), (0, 1), (0, 1)])
+        self.c.P[-1, :, 1] = 0          # étrave fermée : les deux flancs s'y rejoignent
 
     def coque(self):
         c, h, F = self.c, self.h, self.F
-        c.flancs([(0, 1)])
+        c.flancs([(0, 1)], (1, 1))      # le ressaut du gaillard se voit de loin
         c.carene(1, densite=.12)
         c.tableau(0, 2)
         c.pont(-h, self.gaillard, 'pont', plat=F, densite=.8)
-        c.pont(self.gaillard, h, 'gaillard', dz=1.05, retrait=.15, densite=.8)
-        c.pavois(self.gaillard + .1, h, 1.05, .15, 'interieur')
-        c.pavois(self.gaillard - 5.4, self.gaillard + .1, self.G * .5, .15, 'interieur')
+        i = len(NAPPES)
+        c.pont(self.gaillard, h, 'gaillard', dz=1.05, retrait=.15, densite=.8, pas=(1, 1))
+        c.pavois(self.gaillard + .1, h, 1.05, .15, 'interieur', pas=(1, 1))
+        c.pavois(self.gaillard - 5.4, self.gaillard + .1, self.G * .5, .15, 'interieur', pas=(1, 1))
+        self.rentrer(NAPPES[i:])
         z = float(c.livet(self.gaillard)[1])
         y = c.demi(self.gaillard, F)
         quad((self.gaillard, -y, F), (self.gaillard, y, F), (self.gaillard, y, z - 1.05), (self.gaillard, -y, z - 1.05),
@@ -66,21 +84,29 @@ class Cargo:
             L = [(x, s * (float(c.livet(x)[0]) - .15), F) for x in
                  [p for p in c.P[:, 0, 0] if p < self.gaillard - 6] + [self.gaillard - 5.6]]
             garde(L[1:], ecart=3.0, r=.045)
-            x = h - 9.5 * self.L / 190
-            z = F - .3
-            y = c.demi(x, z)
-            poutre((x - .5, s * (y + .1), z - 1.4), (x + .1, s * (y + .5), z + .7), .5, .5, 'ancre', densite=.4)
-            poutre((x - 1.7, s * (y - .35), z - 1.3), (x + .7, s * (y - .75), z - 1.5), .55, .7, 'ancre', densite=.4)
+            recul, haut, taille = self.ancre
+            ancre(c.demi, h - recul, F + haut, taille, s, 'ancre', 'interieur')
         garde([(-h + .15, -.76 * self.b, F), (-h + .15, .76 * self.b, F)], ecart=3.0, r=.045)
         k = self.L / 190
         A = [anneau(0, 0, r, r, z * self.T - r * 1.25, z * self.T + r * 1.25, 2.0, 12) for r, z in
-             ((0, -.48), (1.6, -.49), (2.7, -.52), (3.2, -.55), (2.8, -.6))]
+             ((r * self.T / 11, z) for r, z in ((0, -.48), (1.6, -.49), (2.7, -.52), (3.2, -.55), (2.8, -.6)))]
         for a, x in zip(A, (.8, 1.6, 5, 12, 24)):
             a[:, 0] = h - x * k
         peau(A, 'bulbe', 'carene', (1, 2), densite=.12)
         bloc(-h + 2.5 * k, -h + 7.5 * k, -.4, .4, -self.T + .6, -1.6, 'carene', dessous='carene', densite=.12,
              pas=(0, 0))
         barre((-h + 10 * k, 0, -self.T * .62), (-h + 20 * k, 0, -self.T * .62), 1.0, 'carene', 10)
+
+    def rentrer(self, nappes):
+        """Ramène sous le livet, dans l'étrave très évasée, ce que `Coque.demi` y laisse dépasser : pont du gaillard, pavois."""
+        for n in nappes:
+            for i in np.ndindex(n.P.shape[:2]):
+                x, y, z = n.P[i]
+                if z < float(self.c.livet(x)[1]) - .5:
+                    X, Y = np.array([[np.interp(z, l[::-1, 2], l[::-1, k]) for k in (0, 1)] for l in self.c.P]).T
+                    x = min(x, X[-1] - .1)
+                    b = max(np.interp(x, X, Y) - .1, .004)
+                    n.P[i] = x, np.clip(y, -b, b), z
 
     # -----------------------------------------------------------------------
     # Château, à l'arrière.
@@ -136,8 +162,8 @@ class Cargo:
         # Canot de chute libre sur sa rampe, grue à vivres.
         for s in (-1, 1):
             poutre((-self.h + 1.2, s * .95, F + 3.2), (x0 - 8.4, s * .95, F + 8.6), .22, .4, 'blanc')
-            barre((-self.h + 1.6, s * 1.2, F), (-self.h + 1.6, s * .95, F + 3.4), .16, 'blanc', 6)
-            barre((x0 - 8.4, s * 1.2, F), (x0 - 8.4, s * .95, F + 8.6), .18, 'blanc', 6)
+            barre((-self.h + 1.6, s * 1.2, F), (-self.h + 1.6, s * .95, F + 3.4), .16, 'blanc', 6, pas=(1, 2))
+            barre((x0 - 8.4, s * 1.2, F), (x0 - 8.4, s * .95, F + 8.6), .18, 'blanc', 6, pas=(1, 2))
         t = np.array([(-self.h + x0 - 7.2) / 2, 0, F + 7.35])
         canot(t, 7.6, 2.5, 2.5, 'canot', 30.0, -1)
         barre((x0 - 3.5, -y + .5, z[1]), (x0 - 3.5, -y + .5, z[1] + 5.4), .3, 'blanc', 10)
@@ -179,21 +205,16 @@ class Cargo:
         c, h = self.c, self.h
         g = self.gaillard
         z = self.haut - 1.0
-        for s in (-1, 1):                               # guindeaux, bittes, manches à air
+        for s in (-1, 1):                               # treuils, bittes, manches à air
             x, y = g + 6.5, s * 3.4
-            bloc(x - 1.0, x + 1.0, y - 1.7, y + 1.7, z, z + .5, 'apparaux', densite=.5, pas=(0, 0))
-            barre((x, y - 1.8, z + 1.3), (x, y + 1.8, z + 1.3), .55, 'apparaux', 14, pas=(1, 3))
-            for k in (-1.8, 0, 1.8):
-                barre((x, y + k - .08, z + 1.3), (x, y + k + .08, z + 1.3), .95, 'apparaux', 14, pas=(0, 0))
+            treuil(x, y, z, 1.0, s)
+            treuil(-h + 4.6, s * self.b * .45, self.F, .8, s)
             barre((x + 1.6, y * .8, z + .35), (h - 9.0, y * .7, z + .3), .16, 'ancre', 6)
             for x in (g + 2.0, g + 9.5, g + 12.5):
                 bittes(x, s * (c.demi(x, z) - 1.4), z, .9, .22, .75)
             champignon(g + 2.2, s * 3.2, z, .45, 1.4)
             for x in (-h + 3.0, -h + 7.0):
                 bittes(x, s * (float(c.livet(x)[0]) - 1.6), self.F, .9, .22, .75)
-            x = -h + 4.6
-            barre((x, s * (self.b * .45) - 1.5, self.F + 1.0), (x, s * (self.b * .45) + 1.5, self.F + 1.0), .7, 'apparaux', 14,
-                  pas=(1, 3))
         x = g + 3.4
         volume([contour(x - .7, x + .7, .7, z), contour(x - .35, x + .35, .35, z + 11.0)], 'mat', 'blanc')
         barre((x, 0, z + 11.0), (x, 0, z + 13.0), .09, 'blanc', 6)
@@ -353,9 +374,8 @@ class Cargo:
             rouiller(t, np.clip(n - 1.05, 0, 1) * 1.5)                  # éraflures des accostages
             k = np.clip(bruit(np.stack([x * .5, z * 3.0, 0 * x], 1), 57) - .55, 0, 1) * np.exp(-((z - 3.6) / 1.6) ** 2)
             t.eclat(-.5 * k)
-            d = np.hypot(x - h + 9.5 * self.L / 190, z - F + .1) - .95
-            t.pose(d, couleur * .55)
-            rouiller(t, .8 * np.exp(-((x - h + 10 * self.L / 190) / .9) ** 2) * np.clip((F - 1 - z) * 2, 0, 1)
+            recul, haut, taille = self.ancre                            # coulure de l'ancre
+            rouiller(t, .8 * np.exp(-((x - h + recul) / (.32 * taille)) ** 2) * np.clip((F + haut - .8 * taille - z) * 2, 0, 1)
                      * np.clip(.35 + bruit(np.stack([x * 3, z * .4, 0 * x], 1), 58), 0, 1))
         g = 1001 if self.genre == 'vraquier' else 1101
         rouge = CARENE * 1.25
@@ -386,7 +406,8 @@ class Cargo:
                                               F + e * n + 2.1, 2.4)], base=BLANC),
             'cheminee': self.peindre_cheminee(g + 67), 'suie': gris(NOIR * 1.2, g + 69, 2.0),
             'canot': peindre_canot(np.array((206, 86, 34)) / 255), 'mat': gris(CREME if self.genre == 'vraquier' else BLANC, g + 71),
-            'apparaux': gris(np.array((58, 84, 70)) / 255, g + 73, 2.4), 'tube': gris(pont * 1.18 + .02, g + 75, 2.2),
+            'apparaux': gris(np.array((58, 84, 70)) / 255, g + 73, 2.4), 'aussiere': peindre_aussiere,
+            'tube': gris(pont * 1.18 + .02, g + 75, 2.2),
             'grille': gris(np.array((92, 96, 94)) / 255, g + 77, 2.0), 'coffre': gris(BLANC * .9, g + 79, 2.0),
             'grue': gris(CREME, g + 81, 1.6), 'grue-corps': murs(g + 83, [('grille', p, .7, 2.1, F + 10.6, F + 12.0) for p in (0, 2)],
                                                                  CREME, rouille=1.4),
@@ -484,6 +505,14 @@ def peindre_panneau(couleur, graine):
         rouiller(t, np.clip(bruit(q * .8, graine + 2) - .5, 0, 1))
         return t.c
     return f
+
+
+def peindre_aussiere(q, flou):
+    """Cordage lové sur son tambour, tour contre tour."""
+    t = Toile(len(q), NOIR, flou)
+    tours = np.abs((q[:, 1] / .13) % 1 - .5) * 2
+    t.c[:] = (np.array((176, 160, 122), np.float32) / 255) * (1.0 - .5 * tours ** 3 + .12 * bruit(q * 5.0, 1231))[:, None]
+    return t.c
 
 
 def peindre_chevrons(q, flou):

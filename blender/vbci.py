@@ -1,5 +1,6 @@
 # VBCI VPC, poste de commandement 8 × 8 (E-01) : importé par terrestres.py. Cotes publiques : 7,60 m de long, 2,98 m
 # de large, environ 2,25 m à la caisse ; le reste approché (à vérifier).
+import griffon
 import serval
 from camions import des_deux
 from griffon import plus, vers
@@ -138,6 +139,8 @@ def poupe():
 def chassis():
     coque(SECTIONS, [(x, ZR, 0.735) for x in AX], n=6, sortes=('caisse', 'toit'), bouts=('caisse', 'caisse'), fond=0.70)
     loft([(0.48, rectangle(-3.2, 2.9, -0.42, 0.42)), (0.66, rectangle(-3.4, 3.0, -0.90, 0.90)), (0.96, rectangle(-3.4, 3.1, -0.90, 0.90))], 'passage', None, 'passage', pas=(1, 1))
+    P = np.array([[(3.80, y, 1.36) for y in (-1.00, 1.00)], [(3.14, y, 0.82) for y in (-1.06, 1.06)], [(3.04, y, 0.62) for y in (-0.90, 0.90)]])
+    nappe(P, [[(y, z) for y in (-1.0, 1.0)] for z in (0.0, 0.85, 1.08)], 'dessous-proue', 'caisse', (1, 0, -1), (1, 1))      # l'étrave se referme dessous
     for x in AX:
         train(x, YR, R, L, RJ, rm=0.12, moyeu=0.08)
         for s in (1, -1):
@@ -184,12 +187,17 @@ def peindre_toile(q, flou):
     return t.c
 
 
-def vbci_vpc():
-    chassis(); toit()
-    P = serval.peintres(2900, '6194 0127')
+def peintres(graine, numero):
+    P = serval.peintres(graine, numero)
     c = peindre_caisse(CAMO, 2911, details, boue=(0.4, 1.4))
     v = lambda k, i, f=2.0: gris(VERT_CE * k, 2912 + i, f)
     P.update({'caisse': c, 'toit': c, 'pneu': peindre_pneu(R, RJ, 2951), 'jante': peindre_jante(VERT_CE * 0.95, RJ, 2952, boulons=12, rb=0.175, rm=0.12), 'anse': v(0.62, 0),
               'charniere': v(0.78, 1), 'grille': v(0.55, 2, 3.0), 'tube-galix': v(0.5, 3), 'optique': peindre_optique(0.058), 'optique2': peindre_optique(0.036),
-              'echappement': gris(ROUILLE * 0.75 + VERT_CE * 0.15, 2920, 3.0), 'toile': peindre_toile, 'dome': gris(np.array((150, 150, 124)) / 255, 2923, 1.6)})
-    return P, tourelleau((0.92, 0.0, TOIT))
+              'echappement': gris(ROUILLE * 0.75 + VERT_CE * 0.15, 2920, 3.0), 'toile': peindre_toile, 'sac-toile': griffon.peindre_sac,
+              'dome': gris(np.array((150, 150, 124)) / 255, 2923, 1.6)})
+    return P
+
+
+def vbci_vpc():
+    chassis(); toit()
+    return peintres(2900, '6194 0127'), tourelleau((0.92, 0.0, TOIT))

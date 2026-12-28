@@ -1,8 +1,6 @@
-//! Sons provisoires (`sons/<id>.wav`) : chaque son provisoire de l'inventaire,
-//! fait par sa recette. Les coups de feu et les explosions sont tirés des
-//! enregistrements CC0 déjà au manifeste (changés de vitesse, coupés, mêlés) ;
-//! le reste est synthétisé par le projet (CC-BY-SA-4.0). Assez justes pour jouer,
-//! assez simples pour qu'on ne les prenne pas pour les vrais.
+//! Sons des armes, des munitions, des engins et des lieux (`sons/<id>.wav`) : chaque son de l'inventaire qui a une
+//! recette, fait par elle. Tous sont calculés par le projet (CC-BY-SA-4.0) : les détonations, les moteurs et les voix
+//! par les outils de [`crate::conversion::sons`], le reste ici.
 //!
 //! Déterministes : bruit du Mersenne Twister, graine tirée de l'identifiant ;
 //! l'essai de conversion compare leurs empreintes.
@@ -12,59 +10,9 @@ use std::fs;
 use std::path::Path;
 
 use crate::conversion::mt::Mt;
-use crate::conversion::sons::{R, coupe, coups, depuis, encoder, lire, vitesse};
-use crate::inventaire::{Etat, Inventaire, RecetteSon};
-
-/// Enregistrements lus : coups de fusil et de Mosin et leurs débuts, explosions,
-/// moteur, cris de zombies.
-struct Sources {
-    fusil: Vec<f64>,
-    debuts_fusil: Vec<usize>,
-    mosin: Vec<f64>,
-    debuts_mosin: Vec<usize>,
-    explosion: Vec<f64>,
-    lointaine: Vec<f64>,
-    moteur: Vec<f64>,
-    zombies: Vec<Vec<f64>>,
-}
-
-impl Sources {
-    fn lire(racine: &Path) -> Result<Self, String> {
-        let src = |id: &str, nom: &str| racine.join(id).join(nom);
-        let fusil = lire(&src("oga-gunshot-sounds", "sks.wav"))?;
-        let mosin = lire(&src("oga-gunshot-sounds", "mosin.wav"))?;
-        let (debuts_fusil, debuts_mosin) = (coups(&fusil, 0.8), coups(&mosin, 1.2));
-        if debuts_fusil.is_empty() || debuts_mosin.is_empty() {
-            return Err("aucun coup de feu détecté".to_owned());
-        }
-        let mut zombies = Vec::new();
-        for k in [1, 5, 8, 10, 12, 15, 16, 17, 18, 21] {
-            zombies.push(lire(&src("oga-zombies-sound-pack", &format!("zombie-{k}.wav")))?);
-        }
-        Ok(Sources {
-            fusil,
-            debuts_fusil,
-            mosin,
-            debuts_mosin,
-            explosion: lire(&src("oga-explosion", "explosion.wav"))?,
-            lointaine: lire(&src("oga-muffled-distant-explosion", "lointaine.wav"))?,
-            moteur: lire(&src("oga-racing-car-engine", "loop_0.wav"))?,
-            zombies,
-        })
-    }
-
-    /// Le `k`-ième coup de la source.
-    fn coup(&self, source: &str, k: usize) -> &[f64] {
-        let (v, d) =
-            if source == "mosin" { (&self.mosin, &self.debuts_mosin) } else { (&self.fusil, &self.debuts_fusil) };
-        depuis(v, d[k % d.len()])
-    }
-}
-
-/// Graine d'un son : FNV-1a de son identifiant.
-fn graine(id: &str) -> u32 {
-    id.bytes().fold(0x811c_9dc5u32, |h, o| (h ^ u32::from(o)).wrapping_mul(0x0100_0193))
-}
+use crate::conversion::sons::moteur::{Diesel, diesel};
+use crate::conversion::sons::{R, detonations, encoder, graine, voix};
+use crate::inventaire::{Inventaire, RecetteSon};
 
 fn n(t: f64) -> usize {
     (t * f64::from(R)) as usize
@@ -94,17 +42,6 @@ fn meler(v: &mut Vec<f64>, w: &[f64], i: usize, gain: f64) {
     for (k, x) in w.iter().enumerate() {
         v[i + k] += gain * x;
     }
-}
-
-/// Entendu de loin : aigus coupés, attaque adoucie, écho du relief.
-fn lointain(v: &[f64]) -> Vec<f64> {
-    let sourd = passe_bas(&passe_bas(v, 0.07), 0.12);
-    let mut o = sourd.clone();
-    o.resize(sourd.len() + n(0.6), 0.0);
-    for (retard, gain) in [(0.13, 0.35), (0.29, 0.2), (0.47, 0.1)] {
-        meler(&mut o, &sourd, n(retard), gain);
-    }
-    o
 }
 
 /// Bouclé : la fin se fond dans le début sur `f` s (comme le réacteur).
@@ -516,69 +453,41 @@ fn musique(duree: f64) -> Vec<f64> {
 }
 
 /// Le son d'une recette, avant normalisation.
-fn faire(r: &RecetteSon, s: &Sources, rng: &mut Mt) -> Vec<f64> {
-    let source = r.source.as_deref().unwrap_or("fusil");
-    let mut v = match r.genre.as_str() {
-        "coup" => {
-            let c = coupe(&vitesse(s.coup(source, 0), r.vitesse), r.duree);
-            if r.etouffe { passe_bas(&passe_bas(&c, 0.12), 0.2) } else { c }
+fn faire(r: &RecetteSon, rng: &mut Mt) -> Vec<f64> {
+    // De loin, l'air garde d'autant moins d'aigus que le coup est petit ; le relief roule d'autant plus qu'il est gros.
+    match r.genre.as_str() {
+        "coup" if r.lointain => {
+            let v = detonations::coup(r.calibre, r.etouffe, r.duree, rng);
+            detonations::de_loin(&v, 900.0, 1.1 + 0.012 * r.calibre, rng)
         }
-        "rafale" => {
-            let mut v = Vec::new();
-            for k in 0..r.coups as usize {
-                let c = coupe(&vitesse(s.coup(source, k), r.vitesse), (r.cadence * 3.0).max(0.25));
-                let gigue = n(rng.uniform(0.0, 0.006));
-                meler(&mut v, &c, n(r.cadence * k as f64) + gigue, 1.0);
-            }
-            v
+        "coup" => detonations::coup(r.calibre, r.etouffe, r.duree, rng),
+        "rafale" if r.lointain => {
+            let v = detonations::rafale(r.calibre, r.coups as usize, r.cadence, rng);
+            detonations::de_loin(&v, 950.0, 1.0, rng)
         }
-        "explosion" => {
-            let mut v = coupe(&vitesse(&s.explosion, r.vitesse), r.duree);
-            if r.lointain {
-                let lo = coupe(&vitesse(&s.lointaine, r.vitesse.max(0.5)), r.duree + 1.0);
-                meler(&mut v, &lo, 0, 0.9);
-            }
-            v
+        "rafale" => detonations::rafale(r.calibre, r.coups as usize, r.cadence, rng),
+        "explosion" if r.lointain => {
+            let v = detonations::explosion(r.charge, r.duree, rng);
+            detonations::de_loin(&v, 420.0, 1.4 + 0.9 * r.charge.powf(0.2), rng)
         }
-        "boucle" => {
-            let m = vitesse(&s.moteur, r.vitesse);
-            let mut v = Vec::new();
-            while v.len() < n(r.duree) + n(0.5) {
-                v.extend_from_slice(&m);
-            }
-            v.truncate(n(r.duree) + n(0.5));
-            boucler(&v, 0.5)
+        "explosion" => detonations::explosion(r.charge, r.duree, rng),
+        "moteur" => {
+            let m = Diesel { regime: r.regime, cylindres: 6, roulement: r.roulement, hydraulique: r.hydraulique };
+            diesel(&m, r.duree, rng)
         }
-        "foule" => {
-            let len = n(r.duree) + n(1.0);
-            let mut v = vec![0.0; len];
-            for t0 in instants(rng, r.duree, 0.35, 0.7) {
-                let k = (rng.random() * s.zombies.len() as f64) as usize % s.zombies.len();
-                let cri = vitesse(&s.zombies[k], rng.uniform(0.8, 1.15));
-                meler(&mut v, &cri, n(t0), rng.uniform(0.2, 0.6));
-            }
-            v.truncate(len);
-            boucler(&passe_bas(&v, 0.3), 1.0)
-        }
+        "foule" => voix::foule(r.duree, rng),
         _ => synthese(r.modele.as_deref().unwrap_or_default(), r.duree, r.vitesse, rng),
-    };
-    if r.lointain && r.genre != "explosion" {
-        v = lointain(&v);
-    } else if r.lointain {
-        v = passe_bas(&v, 0.1);
     }
-    v
 }
 
-/// Écrit les sons provisoires de l'inventaire dans `sortie` ; rend leurs noms.
-pub fn produire(racine: &Path, sortie: &Path, inv: &Inventaire) -> Result<Vec<String>, String> {
+/// Écrit les sons de l'inventaire qui ont une recette dans `sortie` ; rend leurs noms.
+pub fn produire(sortie: &Path, inv: &Inventaire) -> Result<Vec<String>, String> {
     fs::create_dir_all(sortie).map_err(|e| format!("{}: {e}", sortie.display()))?;
-    let s = Sources::lire(racine)?;
     let mut produits = Vec::new();
-    for son in inv.sons.iter().filter(|x| x.etat == Etat::Provisoire) {
+    for son in &inv.sons {
         let Some(r) = &son.recette else { continue };
         let mut rng = Mt::python(graine(&son.id));
-        let v = faire(r, &s, &mut rng);
+        let v = faire(r, &mut rng);
         if v.is_empty() {
             return Err(format!("son {} : vide", son.id));
         }
@@ -620,14 +529,21 @@ mod tests {
         }
     }
 
+    /// De loin, un coup est plus long et plus sourd.
     #[test]
     fn lointain_plus_long_et_plus_sourd() {
-        let mut rng = Mt::python(3);
-        let b = bruit(&mut rng, n(0.5));
-        let l = lointain(&b);
-        assert!(l.len() > b.len());
-        let energie = |v: &[f64]| v.iter().map(|x| x * x).sum::<f64>();
-        assert!(energie(&l) < energie(&b));
+        let [pres, loin] = [false, true].map(|lointain| {
+            let texte = format!("genre = \"coup\"\ncalibre = 5.56\nduree = 0.5\nlointain = {lointain}");
+            let recette: RecetteSon = toml::from_str(&texte).unwrap_or_else(|e| panic!("{e}"));
+            faire(&recette, &mut Mt::python(3))
+        });
+        assert!(loin.len() > pres.len());
+        let aigus = |v: &[f64]| {
+            let e = |v: &[f64]| v.iter().map(|x| x * x).sum::<f64>();
+            // Deux fois : une seule laisse passer trop de grave pour comparer.
+            e(&passe_haut(&passe_haut(v, 0.3), 0.3)) / e(v)
+        };
+        assert!(aigus(&loin) < 0.1 * aigus(&pres));
     }
 
     #[test]

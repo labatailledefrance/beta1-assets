@@ -2,9 +2,8 @@
 //! icônes et planches d'effets de chaque asset provisoire. Les modèles et les
 //! matières n'en ont pas : ils sont faits pour de bon (`blender/`, `surfaces/`).
 //!
-//! Tous sont faits par le projet, sans IA (CC-BY-SA-4.0) ; les sons tirés des
-//! enregistrements CC0 du manifeste gardent leur source aux crédits. Chacun se
-//! signale : damier magenta des icônes et des effets.
+//! Tous sont faits par le projet, sans IA (CC-BY-SA-4.0). Une icône ou un effet
+//! provisoire se signale par son damier magenta.
 //!
 //! Sorties : `sons/<id>.wav`, `icones/<categorie>/<id>.png`,
 //! `modeles/effets-provisoires.p24t`.
@@ -48,14 +47,14 @@ pub fn mipmaps(cote: usize, px: &[u8], o: &mut Vec<u8>) {
 }
 
 /// Fait tous les provisoires Rust de l'inventaire sous `sortie` ; rend le nombre de fichiers.
-pub fn convertir(racine: &Path, sortie: &Path, inv: &Inventaire) -> Result<usize, String> {
+pub fn convertir(sortie: &Path, inv: &Inventaire) -> Result<usize, String> {
     let ecrire = |chemin: &Path, octets: &[u8]| -> Result<(), String> {
         if let Some(d) = chemin.parent() {
             fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
         }
         fs::write(chemin, octets).map_err(|e| format!("{}: {e}", chemin.display()))
     };
-    let mut n = sons::produire(racine, &sortie.join("sons"), inv)?.len();
+    let mut n = sons::produire(&sortie.join("sons"), inv)?.len();
     n += icones::produire(&sortie.join("icones"), inv)?.len();
     if let Some(o) = effets::produire(inv) {
         ecrire(&sortie.join("modeles/effets-provisoires.p24t"), &o)?;

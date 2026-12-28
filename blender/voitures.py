@@ -97,10 +97,12 @@ def roue_civile(x, y, r, l, rj, cote, creve=False, brulee=False):
         tourne(o, d, P, 'pneu', 28, f'pneu-{k}', (2, 4), peint=True, lisse=True)
     b = h * 0.75
     tourne(o, d, [(b, rj), (b + 0.008, rj - 0.012), (b - 0.022, rj - 0.026), (b - 0.030, rj * 0.45), (b - 0.012, rj * 0.24),
-                  (b - 0.004, rj * 0.16), (b - 0.004, 0.0)], 'jante', 20, 'jante', (3, 4), peint=True)
+                  (b - 0.004, rj * 0.16), (b - 0.004, 0.0)], 'jante', 20, 'jante', (3, 4), peint=True, vers=1)
     if brulee:
         tourne(o, d, [(-b, rj), (-b * 0.9, rj * 0.86), (b * 0.9, rj * 0.86), (b, rj)], 'fer', 20, f'tambour-{k}', (1, 4))
-    tourne(o, d, [(-b, rj), (-b + 0.05, rj - 0.02), (-b + 0.05, 0.0)], 'passage', 10, 'dos-roue', (0, 0))
+    tourne(o, d, [(-b, rj), (-b + 0.05, rj - 0.02), (-b + 0.05, 0.0)], 'passage', 10, 'dos-roue', (0, 0), vers=-1)
+    if not creve and not brulee:
+        rattacher(n, Roue(o, r, h, cote))
     e = r - rj if brulee else 0.075 if creve else 0.0
     if e:
         for w in NAPPES[n:]:

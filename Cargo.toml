@@ -4,7 +4,7 @@ version = "0.1.0"
 edition = "2024"
 rust-version = "1.100"
 license = "AGPL-3.0-or-later"
-description = "La Bataille de France, beta 1 : manifeste, téléchargement et vérification des assets tiers."
+description = "La Bataille de France, beta 1 : les assets du jeu, faits par des scripts."
 repository = "https://github.com/labatailledefrance/beta1-assets"
 publish = false
 
@@ -19,15 +19,13 @@ path = "src/main.rs"
 ureq = { version = "=3.5.1", default-features = false, features = ["rustls"] }
 sha2 = "=0.11.1"
 clap = { version = "=4.6.7", features = ["derive"] }
-# Archives de sons d'OpenGameArt.
-zip = { version = "=9.5.1", default-features = false, features = ["deflate-flate2-zlib-rs"] }
 serde = { version = "=1.0.230", features = ["derive"] }
 # Manifeste.
 toml = { version = "=1.2.3", default-features = false, features = ["parse", "serde"] }
 # Mods d'un opérateur : même lecture de mod.toml et d'assets.toml que le serveur, mêmes chemins que le client.
 beta1-common = { version = "=0.149.0", git = "https://github.com/labatailledefrance/beta1-common", tag = "v0.149.0" }
 beta1-mods = { version = "=0.149.0", git = "https://github.com/labatailledefrance/beta1-common", tag = "v0.149.0" }
-# API de Sketchfab, en-tête JSON des fichiers GLB.
+# En-tête JSON des fichiers GLB.
 serde_json = "=1.0.157"
 # Photos que des mods donnent aux matières (JPEG), en Rust pur.
 zune-jpeg = "=0.5.15"

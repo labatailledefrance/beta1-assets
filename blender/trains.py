@@ -1,4 +1,4 @@
-# Matériel ferroviaire (E-01) -> modeles/vehicules/<nom>.p24v, format de militaires.py : locomotive électrique de
+# Matériel ferroviaire (E-01) -> modeles/vehicules/<nom>.p24v : locomotive électrique de
 # fret, wagons plat, porte-conteneurs et citerne, voiture motrice d'une rame électrique.
 #
 # Modélisé par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers, sans marque : gabarits courants du réseau

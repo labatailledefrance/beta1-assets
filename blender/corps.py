@@ -1,9 +1,8 @@
 # Outils des personnages faits par le projet (E-01) : importé par armes.py, tenues.py et personnages.py.
 #
 # Un personnage est une liste de pièces (sommets, triangles, poids des os, couleur) posées sur un squelette au
-# repos, bras en croix. Le squelette a ses propres longueurs ; il reprend les rotations des animations CC0 de
-# Quaternius, os par os. Les bras d'un homme armé sont replacés par cinématique inverse : les mains tiennent
-# l'arme, l'arme suit la poitrine.
+# repos, bras en croix. Ses mouvements se calculent (allures.py, gestes.py) : des rotations d'os depuis le repos, puis les
+# jambes et les bras par cinématique inverse. Les mains d'un homme armé tiennent l'arme, l'arme suit la poitrine.
 #
 # Couleur par sommet, assombrie par l'occlusion ambiante ; format .vat de personnages.py.
 # Mètres, +X avant, +Y gauche, +Z haut.
@@ -11,31 +10,26 @@ import bpy, math, mathutils, os, struct
 import numpy as np
 from mathutils.bvhtree import BVHTree
 
-# Os : (parent, articulation au repos, os de Quaternius dont il prend la rotation). Côté gauche ; le droit est en miroir.
+# Os : (parent, articulation au repos). Côté gauche ; le droit est en miroir.
 _CENTRE = {
-    'bassin': (None, (-0.005, 0, 0.95), 'Hips'), 'ventre': ('bassin', (-0.005, 0, 1.05), 'Abdomen'),
-    'torse': ('ventre', (-0.01, 0, 1.18), 'Torso'), 'poitrine': ('torse', (-0.01, 0, 1.32), 'Chest'),
-    'cou': ('poitrine', (-0.015, 0, 1.50), 'Neck'), 'tete': ('cou', (0.0, 0, 1.575), 'Head')}
+    'bassin': (None, (-0.005, 0, 0.95)), 'ventre': ('bassin', (-0.005, 0, 1.05)), 'torse': ('ventre', (-0.01, 0, 1.18)),
+    'poitrine': ('torse', (-0.01, 0, 1.32)), 'cou': ('poitrine', (-0.015, 0, 1.50)), 'tete': ('cou', (0.0, 0, 1.575))}
 _COTE = {
-    'clavicule': ('poitrine', (0.0, 0.03, 1.44), 'Shoulder'), 'bras': ('clavicule', (-0.01, 0.182, 1.435), 'UpperArm'),
-    'avantbras': ('bras', (-0.01, 0.462, 1.435), 'LowerArm'), 'main': ('avantbras', (-0.01, 0.722, 1.435), 'Wrist'),
-    'cuisse': ('bassin', (0.0, 0.096, 0.925), 'UpperLeg'), 'tibia': ('cuisse', (0.006, 0.100, 0.50), 'LowerLeg'),
-    'pied': ('tibia', (-0.012, 0.100, 0.085), 'Foot')}
-OS = [(n, p, np.array(j, float), q) for n, (p, j, q) in _CENTRE.items()]
+    'clavicule': ('poitrine', (0.0, 0.03, 1.44)), 'bras': ('clavicule', (-0.01, 0.182, 1.435)), 'avantbras': ('bras', (-0.01, 0.462, 1.435)),
+    'main': ('avantbras', (-0.01, 0.722, 1.435)), 'cuisse': ('bassin', (0.0, 0.096, 0.925)), 'tibia': ('cuisse', (0.006, 0.100, 0.50)),
+    'pied': ('tibia', (-0.012, 0.100, 0.085)), 'orteils': ('pied', (0.118, 0.102, 0.010))}
+OS = [(n, p, np.array(j, float)) for n, (p, j) in _CENTRE.items()]
 for _s, _c in ((1, 'g'), (-1, 'd')):
-    OS += [(n + _c, p + _c if p in _COTE else p, np.array(j, float) * (1, _s, 1), q + ('.L' if _s > 0 else '.R'))
-           for n, (p, j, q) in _COTE.items()]
+    OS += [(n + _c, p + _c if p in _COTE else p, np.array(j, float) * (1, _s, 1)) for n, (p, j) in _COTE.items()]
 RANG = {n: i for i, (n, *_) in enumerate(OS)}
-JOINT = {n: j for n, _, j, _ in OS}
+JOINT = {n: j for n, _, j in OS}
 # Os sans parent, placés par la tenue : ce que tiennent les mains, ce qui pend, et l'outil d'un geste, caché le reste du
 # temps (réduit à un point dans la poitrine).
 LIBRES = ('arme', 'outil', 'travail', 'masse', 'piquet', 'jumelles', 'bande')
 OUTILS = LIBRES[2:]         # ce qui ne sert qu'à un geste, caché le reste du temps
 RANG.update({n: len(OS) + i for i, n in enumerate(LIBRES)})
 NB = len(OS) + len(LIBRES)
-HANCHE_Q = 0.964            # hauteur de la hanche du squelette de Quaternius
 PRISE = np.array((0.0, 0.100, -0.030))      # axe de ce que tient la main fermée, depuis le poignet (main gauche)
-AXES = np.array(((0, -1, 0), (1, 0, 0), (0, 0, 1)), float).T        # repère de l'import -> celui du jeu
 
 
 def lin(h):
@@ -107,6 +101,10 @@ class Piece:
         self.P, self.F, self.couleur, self.angle = np.asarray(P, float), np.asarray(F, int), couleur, angle
         self.poids = poids if callable(poids) else lambda P: rigide(poids, len(P))
         self.W = self.poids(self.P)
+        for c in 'gd':                      # l'avant du pied plie aux orteils
+            avant = self.W[:, RANG['pied' + c]] * marche(self.P[:, 0], 0.095, 0.140)
+            self.W[:, RANG['orteils' + c]] += avant
+            self.W[:, RANG['pied' + c]] -= avant
 
 
 def rigide(os_, n):
@@ -301,55 +299,13 @@ def poids_jambe(P):
 
 
 # ---------------------------------------------------------------------------
-# Animations de Quaternius : rotations de chaque os et déplacement du bassin.
-
-
-def charger_squelette(chemin):
-    bpy.ops.wm.read_factory_settings(use_empty=True)
-    bpy.ops.import_scene.gltf(filepath=chemin)
-    arm = next(o for o in bpy.data.objects if o.type == 'ARMATURE')
-    for b in arm.pose.bones:
-        b['depart'] = [list(v) for v in b.matrix_basis]
-    return arm
-
-
-def relever(arm, nom, n, boucle=True):
-    """n images de l'animation `nom` : rotations (n, os, 3, 3), déplacements du bassin (n, 3) et des deux chevilles
-    (n, 2, 3) depuis le repos, images par seconde."""
-    a = next(a for a in bpy.data.actions if a.name.split('|')[-1].split('_CharacterArmature')[0] == nom)
-    ad = arm.animation_data or arm.animation_data_create()
-    for t in ad.nla_tracks:
-        t.mute = True
-    for b in arm.pose.bones:                # un os sans clé garde la pose du fichier, pas celle de l'animation d'avant
-        b.matrix_basis = mathutils.Matrix([list(v) for v in b['depart']])
-    ad.action = a
-    if len(getattr(ad, 'action_suitable_slots', ())):
-        ad.action_slot = ad.action_suitable_slots[0]
-    sc = bpy.context.scene
-    f0, f1 = a.frame_range
-    W = arm.matrix_world
-    repos = {q: (W @ arm.data.bones[q].matrix_local) for _, _, _, q in OS}
-    R, T, C = np.zeros((n, len(OS), 3, 3)), np.zeros((n, 3)), np.zeros((n, 2, 3))
-    e = JOINT['cuisseg'][2] / HANCHE_Q
-    for k in range(n):
-        x = f0 + (f1 - f0) * k / (n if boucle else n - 1)
-        sc.frame_set(int(x), subframe=x - int(x))
-        bpy.context.view_layer.update()
-        for i, (_, _, _, q) in enumerate(OS):
-            m = W @ arm.pose.bones[q].matrix
-            d = np.array((m.to_3x3().normalized() @ repos[q].to_3x3().normalized().inverted()))
-            R[k, i] = AXES.T @ d @ AXES
-        d = (W @ arm.pose.bones['Hips'].matrix).to_translation() - repos['Hips'].to_translation()
-        T[k] = AXES.T @ np.array(d) * e
-        for i, q in enumerate(('Foot.L', 'Foot.R')):
-            C[k, i] = AXES.T @ np.array((W @ arm.pose.bones[q].matrix).to_translation() - repos[q].to_translation()) * e
-    return R, T, C, n / ((f1 - f0) / sc.render.fps)
+# Mouvements : rotations de chaque os et déplacement du bassin.
 
 
 def enchainer(R, T):
     """Position de chaque articulation (os, 3) d'une image, d'après les rotations R (os, 3, 3)."""
     Q = np.zeros((len(OS), 3))
-    for i, (_, p, j, _) in enumerate(OS):
+    for i, (_, p, j) in enumerate(OS):
         Q[i] = j + T if p is None else Q[RANG[p]] + R[RANG[p]] @ (j - JOINT[p])
     return Q
 
@@ -381,9 +337,9 @@ def plier(R, Q, cote, poignet, Rmain, coude):
 
 
 def appuyer(R, Q, cote, d):
-    """Jambe pliée pour que la plante du pied suive celle de l'animation, déplacée de `d` depuis le repos."""
+    """Jambe pliée pour que le point du sol sous la cheville soit déplacé de `d` depuis le repos."""
     ic, it, ip = (RANG[n + cote] for n in ('cuisse', 'tibia', 'pied'))
-    talon = JOINT['pied' + cote] * (1, 1, 0) + d            # l'os Foot de Quaternius est au sol
+    talon = JOINT['pied' + cote] * (1, 1, 0) + d
     but = talon + R[ip] @ (JOINT['pied' + cote] * (0, 0, 1))
     a = np.linalg.norm(JOINT['tibia' + cote] - JOINT['cuisse' + cote])
     b = np.linalg.norm(JOINT['pied' + cote] - JOINT['tibia' + cote])
@@ -407,49 +363,56 @@ def rot_main(cote, doigts, pouce):
 
 
 class Mouvement:
-    """Une animation d'un personnage : source, nombre d'images, boucle ; `avant` corrige les rotations d'une image,
-    `tenue` place l'arme et les bras une fois les articulations posées ; `bassin` : le déplacement du bassin, à la place
-    de celui de la source. Un geste du projet n'a pas de source (`None`) : sa `pose` tourne les os depuis le repos à
-    l'instant t (de 0 à 1) et rend le déplacement du bassin ; `ips` : ses images par seconde."""
+    """Une animation d'un personnage : `allure` (allures.py), nombre d'images, boucle ; `avant` corrige les rotations d'une
+    image, `tenue` place l'arme et les bras une fois les articulations posées. Un geste n'a pas d'allure (`None`) : sa `pose`
+    tourne les os depuis le repos à l'instant t (de 0 à 1) et rend le déplacement du bassin, sa `tenue` place aussi les
+    jambes ; `ips` : ses images par seconde."""
 
-    def __init__(self, source, n, boucle=True, tenue=None, avant=None, appuis=True, bassin=None, pose=None, ips=None):
-        self.source, self.n, self.boucle, self.tenue, self.avant, self.appuis = source, n, boucle, tenue, avant, appuis
-        self.bassin, self.pose, self.ips = bassin, pose, ips
+    def __init__(self, allure, n, boucle=True, tenue=None, avant=None, pose=None, ips=None):
+        self.allure, self.n, self.boucle, self.tenue, self.avant, self.pose = allure, n, boucle, tenue, avant, pose
+        self.ips = ips if allure is None else n / allure.duree
         self.prises = None          # de l'arme que tient un tir
 
 
-def images(arm, mouvements):
+def une_image(mv, t):
+    """Rotations et articulations de tous les os, à l'instant t du mouvement."""
+    R = np.tile(np.eye(3), (NB, 1, 1))
+    pieds, orteils = None, (0.0, 0.0)
+    if mv.allure:
+        T, pieds, orteils = mv.allure.pose(R, t)
+    else:
+        T = mv.pose(R, t)
+    if mv.avant:
+        mv.avant(R)
+    Q = np.concatenate((enchainer(R, T), np.zeros((len(LIBRES), 3))))
+    for n in OUTILS:
+        R[RANG[n]], Q[RANG[n]] = 0, Q[RANG['poitrine']]
+    if pieds is not None:
+        for c, d in zip('gd', pieds):
+            appuyer(R, Q, c, d)
+        if mv.allure.bras:
+            mv.allure.bras(R, Q, t)
+    if mv.tenue:
+        mv.tenue(R, Q, t)
+    for c, plie in zip('gd', orteils):
+        ip, io = RANG['pied' + c], RANG['orteils' + c]
+        R[io], Q[io] = R[ip] @ rot('Y', -plie), Q[ip] + R[ip] @ (JOINT['orteils' + c] - JOINT['pied' + c])
+    return R, Q
+
+
+def images(mouvements):
     """Matrices (images, os, 3, 4) de tous les mouvements, et la table des animations. Un nombre à la place d'un mouvement :
     les images de l'animation de ce rang, sans les écrire deux fois."""
     M, table = [], []
+    repos = np.stack([JOINT.get(n, np.zeros(3)) for n in RANG])
     for mv in mouvements:
         if isinstance(mv, int):
             table.append(mv)
             continue
-        if mv.pose:
-            R, T, C = np.tile(np.eye(3), (mv.n, len(OS), 1, 1)), np.zeros((mv.n, 3)), np.zeros((mv.n, 2, 3))
-            ips = mv.ips
-        else:
-            R, T, C, ips = relever(arm, mv.source, mv.n, mv.boucle)
-        table.append((len(M), mv.n, ips))
+        table.append((len(M), mv.n, mv.ips))
         for k in range(mv.n):
-            t = k / mv.n if mv.boucle else k / (mv.n - 1)
-            Rk = np.concatenate((R[k], np.tile(np.eye(3), (len(LIBRES), 1, 1))))
-            if mv.pose:
-                T[k] = mv.pose(Rk, t)
-            if mv.avant:
-                mv.avant(Rk)
-            depart = T[k] if mv.bassin is None else np.array(mv.bassin)
-            Q = np.concatenate((enchainer(Rk, depart), np.zeros((len(LIBRES), 3))))
-            for n in OUTILS:
-                Rk[RANG[n]], Q[RANG[n]] = 0, Q[RANG['poitrine']]
-            if mv.appuis:
-                for i, s in enumerate('gd'):
-                    appuyer(Rk, Q, s, C[k, i])
-            if mv.tenue:
-                mv.tenue(Rk, Q, t)
-            J = np.stack([JOINT.get(n, np.zeros(3)) for n in list(RANG)])
-            M.append(np.concatenate((Rk, (Q - np.einsum('oij,oj->oi', Rk, J))[..., None]), -1))
+            R, Q = une_image(mv, k / mv.n if mv.boucle else k / (mv.n - 1))
+            M.append(np.concatenate((R, (Q - np.einsum('oij,oj->oi', R, repos))[..., None]), -1))
     return np.stack(M), [table[t] if isinstance(t, int) else t for t in table]
 
 

@@ -200,7 +200,7 @@ def tube_de_missile(p, l, r, sorte='tube-missile'):
 
 def tourelleau(o, arme='12-7', missiles=False):
     """Tourelleau téléopéré : couronne de fumigènes, viseur à gauche, arme au milieu, munitions à droite.
-    `arme` : 12-7 ou 30 ; `missiles` : deux Akeron MP au flanc du viseur."""
+    `arme` : 12-7, 7-62 ou 30 ; `missiles` : deux Akeron MP au flanc du viseur."""
     o = np.asarray(o, float)
     tourne(o - (0, 0, 0.02), (0, 0, 1), [(0, 0.0), (0, 0.40), (0.05, 0.40), (0.07, 0.37), (0.07, 0.0)], 'toit', 24, 'embase', (1, 3))
     with piece(1):
@@ -220,7 +220,7 @@ def tourelleau(o, arme='12-7', missiles=False):
         if arme == '30':
             canon_30(repere(pivot))
         else:
-            mitrailleuse(repere(pivot), '12-7', boite=0)
+            mitrailleuse(repere(pivot), arme, boite=0)
         if missiles:
             for z in (-0.02, 0.17):
                 tube_de_missile(repere(pivot + (0.05, 0.62, z)), 1.30, 0.075)

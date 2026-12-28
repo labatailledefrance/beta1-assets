@@ -1,36 +1,24 @@
-//! Sons du jeu, portés de `p25-manche/outils/sons.py` : coups isolés dans les
-//! enregistrements CC0, mono 16 bits 44,1 kHz ; réacteur et rotor synthétisés.
+//! Sons du jeu, calculés : mono 16 bits, 44,1 kHz. Aucun enregistrement n'entre ici.
 //!
-//! Mêmes calculs, dans le même ordre, que le script Python (flottants 64 bits,
-//! troncatures de `int()`) : les fichiers produits sont identiques octet pour
-//! octet à ceux de P-25 et P-26.
+//! Sous les noms que le client connaît : tirs et explosions génériques ([`detonations`]), voix de zombies ([`voix`]),
+//! moteur ([`moteur`]), radio ([`radio`]), mer ([`mer`]), réacteur et rotor. Les sons d'une arme, d'une munition ou d'un
+//! lieu sont dans l'inventaire ([`super::provisoires::sons`]), faits des mêmes outils.
+//!
+//! Déterministes : le hasard vient d'une graine fixe, l'essai de conversion compare les empreintes.
 
 use std::fs;
 use std::path::Path;
 
 use super::{mt::Mt, wav};
 
-pub const R: u32 = 44_100;
+pub(crate) mod detonations;
+mod mer;
+pub(crate) mod moteur;
+pub(crate) mod outils;
+mod radio;
+pub(crate) mod voix;
 
-/// Fichiers lus (id du manifeste, nom).
-pub const ENTREES: [(&str, &str); 16] = [
-    ("oga-gunshot-sounds", "sks.wav"),
-    ("oga-gunshot-sounds", "mosin.wav"),
-    ("oga-explosion", "explosion.wav"),
-    ("oga-muffled-distant-explosion", "lointaine.wav"),
-    ("oga-racing-car-engine", "loop_0.wav"),
-    ("oga-beach-ocean-waves", "jasinski-wave-prev.ogg"),
-    ("oga-zombies-sound-pack", "zombie-1.wav"),
-    ("oga-zombies-sound-pack", "zombie-5.wav"),
-    ("oga-zombies-sound-pack", "zombie-8.wav"),
-    ("oga-zombies-sound-pack", "zombie-10.wav"),
-    ("oga-zombies-sound-pack", "zombie-12.wav"),
-    ("oga-zombies-sound-pack", "zombie-15.wav"),
-    ("oga-zombies-sound-pack", "zombie-16.wav"),
-    ("oga-zombies-sound-pack", "zombie-17.wav"),
-    ("oga-zombies-sound-pack", "zombie-18.wav"),
-    ("oga-zombies-sound-pack", "zombie-21.wav"),
-];
+pub const R: u32 = 44_100;
 
 /// Mono, en flottants dans [-1, 1], rééchantillonné à 44,1 kHz (plus proche voisin).
 pub(crate) fn lire(chemin: &Path) -> Result<Vec<f64>, String> {
@@ -82,40 +70,6 @@ pub fn d_un_mod(chemin: &Path) -> Result<Vec<u8>, String> {
     }
     let v = lire(chemin)?;
     Ok(encoder(&v, crete(&v).min(1.0)))
-}
-
-pub(crate) fn vitesse(v: &[f64], k: f64) -> Vec<f64> {
-    (0..(v.len() as f64 / k) as usize).map(|i| v[(i as f64 * k) as usize]).collect()
-}
-
-/// Garde `t` secondes, avec un fondu quadratique sur les derniers 40 %.
-pub(crate) fn coupe(v: &[f64], t: f64) -> Vec<f64> {
-    let n = (t * f64::from(R)) as usize;
-    let v = &v[..n.min(v.len())];
-    let f = v.len().min((0.4 * n as f64) as usize);
-    v.iter()
-        .enumerate()
-        .map(|(i, x)| if i < v.len() - f { *x } else { x * ((v.len() - i) as f64 / f as f64).powf(2.0) })
-        .collect()
-}
-
-/// Débuts des coups de feu : dépassement de la moitié de la crête, espacés d'au moins `mini` s.
-pub(crate) fn coups(v: &[f64], mini: f64) -> Vec<usize> {
-    let p = crete(v);
-    let mut out = Vec::new();
-    let mut der = -(i64::from(R) * 9);
-    for (i, x) in v.iter().enumerate() {
-        let i = i as i64;
-        if x.abs() > 0.5 * p && (i - der) as f64 > mini * f64::from(R) {
-            out.push((i - (0.004 * f64::from(R)) as i64).max(0) as usize);
-            der = i;
-        }
-    }
-    out
-}
-
-pub(crate) fn depuis(v: &[f64], i: usize) -> &[f64] {
-    &v[i.min(v.len())..]
 }
 
 fn reacteur() -> Vec<f64> {
@@ -174,75 +128,90 @@ fn rotor() -> Vec<f64> {
     o
 }
 
-/// Produit `sortie/*.wav` et `sortie/*.ogg` depuis la racine des téléchargements.
-pub fn convertir(racine: &Path, sortie: &Path) -> Result<Vec<String>, String> {
+/// Graine d'un son : FNV-1a de son nom.
+pub(crate) fn graine(nom: &str) -> u32 {
+    nom.bytes().fold(0x811c_9dc5u32, |h, o| (h ^ u32::from(o)).wrapping_mul(0x0100_0193))
+}
+
+/// Durées des boucles de la mer (s) : plusieurs vagues, sans qu'on en reconnaisse le motif.
+const RESSAC: f64 = 44.0;
+const HOULE: f64 = 34.0;
+
+/// Le son `nom`, avant normalisation, et son niveau de crête ; `None` : inconnu.
+fn faire(nom: &str) -> Option<(Vec<f64>, f64)> {
+    let mut rng = Mt::python(graine(nom));
+    let rng = &mut rng;
+    let rang = |prefixe: &str| nom.strip_prefix(prefixe).and_then(|k| k.parse::<usize>().ok());
+    if let Some(k) = rang("zombie_") {
+        // Même niveau moyen d'une voix à l'autre : un râle continu ne couvre pas un cri.
+        let v = voix::zombie(k, rng);
+        let niveau = (0.16 * crete(&v) / outils::efficace(&v)).min(0.8);
+        return Some((v, niveau));
+    }
+    if let Some(k) = rang("radio-ordre-") {
+        return Some((radio::ordre(k, rng), 0.5));
+    }
+    if let Some(k) = rang("radio-recu-") {
+        return Some((radio::recu(k, rng), 0.5));
+    }
+    Some(match nom {
+        "fusil_0" => (detonations::coup(5.56, false, 0.60, rng), 0.9),
+        "fusil_1" => (detonations::coup(6.2, false, 0.62, rng), 0.9),
+        "fusil_2" => (detonations::coup(7.62, false, 0.66, rng), 0.9),
+        "mitrailleuse_0" => (detonations::coup(5.56, false, 0.34, rng), 0.9),
+        "mitrailleuse_1" => (detonations::coup(7.62, false, 0.36, rng), 0.9),
+        "canon25" => (detonations::coup(25.0, false, 0.95, rng), 0.9),
+        "canon120" => (detonations::coup(120.0, false, 2.4, rng), 0.9),
+        "explosion_0" => (detonations::explosion(2.0, 1.9, rng), 0.9),
+        "explosion_1" => (detonations::explosion(60.0, 4.0, rng), 0.9),
+        "moteur" => (
+            moteur::diesel(
+                &moteur::Diesel { regime: 1650.0, cylindres: 6, roulement: 0.30, hydraulique: 0.0 },
+                3.0,
+                rng,
+            ),
+            0.7,
+        ),
+        "reacteur" => (reacteur(), 0.7),
+        "rotor" => (rotor(), 0.7),
+        "vagues" => (mer::ressac(RESSAC, rng), 0.7),
+        "houle" => (mer::houle(HOULE, rng), 0.7),
+        _ => return None,
+    })
+}
+
+/// Noms des sons faits ici, sans leur extension.
+pub fn noms() -> Vec<String> {
+    let suite = |nom: &str, n: usize| (0..n).map(|k| format!("{nom}{k}")).collect::<Vec<_>>();
+    let mut noms = [
+        suite("fusil_", 3),
+        suite("mitrailleuse_", 2),
+        suite("explosion_", 2),
+        suite("zombie_", 10),
+        suite("radio-ordre-", 4),
+        suite("radio-recu-", 4),
+    ]
+    .concat();
+    noms.extend(["canon25", "canon120", "moteur", "reacteur", "rotor", "vagues", "houle"].map(str::to_owned));
+    noms
+}
+
+/// Produit `sortie/*.wav` ; rend leurs noms.
+pub fn convertir(sortie: &Path) -> Result<Vec<String>, String> {
     fs::create_dir_all(sortie).map_err(|e| format!("{}: {e}", sortie.display()))?;
-    let src = |id: &str, nom: &str| racine.join(id).join(nom);
     let mut produits = Vec::new();
-    let mut ecrire = |nom: &str, v: &[f64], niveau: f64| -> Result<(), String> {
+    for nom in noms() {
+        let (v, niveau) = faire(&nom).ok_or_else(|| format!("son {nom} : inconnu"))?;
         let c = sortie.join(format!("{nom}.wav"));
-        fs::write(&c, encoder(v, niveau)).map_err(|e| format!("{}: {e}", c.display()))?;
+        fs::write(&c, encoder(&v, niveau)).map_err(|e| format!("{}: {e}", c.display()))?;
         produits.push(format!("{nom}.wav"));
-        Ok(())
-    };
-    let sks = lire(&src("oga-gunshot-sounds", "sks.wav"))?;
-    let mos = lire(&src("oga-gunshot-sounds", "mosin.wav"))?;
-    let (cs, cm) = (coups(&sks, 0.8), coups(&mos, 1.2));
-    if cs.is_empty() || cm.is_empty() {
-        return Err("aucun coup de feu détecté".to_owned());
     }
-    for k in 0..3 {
-        ecrire(&format!("fusil_{k}"), &coupe(depuis(&sks, cs[k % cs.len()]), 0.55), 0.9)?;
-    }
-    for k in 0..2 {
-        ecrire(&format!("mitrailleuse_{k}"), &coupe(&vitesse(depuis(&sks, cs[(k + 1) % cs.len()]), 1.12), 0.28), 0.9)?;
-    }
-    ecrire("canon25", &coupe(&vitesse(depuis(&mos, cm[0]), 0.7), 0.6), 0.9)?;
-    let ex = lire(&src("oga-explosion", "explosion.wav"))?;
-    let lo = lire(&src("oga-muffled-distant-explosion", "lointaine.wav"))?;
-    let grave = vitesse(&ex, 0.6);
-    let mix: Vec<f64> =
-        (0..lo.len().min(3 * R as usize)).map(|i| if i < grave.len() { grave[i] } else { 0.0 } + 0.9 * lo[i]).collect();
-    ecrire("canon120", &coupe(&mix, 2.2), 0.9)?;
-    ecrire("explosion_0", &coupe(&vitesse(&ex, 0.75), 1.3), 0.9)?;
-    let lent = vitesse(&ex, 0.5);
-    let n = (lent.len() + 9 * R as usize).min(lo.len());
-    let ex1: Vec<f64> = (0..n).map(|i| 0.5 * lent.get(i).copied().unwrap_or(0.0) + lo[i]).collect();
-    ecrire("explosion_1", &coupe(&ex1, 3.0), 0.9)?;
-    for (i, k) in [1, 5, 8, 10, 12, 15, 16, 17, 18, 21].iter().enumerate() {
-        ecrire(&format!("zombie_{i}"), &lire(&src("oga-zombies-sound-pack", &format!("zombie-{k}.wav")))?, 0.8)?;
-    }
-    let m = lire(&src("oga-racing-car-engine", "loop_0.wav"))?;
-    ecrire("moteur", &[m.as_slice(), m.as_slice()].concat(), 0.7)?;
-    ecrire("reacteur", &reacteur(), 0.7)?;
-    ecrire("rotor", &rotor(), 0.7)?;
-    let (id, nom, but) = ("oga-beach-ocean-waves", "jasinski-wave-prev.ogg", "vagues.ogg");
-    fs::copy(src(id, nom), sortie.join(but)).map_err(|e| format!("{id}/{nom}: {e}"))?;
-    produits.push(but.to_owned());
     Ok(produits)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
-
-    #[test]
-    fn coupe_et_fondu() {
-        let v = vec![1.0; 2 * R as usize];
-        let c = coupe(&v, 1.0);
-        assert_eq!(c.len(), R as usize);
-        assert_eq!(c[0], 1.0);
-        assert!(c[c.len() - 1] < 1e-6);
-    }
-
-    #[test]
-    fn detection_des_coups() {
-        let mut v = vec![0.0; 3 * R as usize];
-        v[1000] = 1.0;
-        v[1100] = 1.0; // trop proche : ignoré
-        v[2 * R as usize] = -1.0;
-        assert_eq!(coups(&v, 0.8), [1000 - 176, 2 * R as usize - 176]);
-    }
 
     #[test]
     fn rotor_boucle_et_claque() {
@@ -260,5 +229,46 @@ mod tests {
     fn reacteur_boucle() {
         let v = reacteur();
         assert_eq!(v.len(), 4 * R as usize - R as usize / 2);
+    }
+
+    /// Chaque son se fait, reste dans les bornes du client, et ne dépasse pas une taille raisonnable.
+    #[test]
+    fn chaque_son_se_fait() {
+        for nom in noms() {
+            let (v, niveau) = faire(&nom).unwrap_or_else(|| panic!("{nom} : inconnu"));
+            assert!(v.iter().all(|x| x.is_finite()), "{nom}");
+            assert!(outils::efficace(&v) > 0.02 * crete(&v), "{nom} : presque muet");
+            assert!(encoder(&v, niveau).len() < 4 << 20, "{nom} : trop lourd");
+        }
+        assert!(faire("inconnu").is_none());
+    }
+
+    #[test]
+    fn memes_octets_a_chaque_fois() {
+        for nom in ["fusil_0", "zombie_3", "radio-recu-1"] {
+            let octets = || faire(nom).map(|(v, niveau)| encoder(&v, niveau));
+            assert_eq!(octets(), octets(), "{nom}");
+        }
+    }
+
+    /// Une boucle s'enchaîne sur elle-même : au raccord, pas de saut plus grand qu'ailleurs.
+    #[test]
+    fn boucles_sans_raccord() {
+        for nom in ["moteur", "houle", "vagues"] {
+            let (v, _) = faire(nom).unwrap_or_else(|| panic!("{nom} : inconnu"));
+            let saut = v.windows(2).map(|p| (p[1] - p[0]).abs()).fold(0.0, f64::max);
+            assert!((v[0] - v[v.len() - 1]).abs() <= saut, "{nom}");
+        }
+    }
+
+    /// Plus le calibre est gros, plus le coup est grave et long.
+    #[test]
+    fn un_gros_calibre_gronde() {
+        let grave = |calibre: f64| {
+            let v = detonations::coup(calibre, false, 1.0, &mut Mt::python(1));
+            let bas = outils::filtrer(&v, &[outils::Filtre::passe_bas(200.0, outils::PLAT)]);
+            outils::efficace(&bas) / outils::efficace(&v)
+        };
+        assert!(grave(5.56) < grave(25.0) && grave(25.0) < grave(120.0));
     }
 }

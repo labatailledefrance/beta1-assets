@@ -45,15 +45,15 @@ def ovale(w, zb, zh, zc):
     return [(w * math.cos(x) if abs(x) < 1.5 else 0.0, zc + ((zh - zc) if x > 0 else (zc - zb)) * math.sin(x)) for x in a]
 
 
-def deux_flancs(P, plan, sorte, axe, pas):
+def deux_flancs(P, plan, sorte, axe, pas, **k):
     """Demi-coupe P (n, m, 3) et son miroir, chacun son plan : les marques ne sont pas symétriques."""
     m = P.shape[1] // 2
     u = cumul(np.linalg.norm(np.diff(P[:, m], axis=0), axis=1))
     v = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], axis=1)
     v -= v[:, m:m + 1]
     uv = np.stack([np.repeat(u[:, None], P.shape[1], 1), v], axis=2)
-    nappe(P, uv, plan + '-gauche', sorte, axe, pas)
-    nappe(P * np.array([1.0, -1.0, 1.0]), uv, plan + '-droit', sorte, axe, pas)
+    nappe(P, uv, plan + '-gauche', sorte, axe, pas, **k)
+    nappe(P * np.array([1.0, -1.0, 1.0]), uv, plan + '-droit', sorte, axe, pas, **k)
 
 
 def coque(cles, s, n, plan, sorte, pas=(3, 4), vif=0.0):

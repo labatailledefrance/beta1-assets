@@ -51,6 +51,7 @@ def bulle(P, l, sorte, plan, creux=0.05, n=7):
 def roue_ajouree(x, r, l, rj, rayons, disque, moyeu=0.05):
     """Roue dont on voit au travers. `rayons` : 0 à fils croisés, sinon nombre de branches doubles ; `disque` : rayon des
     disques de frein, à gauche et à droite (0 : aucun)."""
+    debut = len(NAPPES)
     o, d, h, g = np.array((x, 0.0, r)), (0, 1, 0), l / 2, r - rj
     demi = [(h * 0.60, rj), (h * 0.93, rj + 0.32 * g), (h, rj + 0.58 * g), (h * 0.80, rj + 0.85 * g), (h * 0.42, r * 0.993)]
     tourne(o, d, [(-a, b) for a, b in demi] + [(0.0, r)] + demi[::-1], 'pneu', 36, f'pneu-{r:.2f}-{l:.2f}', (2, 4), peint=True, lisse=True)
@@ -79,6 +80,7 @@ def roue_ajouree(x, r, l, rj, rayons, disque, moyeu=0.05):
             for k in range(5):
                 a = 2 * math.pi * k / 5
                 barre(p(a, R * 0.66, y), p(a, moyeu * 0.7, y), 0.007, 'noir', 4)
+    rattacher(debut, Roue(o, r, h))
 
 
 def fourche(x, r, haut, y, chasse, soufflet=False, tube_=0.021):

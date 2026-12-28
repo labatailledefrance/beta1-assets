@@ -1,4 +1,4 @@
-# Monuments (B-02, E-01) -> modeles/vehicules/<nom>.p24v, format de militaires.py.
+# Monuments (B-02, E-01) -> modeles/vehicules/<nom>.p24v.
 #
 # Modélisés par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers, sur l'emprise de leurs bâtiments dans la BD TOPO ;
 # élévations relevées sur des photographies (approchées, à vérifier). Le mod `base` dit où ils se posent (`monuments/*.toml`).

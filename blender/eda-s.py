@@ -1,5 +1,4 @@
-# EDA-S, engin de débarquement amphibie standard (E-01) -> modeles/vehicules/eda-s.p24v,
-# format de militaires.py.
+# EDA-S, engin de débarquement amphibie standard (E-01) -> modeles/vehicules/eda-s.p24v.
 #
 # Modélisé par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers. Cotes publiques :
 # 28,5 m de long, 7 m de large ; le reste est relevé sur des photographies (approché, à

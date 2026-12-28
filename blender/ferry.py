@@ -1,4 +1,4 @@
-# Grand ferry de la Manche (E-01) -> modeles/vehicules/ferry.p24v, format de militaires.py.
+# Grand ferry de la Manche (E-01) -> modeles/vehicules/ferry.p24v.
 #
 # Modélisé par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers. Gabarit du
 # Pont-Aven : 184,6 m de long, 30,9 m de large, 6,8 m de tirant d'eau (cotes publiques) ;

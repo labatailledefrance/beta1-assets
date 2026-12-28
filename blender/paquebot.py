@@ -6,6 +6,7 @@
 import math
 import numpy as np
 
+from ancres import ancre
 from coques import *
 
 B = 16.5                                                    # demi-largeur
@@ -66,9 +67,8 @@ def coque():
             if y:
                 barre((x + 2.4, s * (y - 1.4), z + .9), (x + 2.4, s * (y + 1.4), z + .9), .75, 'noire', 12, pas=(1, 3)); bittes(x + 4.6, s * y * .8, z, 1.4, .3, .9)
     a = np.array([PIED + 3.6, 0, 16]); barre(a, a + (0, 0, 6.5), .14, 'blanc', 8, pas=(1, 3), r2=.07); boule(a + (0, 0, 6.5), .22, 'clair', 8, (0, 0))
-    for s in (-1, 1):                               # ancres
-        o = np.array([129.5, s * (float(bord(126.5, 11.6)) + .15), 9.8]); barre(o + (.6, -s * .4, 0), o + (-2.2, s * 1.0, 1.6), .3, 'noire', 6)
-        poutre(o + (.8, -s * .5, -1.0), o + (.8, -s * .5, 1.0), .5, 1.6, 'noire', haut=(1, 0, 0), densite=.2, pas=(0, 0))
+    for s in (-1, 1):
+        ancre(c.demi, 127.0, 10.4, 3.4, s, 'noire', 'blanc')
 
 
 def embarcations():

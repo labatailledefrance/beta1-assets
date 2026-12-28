@@ -1,4 +1,4 @@
-# Cargaison posée au sol ou portée (E-01, D-05) -> modeles/objets-projet.p24v, format de militaires.py.
+# Cargaison posée au sol ou portée (E-01, D-05) -> modeles/objets-projet.p24v.
 #
 # Modélisée par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers. Construction et peinture :
 # nappes.py et formes.py. Repère : mètres, +X longueur, +Y gauche, +Z haut, origine au sol, au centre.

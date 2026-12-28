@@ -1,5 +1,4 @@
-# CTM, chaland de transport de matériel (E-01) -> modeles/vehicules/ctm.p24v, format de
-# militaires.py.
+# CTM, chaland de transport de matériel (E-01) -> modeles/vehicules/ctm.p24v.
 #
 # Modélisé par le projet (CC-BY-SA-4.0), sans maillage ni texture tiers. Cotes publiques :
 # 23,8 m de long, 6,35 m de large ; le reste est relevé sur des photographies (approché, à

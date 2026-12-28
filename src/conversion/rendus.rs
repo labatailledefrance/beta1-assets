@@ -1,14 +1,12 @@
 //! Cache des rendus Blender, adressé par leurs entrées (F-03, 2026-12-01).
 //!
-//! Un script Blender (planches d'effets, modèles convertis) est long à rendre :
+//! Un script Blender (planches d'effets, modèles) est long à rendre :
 //! les planches du feu prennent environ 13 minutes. Le Job `assets` tourne à
 //! chaque installation du chart et produit une nouvelle publication dès que
-//! l'image change ; sans cache, tout serait rendu à nouveau pour une ligne du
-//! manifeste.
+//! l'image change ; sans cache, tout serait rendu à nouveau pour une ligne de code.
 //!
 //! Chaque rendu a une **clé** : le hash de ses seules entrées (le script, les
-//! modules du dossier qu'il importe, la version de Blender et, s'il lit des
-//! sources, leurs empreintes au manifeste).
+//! modules du dossier qu'il importe et la version de Blender).
 //! Il est rangé sous `<cache>/<clé>/` ; un rendu dont la clé existe est repris
 //! (lien physique, copie à défaut) au lieu d'être refait. Comme un cache de
 //! build : on ne recompile que ce dont une entrée a changé. Le rendu n'a pas à
@@ -20,36 +18,10 @@ use std::path::Path;
 
 use sha2::{Digest, Sha256};
 
-use crate::manifeste::Asset;
-
 /// Version du format de la clé : la changer refait tous les rendus.
 const VERSION: &str = "rendus 1";
 /// Marqueur d'un rendu terminé.
 const FAIT: &str = "FAIT";
-
-/// Scripts qui ne lisent aucune source : leur clé ne dépend pas du manifeste.
-pub const SANS_SOURCES: [&str; 20] = [
-    "a400m.py",
-    "armement.py",
-    "avions.py",
-    "civils.py",
-    "constructions.py",
-    "ctm.py",
-    "eda-r.py",
-    "eda-s.py",
-    "effets.py",
-    "ferry.py",
-    "flotte.py",
-    "helicos.py",
-    "monuments.py",
-    "munitions.py",
-    "objets.py",
-    "pha-mistral.py",
-    "rafale.py",
-    "roulier.py",
-    "terrestres.py",
-    "trains.py",
-];
 
 /// Modules nommés par une ligne d'import Python (`from x import …`, `import x, y as z`).
 fn importes(ligne: &str) -> Vec<&str> {
@@ -85,17 +57,9 @@ pub fn contenu(scripts: &Path, script: &str) -> Result<Vec<u8>, String> {
     Ok(fichiers(scripts, script)?.into_iter().flat_map(|(_, texte)| texte.into_bytes()).collect())
 }
 
-/// Clé d'un rendu : script, version de Blender, et empreintes des sources s'il en lit.
-pub fn cle(script: &str, contenu: &[u8], blender: &str, assets: &[Asset]) -> String {
-    let mut sources = String::new();
-    if !SANS_SOURCES.contains(&script) {
-        for a in assets {
-            for f in &a.fichier {
-                sources.push_str(&format!("\n{}/{} {}", a.id, f.nom, f.sha256));
-            }
-        }
-    }
-    cle_de(script, contenu, blender, &sources)
+/// Clé d'un rendu : le script, ce qu'il contient, la version de Blender.
+pub fn cle(script: &str, contenu: &[u8], blender: &str) -> String {
+    cle_de(script, contenu, blender, "")
 }
 
 /// Clé d'un rendu dont `sources` dit tout ce qui y entre, en plus du script et de Blender.
@@ -184,17 +148,11 @@ mod tests {
 
     #[test]
     fn cles() {
-        let a = cle("effets.py", b"x", "Blender 5.3.0", &[]);
+        let a = cle("effets.py", b"x", "Blender 5.3.0");
         assert_eq!(a.len(), 32);
-        assert_eq!(a, cle("effets.py", b"x", "Blender 5.3.0", &[]));
-        assert_ne!(a, cle("effets.py", b"y", "Blender 5.3.0", &[]), "script changé");
-        assert_ne!(a, cle("effets.py", b"x", "Blender 5.4.0", &[]), "Blender changé");
-        // Les effets ne lisent aucune source : le manifeste n'y entre pas.
-        let assets = crate::manifeste::charger().unwrap_or_default();
-        assert_eq!(a, cle("effets.py", b"x", "Blender 5.3.0", &assets));
-        if !assets.is_empty() {
-            assert_ne!(cle("arbres.py", b"x", "B", &[]), cle("arbres.py", b"x", "B", &assets));
-        }
+        assert_eq!(a, cle("effets.py", b"x", "Blender 5.3.0"));
+        assert_ne!(a, cle("effets.py", b"y", "Blender 5.3.0"), "script changé");
+        assert_ne!(a, cle("effets.py", b"x", "Blender 5.4.0"), "Blender changé");
     }
 
     #[test]
@@ -211,11 +169,86 @@ mod tests {
         let scripts = Path::new(env!("CARGO_MANIFEST_DIR")).join("blender");
         for script in crate::conversion::SCRIPTS {
             let communs: &[&str] = match script {
-                "a400m.py" => &["nappes.py"],
-                "rafale.py" => &["nappes.py", "cellule.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
-                "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" | "ferry.py" | "roulier.py" => {
-                    &["navires.py", "formes.py", "nappes.py"]
-                }
+                "terrestres.py" => &[
+                    "nappes.py",
+                    "buffalo.py",
+                    "caesar.py",
+                    "caesar_mk1.py",
+                    "camions.py",
+                    "centaure.py",
+                    "crotale.py",
+                    "dcl.py",
+                    "deux_roues.py",
+                    "ebg.py",
+                    "egame.py",
+                    "gbc.py",
+                    "griffon.py",
+                    "griffon_versions.py",
+                    "jaguar.py",
+                    "leclerc.py",
+                    "lru.py",
+                    "mamba.py",
+                    "pfm.py",
+                    "petits_porteurs.py",
+                    "porte_char.py",
+                    "porteurs.py",
+                    "pvp.py",
+                    "serval.py",
+                    "souvim.py",
+                    "sprat.py",
+                    "trm.py",
+                    "vbci.py",
+                    "vbci_vci.py",
+                    "vbl.py",
+                    "vcp.py",
+                    "vps.py",
+                    "vt4.py",
+                    "engins.py",
+                    "roulants.py",
+                    "agricoles.py",
+                    "voitures.py",
+                    "routiers.py",
+                    "formes.py",
+                    "colis.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "largage.py",
+                    "toiles.py",
+                ],
+                "personnages.py" => &[
+                    "corps.py",
+                    "gens.py",
+                    "gestes.py",
+                    "soldats.py",
+                    "tenues.py",
+                    "zombies.py",
+                    "allures.py",
+                    "armes.py",
+                ],
+                "flotte.py" => &[
+                    "nappes.py",
+                    "brf.py",
+                    "chalutier.py",
+                    "charles_de_gaulle.py",
+                    "chasseur.py",
+                    "drone_surface.py",
+                    "fdi.py",
+                    "fremm.py",
+                    "cargos.py",
+                    "paquebot.py",
+                    "patrouilleur60.py",
+                    "patrouilleur.py",
+                    "pneumatique.py",
+                    "porte_conteneurs.py",
+                    "suffren.py",
+                    "vedettes.py",
+                    "voilier.py",
+                    "coques.py",
+                    "ancres.py",
+                    "charles_de_gaulle_peinture.py",
+                    "navires.py",
+                    "formes.py",
+                ],
                 "civils.py" => &[
                     "engins.py",
                     "nappes.py",
@@ -236,6 +269,58 @@ mod tests {
                     "largage.py",
                     "toiles.py",
                 ],
+                "a400m.py" => &["nappes.py"],
+                "rafale.py" => &["nappes.py", "cellule.py", "bombes.py", "missiles.py", "projectiles.py", "formes.py"],
+                "avions.py" => &[
+                    "nappes.py",
+                    "hercules.py",
+                    "bombardiers_eau.py",
+                    "drones.py",
+                    "mirage.py",
+                    "spyranger.py",
+                    "voilure.py",
+                    "bombes.py",
+                    "missiles.py",
+                    "cellule.py",
+                    "projectiles.py",
+                    "formes.py",
+                ],
+                "helicos.py" => &[
+                    "nappes.py",
+                    "cellule.py",
+                    "nh90.py",
+                    "caracal.py",
+                    "guepard.py",
+                    "gazelle.py",
+                    "tigre.py",
+                    "roulants.py",
+                    "missiles.py",
+                    "voilure.py",
+                    "formes.py",
+                    "colis.py",
+                    "bombes.py",
+                    "projectiles.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "largage.py",
+                    "toiles.py",
+                ],
+                "pha-mistral.py" | "eda-r.py" | "eda-s.py" | "ctm.py" | "ferry.py" | "roulier.py" => {
+                    &["navires.py", "formes.py", "nappes.py"]
+                }
+                "trains.py" => &[
+                    "nappes.py",
+                    "engins.py",
+                    "routiers.py",
+                    "voitures.py",
+                    "roulants.py",
+                    "formes.py",
+                    "colis.py",
+                    "conteneurs.py",
+                    "defenses.py",
+                    "largage.py",
+                    "toiles.py",
+                ],
                 "constructions.py" => &[
                     "nappes.py",
                     "aires.py",
@@ -245,8 +330,10 @@ mod tests {
                     "defenses.py",
                     "depots.py",
                     "energie.py",
+                    "fortifications.py",
                     "incinerateur.py",
                     "largage.py",
+                    "maritimes.py",
                     "ponts.py",
                     "terrassements.py",
                     "toiles.py",
@@ -283,99 +370,6 @@ mod tests {
                     "depots.py",
                     "toiles.py",
                 ],
-                "terrestres.py" => &[
-                    "nappes.py",
-                    "buffalo.py",
-                    "caesar.py",
-                    "camions.py",
-                    "centaure.py",
-                    "dcl.py",
-                    "deux_roues.py",
-                    "ebg.py",
-                    "egame.py",
-                    "griffon.py",
-                    "lru.py",
-                    "pfm.py",
-                    "petits_porteurs.py",
-                    "porte_char.py",
-                    "porteurs.py",
-                    "serval.py",
-                    "souvim.py",
-                    "sprat.py",
-                    "trm.py",
-                    "vbci.py",
-                    "vbl.py",
-                    "engins.py",
-                    "roulants.py",
-                    "agricoles.py",
-                    "routiers.py",
-                    "formes.py",
-                    "colis.py",
-                    "voitures.py",
-                    "conteneurs.py",
-                    "defenses.py",
-                    "largage.py",
-                    "toiles.py",
-                ],
-                "trains.py" => &[
-                    "nappes.py",
-                    "engins.py",
-                    "routiers.py",
-                    "voitures.py",
-                    "roulants.py",
-                    "formes.py",
-                    "colis.py",
-                    "conteneurs.py",
-                    "defenses.py",
-                    "largage.py",
-                    "toiles.py",
-                ],
-                "helicos.py" => &[
-                    "nappes.py",
-                    "cellule.py",
-                    "nh90.py",
-                    "caracal.py",
-                    "guepard.py",
-                    "gazelle.py",
-                    "roulants.py",
-                    "formes.py",
-                    "colis.py",
-                    "conteneurs.py",
-                    "defenses.py",
-                    "largage.py",
-                    "toiles.py",
-                ],
-                "flotte.py" => &[
-                    "nappes.py",
-                    "brf.py",
-                    "chalutier.py",
-                    "chasseur.py",
-                    "drone_surface.py",
-                    "fdi.py",
-                    "fremm.py",
-                    "cargos.py",
-                    "paquebot.py",
-                    "patrouilleur60.py",
-                    "patrouilleur.py",
-                    "pneumatique.py",
-                    "vedettes.py",
-                    "voilier.py",
-                    "coques.py",
-                    "navires.py",
-                    "formes.py",
-                ],
-                "avions.py" => &[
-                    "nappes.py",
-                    "hercules.py",
-                    "bombardiers_eau.py",
-                    "drones.py",
-                    "voilure.py",
-                    "bombes.py",
-                    "missiles.py",
-                    "cellule.py",
-                    "projectiles.py",
-                    "formes.py",
-                ],
                 "armement.py" => &[
                     "formes.py",
                     "nappes.py",
@@ -390,10 +384,6 @@ mod tests {
                     "largage.py",
                     "toiles.py",
                 ],
-                "personnages.py" => {
-                    &["corps.py", "gens.py", "gestes.py", "soldats.py", "tenues.py", "zombies.py", "armes.py"]
-                }
-                "militaires.py" => &["glb.py"],
                 _ => &[],
             };
             let lus = fichiers(&scripts, script).unwrap();
