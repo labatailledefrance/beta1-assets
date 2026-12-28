@@ -1,26 +1,35 @@
 //! Matières des murs, des toits, des sols et des chaussées (`surfaces.p24s`, E-01), sans source : chacune est une fonction
 //! ([`murs`], [`fabrique`], [`sols`]) qui dit la hauteur, la couleur et la rugosité d'un point. Couleur, relief, rugosité et
-//! creux viennent de la même hauteur. Les couches ajourées et le vitrail sont ceux de [`super::matieres`].
+//! creux viennent de la même hauteur. Le vitrail et les couches ajourées ([`mod@ajourees`]) sont dessinés. Un mod peut
+//! remplacer la couleur d'une matière par sa photo ([`photo`]).
 //!
 //! Format (petit-boutien) : `"P24S"`, u32 côté, u32 couches opaques, u32 couches ajourées, puis quatre tableaux, couche par
 //! couche, chacune du plus grand niveau au plus petit (512 à 1 px), en blocs que lit le GPU : couleurs (BC1, sRGB), reliefs
 //! (BC5 : x et y de la normale, +y vers le haut de l'image), surfaces (BC5 : rugosité, creux), ajourées (BC3, sRGB,
 //! opacité). Une couleur vaut 0,4 × (texel ÷ moyenne de la couche) : la teinte vient du jeu.
 
+pub mod ajourees;
 mod bruit;
 mod carte;
 mod fabrique;
 mod murs;
+mod niveaux;
+mod photo;
 mod sols;
 
-use std::path::Path;
+use std::collections::BTreeMap;
+use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicUsize, Ordering};
 
 use texpresso::Format;
 
 use super::dessin::{self, COTE, srgb};
-use super::matieres::{AJOUREES, ajourees, blocs, moitie, niveaux_couleur, octet};
+use ajourees::{AJOUREES, ajourees};
 use carte::{Carte, Matiere};
+use niveaux::{niveaux, octet};
+
+/// Photo (JPEG) que des mods donnent à une matière, par son nom.
+pub type Photos = BTreeMap<String, PathBuf>;
 
 /// Rang du vitrail, dessiné par [`dessin::vitrail`], dans l'ordre des couches qu'attend le client (module `matieres`).
 const VITRAIL: usize = murs::MURS.len() + fabrique::FABRIQUEES.len();
@@ -35,18 +44,6 @@ fn calculees() -> impl Iterator<Item = &'static Matiere> {
 /// Noms des matières calculées.
 pub fn noms() -> Vec<&'static str> {
     calculees().map(|m| m.nom).collect()
-}
-
-/// Tous les niveaux d'une image.
-fn niveaux<const N: usize>(mut v: Vec<[f32; N]>, format: Format, px: impl Fn(&[f32; N]) -> [u8; 4]) -> Vec<u8> {
-    let (mut o, mut cote) = (Vec::new(), COTE);
-    loop {
-        blocs(format, &v.iter().flat_map(&px).collect::<Vec<u8>>(), cote, &mut o);
-        if cote == 1 {
-            return o;
-        }
-        (v, cote) = (moitie(&v, cote), cote / 2);
-    }
 }
 
 /// Longueur d'une normale moyenne : 1 pour un plan, moins quand le relief qu'elle résume est en désordre.
@@ -82,21 +79,22 @@ fn vitrail() -> Carte {
 }
 
 /// Les couches opaques, dans l'ordre, une par tâche.
-fn opaques() -> Result<Vec<[Vec<u8>; 3]>, String> {
+fn opaques(photos: &Photos) -> Result<Vec<[Vec<u8>; 3]>, String> {
     let matieres: Vec<&Matiere> = calculees().collect();
     let suivante = AtomicUsize::new(0);
     let travailler = || {
         let mut faites = Vec::new();
         while let Some(m) = matieres.get(suivante.fetch_add(1, Ordering::Relaxed)) {
-            faites.push((m.nom, couche(&carte::calculer(m))));
+            let points = photos.get(m.nom).map_or_else(|| Ok(carte::points(m)), |p| photo::points(m, p))?;
+            faites.push((m.nom, couche(&carte::composer(&points, m.cote))));
         }
-        faites
+        Ok::<_, String>(faites)
     };
     let taches = std::thread::available_parallelism().map_or(1, usize::from).min(matieres.len());
     let mut faites = std::thread::scope(|s| {
         let fils: Vec<_> = (0..taches).map(|_| s.spawn(travailler)).collect();
         fils.into_iter()
-            .map(|f| f.join().map_err(|_| "surfaces : calcul interrompu".to_owned()))
+            .map(|f| f.join().map_err(|_| "surfaces : calcul interrompu".to_owned())?)
             .collect::<Result<Vec<_>, _>>()
     })?
     .concat();
@@ -108,8 +106,8 @@ fn opaques() -> Result<Vec<[Vec<u8>; 3]>, String> {
 }
 
 /// Produit `surfaces.p24s` (contenu du fichier) ; `racine` : les polices des inscriptions.
-pub fn convertir(racine: &Path) -> Result<Vec<u8>, String> {
-    let opaques = opaques()?;
+pub fn convertir(racine: &Path, photos: &Photos) -> Result<Vec<u8>, String> {
+    let opaques = opaques(photos)?;
     let mut o = b"P24S".to_vec();
     for n in [COTE, opaques.len(), AJOUREES] {
         o.extend((n as u32).to_le_bytes());
@@ -118,7 +116,7 @@ pub fn convertir(racine: &Path) -> Result<Vec<u8>, String> {
         opaques.iter().for_each(|c| o.extend(&c[tableau]));
     }
     for c in &ajourees(racine)? {
-        niveaux_couleur(c, true, &mut o);
+        o.extend(ajourees::niveaux(c));
     }
     Ok(o)
 }
@@ -166,7 +164,7 @@ mod tests {
     #[test]
     fn une_couche_a_tous_ses_niveaux() {
         let plat = |_: f32, y: f32| carte::Point { h: 0.0, c: [2.0, 1.0, 0.5 + y], r: 0.5 };
-        let k = carte::calculer(&Matiere { nom: "plate", cote: 1.0, f: plat });
+        let k = carte::composer(&carte::points(&Matiere { nom: "plate", cote: 1.0, f: plat }), 1.0);
         let moyenne = k.c.iter().map(|c| c[2]).sum::<f32>() / k.c.len() as f32;
         assert!((moyenne - 1.0).abs() < 1e-3 && k.n.iter().all(|n| n[2] > 0.999) && k.o.iter().all(|o| *o > 0.999));
         let blocs: usize = (0..=COTE.trailing_zeros()).map(|z| (COTE >> z).div_ceil(4).pow(2)).sum();

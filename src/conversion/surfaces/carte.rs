@@ -4,7 +4,8 @@ use crate::conversion::dessin::COTE;
 
 /// Échantillons par pixel et par côté.
 const FIN: usize = 2;
-const N: usize = COTE * FIN;
+/// Points par côté.
+pub const N: usize = COTE * FIN;
 
 /// Un point d'une matière : hauteur (m), couleur (relative, sa moyenne est ramenée à 1), rugosité.
 #[derive(Clone, Copy)]
@@ -30,7 +31,7 @@ pub struct Carte {
 }
 
 /// Flou d'une image qui se répète : quatre passes de boîte de rayon `r`.
-fn flou(v: &[f32], r: usize) -> Vec<f32> {
+pub fn flou(v: &[f32], r: usize) -> Vec<f32> {
     let passe = |v: &[f32]| {
         let mut o = vec![0.0; N * N];
         for j in 0..N {
@@ -65,12 +66,15 @@ fn reduire<const K: usize>(v: impl Fn(usize) -> [f32; K]) -> Vec<[f32; K]> {
         .collect()
 }
 
-/// Textures d'une matière.
-pub fn calculer(m: &Matiere) -> Carte {
-    let p: Vec<Point> =
-        (0..N * N).map(|k| (m.f)(((k % N) as f32 + 0.5) / N as f32, ((k / N) as f32 + 0.5) / N as f32)).collect();
+/// Les points d'une matière, ligne par ligne.
+pub fn points(m: &Matiere) -> Vec<Point> {
+    (0..N * N).map(|k| (m.f)(((k % N) as f32 + 0.5) / N as f32, ((k / N) as f32 + 0.5) / N as f32)).collect()
+}
+
+/// Textures d'une couche dont voici les points et le côté d'une répétition (m).
+pub fn composer(p: &[Point], cote: f32) -> Carte {
     let h: Vec<f32> = p.iter().map(|q| q.h).collect();
-    let pas = m.cote / N as f32;
+    let pas = cote / N as f32;
     // Creux : ce qui est plus bas que ses alentours voit moins de ciel, à trois échelles.
     let mut o = vec![1.0f32; N * N];
     for r in [3usize, 9, 27] {

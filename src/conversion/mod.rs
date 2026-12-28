@@ -5,9 +5,8 @@
 //!   `arbres.p24a` et `arbres.p24t` (modélisés par `blender/arbres.py`, sans source), véhicules, aéronefs et navires militaires
 //!   texturés en `vehicules/<nom>.p24v` (un fichier par modèle), constructions en
 //!   `constructions.p24v` et, modélisées par `blender/constructions.py` sans source, en
-//!   `constructions-projet.p24v` (Blender, scripts de `blender/`), `textures.p24t`, matières des
-//!   bâtiments vus de près en `matieres.p24m`, matières des murs, des toits, des sols et des
-//!   chaussées calculées sans source en `surfaces.p24s` ; véhicules militaires et civils, hélicoptères,
+//!   `constructions-projet.p24v` (Blender, scripts de `blender/`), matières des murs, des toits, des
+//!   sols et des chaussées calculées sans source en `surfaces.p24s` ; véhicules militaires et civils, hélicoptères,
 //!   avions et drones à hélices, trains, frégates, patrouilleurs, vedettes, cargos et munitions en
 //!   vol, armes et outils portés vus seuls, monuments, modélisés par `blender/terrestres.py`,
 //!   `civils.py`, `helicos.py`, `avions.py`, `trains.py`, `flotte.py`, `munitions.py`, `armement.py`
@@ -15,8 +14,7 @@
 //!   cargaison et mobilier urbain, modélisés par `blender/objets.py` sans source, en
 //!   `objets-projet.p24v` ;
 //! - `sons/` : WAV mono 16 bits et deux OGG, et les sons provisoires ;
-//! - `icones/` : icônes provisoires (PNG) ; `modeles/effets-provisoires.p24t` et
-//!   `modeles/textures-provisoires.p24t` : planches et textures provisoires
+//! - `icones/` : icônes provisoires (PNG) ; `modeles/effets-provisoires.p24t` : planches provisoires
 //!   ([`provisoires`], depuis `inventaire.toml`) ;
 //! - `polices/` : VT323, Jersey 10, OpenDyslexic, DotGothic16 et leurs licences ;
 //! - `ATTRIBUTIONS.md`, pour l'écran de crédits.
@@ -24,13 +22,11 @@
 //! Blender ne sert qu'aux maillages et aux animations ; le reste est en Rust.
 
 pub mod dessin;
-pub mod matieres;
 pub mod mt;
 pub mod provisoires;
 pub mod rendus;
 pub mod sons;
 pub mod surfaces;
-pub mod textures;
 pub mod wav;
 
 use std::ffi::OsStr;
@@ -41,6 +37,7 @@ use std::process::Command;
 use crate::attributions;
 use crate::inventaire::Inventaire;
 use crate::manifeste::Asset;
+use surfaces::Photos;
 
 /// Modèles lus par les scripts Blender (id du manifeste, fichier).
 pub const ENTREES_BLENDER: [(&str, &str); 46] = [
@@ -111,13 +108,7 @@ pub const POLICES: [(&str, &str, &str); 8] = [
 /// Tous les fichiers lus par la conversion, ceux de Blender en premier.
 pub fn entrees() -> Vec<(&'static str, &'static str)> {
     let mut e: Vec<(&str, &str)> = ENTREES_BLENDER.to_vec();
-    e.extend(textures::COUCHES.iter().map(|(id, nom, _)| (*id, *nom)));
-    for (id, nom, _) in textures::BATIMENTS {
-        if !e.contains(&(id, nom)) {
-            e.push((id, nom));
-        }
-    }
-    e.extend(matieres::entrees().into_iter().filter(|x| !e.contains(x)).collect::<Vec<_>>());
+    e.extend(surfaces::ajourees::POLICES);
     e.extend(sons::ENTREES);
     e.extend(POLICES.iter().map(|(id, nom, _)| (*id, *nom)));
     e
@@ -206,12 +197,12 @@ fn ecrire(chemin: &Path, contenu: &[u8]) -> Result<(), String> {
     fs::write(chemin, contenu).map_err(|e| format!("{}: {e}", chemin.display()))
 }
 
-/// Convertit les fichiers téléchargés sous `racine` ; `photos` : la même racine, où des mods ont remplacé des
-/// photos de textures ([`crate::mods::photos`]).
+/// Convertit les fichiers téléchargés sous `racine` ; `photos` : celles que des mods donnent aux matières
+/// ([`crate::mods::photos`]).
 pub fn convertir(
     assets: &[Asset],
     racine: &Path,
-    photos: Option<&Path>,
+    photos: &Photos,
     sortie: &Path,
     blender: Option<&Blender>,
 ) -> Result<(), String> {
@@ -229,27 +220,18 @@ pub fn convertir(
     for d in [&modeles, &polices] {
         fs::create_dir_all(d).map_err(|e| format!("{}: {e}", d.display()))?;
     }
-    let photos = photos.unwrap_or(racine);
-    ecrire(&modeles.join("textures.p24t"), &textures::convertir(photos)?)?;
-    println!("textures : {} couches", textures::COUCHES.len());
-    ecrire(&modeles.join("batiments.p24t"), &textures::convertir_batiments(photos)?)?;
-    println!("grain des bâtiments : {} couches", textures::BATIMENTS.len());
-    ecrire(&modeles.join("matieres.p24m"), &matieres::convertir(photos)?)?;
-    println!("matières des bâtiments : {} opaques, {} ajourées", matieres::OPAQUES, matieres::AJOUREES);
-    ecrire(&modeles.join("surfaces.p24s"), &surfaces::convertir(racine)?)?;
+    ecrire(&modeles.join("surfaces.p24s"), &surfaces::convertir(racine, photos)?)?;
     println!(
         "surfaces : {} opaques, {} ajourées ({})",
         surfaces::OPAQUES,
-        matieres::AJOUREES,
+        surfaces::ajourees::AJOUREES,
         surfaces::noms().join(", ")
     );
-    ecrire(&modeles.join("sol.p24t"), &textures::convertir_sol(photos)?)?;
-    println!("grain du sol : {} couches", textures::SOL.len());
     let s = sons::convertir(racine, &sortie.join("sons"))?;
     println!("sons : {} fichiers", s.len());
     let inventaire = Inventaire::charger().map_err(|e| e.join("\n"))?;
     let p = provisoires::convertir(racine, sortie, &inventaire)?;
-    println!("provisoires (sons, icônes, effets, textures) : {p} fichiers");
+    println!("provisoires (sons, icônes, effets) : {p} fichiers");
     for (id, nom, but) in POLICES {
         fs::copy(racine.join(id).join(nom), polices.join(but)).map_err(|e| format!("{id}/{nom}: {e}"))?;
     }

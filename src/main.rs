@@ -133,12 +133,7 @@ fn publier(o: &Publier, assets: &[manifeste::Asset]) -> Result<String, String> {
                 o.sources.display()
             ));
         }
-        let liens = travail.join("photos");
-        let photos = mods::photos(&mods, &o.sources, &liens)?;
-        conversion::convertir(assets, &o.sources, photos.as_deref(), travail, Some(&b))?;
-        if photos.is_some() {
-            std::fs::remove_dir_all(&liens).map_err(|e| format!("{} : {e}", liens.display()))?;
-        }
+        conversion::convertir(assets, &o.sources, &mods::photos(&mods, &o.sources), travail, Some(&b))?;
         if !mods.is_empty() {
             println!("mods : {} assets", mods::poser(&mods, &o.sources, travail, &b)?);
             let credits = attributions::generer(assets)
@@ -242,7 +237,13 @@ fn main() -> ExitCode {
         }
         Commande::Convertir { racine, sortie, blender, scripts, sans_blender, cache } => {
             let b = conversion::Blender { executable: blender, scripts, cache };
-            match conversion::convertir(&assets, &racine, None, &sortie, (!sans_blender).then_some(&b)) {
+            match conversion::convertir(
+                &assets,
+                &racine,
+                &conversion::surfaces::Photos::new(),
+                &sortie,
+                (!sans_blender).then_some(&b),
+            ) {
                 Ok(()) => ExitCode::SUCCESS,
                 Err(e) => {
                     eprintln!("conversion : {e}");
