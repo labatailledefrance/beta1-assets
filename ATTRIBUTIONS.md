@@ -52,43 +52,6 @@ Fichier généré depuis `manifeste.toml` (`cargo run -- attributions --ecrire`)
 | [Truck](https://poly.pizza/m/cXw6oiFtZ8) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | camion militaire : échelle, réduction, peint en vert armée |
 | [Tree](https://poly.pizza/m/2paAm1ja4w) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | échelle, réduction, matériaux mats |
 | [SWAT](https://poly.pizza/m/Btfn3G5Xv4) | Quaternius | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | squelette et animations seuls : bras et appuis recalculés, sur les personnages du projet |
-| [Aerial Grass Rock](https://polyhaven.com/a/aerial_grass_rock) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Aerial Sand](https://polyhaven.com/a/aerial_sand) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Brown Mud](https://polyhaven.com/a/brown_mud) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Cliff Side](https://polyhaven.com/a/cliff_side) | James Ray Cock, Jenelle van Heerden, Dario Barresi | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Forest Ground 04](https://polyhaven.com/a/forest_ground_04) | Rob Tuytel, Rico Cilliers | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Asphalt 02](https://polyhaven.com/a/asphalt_02) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Castle Wall Slates](https://polyhaven.com/a/castle_wall_slates) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Roof Slates 02](https://polyhaven.com/a/roof_slates_02) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Roof Tiles 14](https://polyhaven.com/a/roof_tiles_14) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Cobblestone Floor 04](https://polyhaven.com/a/cobblestone_floor_04) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Old Stone Wall 02](https://polyhaven.com/a/old_stone_wall_02) | Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Leafy Grass](https://polyhaven.com/a/leafy_grass) | Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne |
-| [Brick Wall 001](https://polyhaven.com/a/brick_wall_001) | Rob Tuytel, Dimitrios Savva | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
-| [Plastered Wall 02](https://polyhaven.com/a/plastered_wall_02) | Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
-| [Old Planks 02](https://polyhaven.com/a/old_planks_02) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
-| [Corrugated Iron](https://polyhaven.com/a/corrugated_iron) | Jenelle van Heerden, Dimitrios Savva | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
-| [Concrete](https://polyhaven.com/a/concrete) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 256 px, détail autour de la moyenne |
-| [Castle Wall Variation](https://polyhaven.com/a/castle_wall_varriation) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Medieval Blocks 03](https://polyhaven.com/a/medieval_blocks_03) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Yellow Stone Wall](https://polyhaven.com/a/yellow_stone_wall) | Sơn Nguyễn | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [White Sandstone Bricks 03](https://polyhaven.com/a/white_sandstone_bricks_03) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Red Brick](https://polyhaven.com/a/red_brick) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Plastered Wall 03](https://polyhaven.com/a/plastered_wall_03) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Worn Mossy Plasterwall](https://polyhaven.com/a/worn_mossy_plasterwall) | Amal Kumar | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Concrete Layers 02](https://polyhaven.com/a/concrete_layers_02) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Concrete Wall 008](https://polyhaven.com/a/concrete_wall_008) | Dario Barresi, Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Weathered Plank Siding](https://polyhaven.com/a/weathered_plank_siding) | Dimitrios Savva | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [White Planks Clean](https://polyhaven.com/a/white_planks_clean) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Clay Roof Tiles 02](https://polyhaven.com/a/clay_roof_tiles_02) | Amal Kumar | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Clay Roof Tiles 03](https://polyhaven.com/a/clay_roof_tiles_03) | Amal Kumar | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Ceramic Roof 01](https://polyhaven.com/a/ceramic_roof_01) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Roof Slates 03](https://polyhaven.com/a/roof_slates_03) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Worn Corrugated Iron](https://polyhaven.com/a/worn_corrugated_iron) | Jenelle van Heerden, Dimitrios Savva | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Box Profile Metal Sheet](https://polyhaven.com/a/box_profile_metal_sheet) | Amal Kumar | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Gravel Concrete 02](https://polyhaven.com/a/gravel_concrete_02) | Dario Barresi, Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Patterned Cobblestone](https://polyhaven.com/a/patterned_cobblestone) | Rob Tuytel | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
-| [Concrete Block Wall](https://polyhaven.com/a/concrete_block_wall) | Charlotte Baglioni | [CC0-1.0](https://creativecommons.org/publicdomain/zero/1.0/) | 512 px, détail autour de la moyenne, grandes taches effacées |
 | [Old Standard TT](https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/oldstandardtt) | The Old Standard Project Authors | [OFL-1.1](https://openfontlicense.org/) | inscriptions des façades, dessinées en image |
 | [Anton](https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/anton) | The Anton Project Authors | [OFL-1.1](https://openfontlicense.org/) | inscriptions des façades, dessinées en image |
 | [DotGothic16](https://github.com/google/fonts/tree/9a6cc6b8ce992aff77b69c857c46af0b42cdff76/ofl/dotgothic16) | The DotGothic16 Project Authors (Fontworks) | [OFL-1.1](https://openfontlicense.org/) | aucune |

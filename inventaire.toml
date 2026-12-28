@@ -12,8 +12,8 @@
 # priorite : 1 premier prototype jouable, 2 cœur du jeu, 3 plus tard.
 #
 # Qui fait les provisoires : `assets convertir` (src/conversion/provisoires/ :
-# sons, icônes, effets, textures). Un modèle n'en a pas : il est fait pour de
-# bon, par un script de blender/.
+# sons, icônes, effets). Un modèle ou une matière n'en a pas : il est fait pour
+# de bon, par un script de blender/ ou par src/conversion/surfaces/.
 # `cargo test` vérifie que chaque provisoire est fait, et que tout ce qui est
 # fait en provisoire est ici. Le vrai asset trouvé, sa ligne passe à "integre"
 # et son provisoire est retiré.
@@ -767,24 +767,21 @@ effets = [
   { id = "largage-retardant", titre = "Largage de retardant (Dash 8 ; shader, sans planche)", priorite = 3, etat = "integre" },
 ]
 
-# --- Textures du monde (tuilables, ramenées autour de leur moyenne) ----------
-# Intégrées : modeles/batiments.p24t, modeles/matieres.p24m et modeles/sol.p24t (Poly Haven),
-# modeles/surfaces.p24s (calculées par src/conversion/surfaces/).
-# Provisoires : modeles/textures-provisoires.p24t, une couche de 256 px chacune,
-# dans l'ordre ci-dessous : damier de la teinte et magenta.
+# --- Matières du monde (tuilables, ramenées autour de leur moyenne) ----------
+# Calculées par src/conversion/surfaces/ : modeles/surfaces.p24s. Pas de provisoire.
 textures = [
   { id = "mur-pierre", titre = "Mur : pierre", priorite = 1, etat = "integre" },
   { id = "mur-meuliere", titre = "Mur : meulière", priorite = 1, etat = "integre" },
   { id = "mur-enduit", titre = "Mur : enduit (crépi, béton, aggloméré)", priorite = 1, etat = "integre" },
   { id = "mur-brique", titre = "Mur : brique", priorite = 1, etat = "integre" },
   { id = "mur-bois", titre = "Mur : bois", priorite = 1, etat = "integre" },
-  { id = "mur-granite", titre = "Mur : granite", priorite = 1, etat = "provisoire", teinte = [128, 126, 124] },
-  { id = "mur-colombages", titre = "Mur : colombages", priorite = 1, etat = "provisoire", teinte = [170, 150, 120] },
+  { id = "mur-granite", titre = "Mur : granite", priorite = 1, etat = "integre" },
+  { id = "mur-colombages", titre = "Mur : colombages", priorite = 1, etat = "integre" },
   { id = "toit-tuiles", titre = "Toit : tuiles (plate et canal)", priorite = 1, etat = "integre" },
-  { id = "toit-tuile-canal", titre = "Toit : tuile canal", priorite = 1, etat = "provisoire", teinte = [176, 98, 66] },
+  { id = "toit-tuile-canal", titre = "Toit : tuile canal", priorite = 1, etat = "integre" },
   { id = "toit-ardoise", titre = "Toit : ardoise", priorite = 1, etat = "integre" },
   { id = "toit-tole", titre = "Toit : tôle (et zinc)", priorite = 1, etat = "integre" },
-  { id = "toit-zinc", titre = "Toit : zinc", priorite = 1, etat = "provisoire", teinte = [140, 146, 150] },
+  { id = "toit-zinc", titre = "Toit : zinc", priorite = 1, etat = "integre" },
   { id = "toit-beton", titre = "Toit : béton (toit-terrasse)", priorite = 1, etat = "integre" },
   { id = "sol-herbe", titre = "Sol : herbe", priorite = 1, etat = "integre" },
   { id = "sol-terre", titre = "Sol : terre", priorite = 1, etat = "integre" },
@@ -794,7 +791,7 @@ textures = [
   { id = "sol-roche", titre = "Sol : roche", priorite = 1, etat = "integre" },
   { id = "sol-asphalte", titre = "Sol : asphalte", priorite = 1, etat = "integre" },
   { id = "sol-paves", titre = "Sol : pavés", priorite = 1, etat = "integre" },
-  { id = "sol-champ", titre = "Sol : champ (cultures)", priorite = 1, etat = "provisoire", teinte = [150, 140, 80] },
+  { id = "sol-champ", titre = "Sol : champ (cultures), l'herbe teintée en attendant", priorite = 1, etat = "en-attendant" },
 ]
 
 # --- Polices (polices/) --------------------------------------------------------

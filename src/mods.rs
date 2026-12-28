@@ -14,7 +14,8 @@ use beta1_mods::assets::{self, Asset, Assets, Genre, Image, Repertoire};
 use beta1_mods::manifeste;
 use sha2::{Digest, Sha256};
 
-use crate::conversion::{self, Blender, rendus, sons};
+use crate::conversion::surfaces::{self, Photos};
+use crate::conversion::{Blender, rendus, sons};
 use crate::inventaire::{CategorieModele, Inventaire};
 use crate::manifeste::{Asset as Oeuvre, Fichier};
 use crate::verification;
@@ -50,7 +51,6 @@ pub fn image(inventaire: &Inventaire) -> Image {
         let nom = |l: &str| Some(l.split_once("  ")?.1.strip_prefix(dossier)?.strip_suffix(extension)?.to_owned());
         SORTIES.lines().filter_map(nom).collect()
     };
-    let photos = conversion::entrees_sans_blender();
     use CategorieModele as C;
     Image {
         vehicules: modeles(|c| {
@@ -60,7 +60,7 @@ pub fn image(inventaire: &Inventaire) -> Image {
         personnages: inventaire.personnages.iter().map(|p| p.id.clone()).collect(),
         icones: sorties("icones/", ".png"),
         sons: sorties("sons/", ".wav"),
-        textures: photos.iter().filter(|(_, n)| n.ends_with(".jpg")).map(|(id, n)| format!("{id}/{n}")).collect(),
+        textures: surfaces::noms().into_iter().map(str::to_owned).collect(),
     }
 }
 
@@ -159,28 +159,15 @@ fn fichier(m: &Mod, a: &Asset, racine: &Path) -> PathBuf {
     }
 }
 
-/// Une racine où les photos que des mods remplacent sont les leurs, et tous les autres fichiers de la conversion ceux
-/// de `racine` ; `None` si aucun n'en remplace.
-pub fn photos(mods: &[Mod], racine: &Path, dossier: &Path) -> Result<Option<PathBuf>, String> {
-    let remplacees: Vec<(&Mod, &Asset, &str)> = tous(mods)
+/// Les photos que des mods donnent aux matières de `base` : celle du dernier chargé l'emporte.
+pub fn photos(mods: &[Mod], racine: &Path) -> Photos {
+    tous(mods)
         .filter(|(_, a)| a.genre == Genre::Texture)
-        .filter_map(|(m, a)| Some((m, a, a.remplace.as_deref()?.trim_start_matches("base:"))))
-        .collect();
-    if remplacees.is_empty() {
-        return Ok(None);
-    }
-    let lier = |de: &Path, nom: &str| {
-        let but = dossier.join(nom);
-        creer_parent(&but)?;
-        rendus::lier_fichier(de, &but)
-    };
-    for (id, nom) in conversion::entrees_sans_blender() {
-        lier(&racine.join(id).join(nom), &format!("{id}/{nom}"))?;
-    }
-    for (m, a, nom) in remplacees {
-        lier(&fichier(m, a, racine), nom)?;
-    }
-    Ok(Some(dossier.to_owned()))
+        .filter_map(|(m, a)| {
+            let matiere = a.remplace.as_deref()?.trim_start_matches("base:");
+            Some((matiere.to_owned(), fichier(m, a, racine)))
+        })
+        .collect()
 }
 
 fn creer_parent(chemin: &Path) -> Result<(), String> {
@@ -193,7 +180,7 @@ pub fn poser(mods: &[Mod], racine: &Path, sortie: &Path, blender: &Blender) -> R
     let mut n = 0;
     let mut version = None;
     for (m, a) in tous(mods) {
-        // Une texture est déjà dans les tableaux ([`photos`]).
+        // Une texture est déjà dans les matières ([`photos`]).
         let Some(place) = a.genre.place() else { continue };
         let (source, id) = (fichier(m, a, racine), a.identifiant(&m.id));
         let refus = |e: String| format!("{} : asset « {} » : {e}", m.id, a.id);
@@ -325,7 +312,7 @@ mod tests {
             (&i.personnages, "zombie_casual"),
             (&i.icones, "ressources/acier"),
             (&i.sons, "tir-hk416f"),
-            (&i.textures, "polyhaven-brick-wall-001/brick_wall_001.jpg"),
+            (&i.textures, "brique"),
         ] {
             assert!(noms.iter().any(|n| n == attendu), "{attendu}");
         }
@@ -381,23 +368,21 @@ mod tests {
         assert!(icone(&png(COTE_ICONE + 1)).is_err() && icone(&png(0)).is_err() && icone(b"\x89PNG").is_err());
     }
 
-    /// Une photo remplacée est celle du mod ; les autres restent celles de `base`.
+    /// Une matière prend la photo du dernier mod qui la remplace ; une matière inconnue est refusée.
     #[test]
-    fn photos_remplacees() {
-        let (r, racine, d) = (dossier("photos-mod"), dossier("photos-racine"), dossier("photos-lien"));
-        for (id, nom) in conversion::entrees_sans_blender() {
-            fs::create_dir_all(racine.join(id)).unwrap();
-            fs::write(racine.join(id).join(nom), b"base").unwrap();
-        }
-        let photo = b"\xff\xd8\xff\xe0 du mod".to_vec();
-        let brique = "polyhaven-brick-wall-001/brick_wall_001.jpg";
-        ecrire(&r, "a", &asset("b", "texture", "b.jpg", &format!("base:{brique}")), &[("b.jpg", photo.clone())]);
-        let mods = lire(&r, &["a".into()], image_du_depot()).unwrap();
-        assert_eq!(photos(&[], &racine, &d), Ok(None));
-        assert_eq!(photos(&mods, &racine, &d), Ok(Some(d.clone())));
-        assert_eq!(fs::read(d.join(brique)).unwrap(), photo);
-        assert_eq!(fs::read(racine.join(brique)).unwrap(), b"base", "la source reste intacte");
-        assert_eq!(fs::read(d.join("polyhaven-concrete/concrete.jpg")).unwrap(), b"base");
+    fn photos_des_matieres() {
+        let r = dossier("photos-mod");
+        let photo = |id: &str, cible: &str| {
+            let jpeg = b"\xff\xd8\xff\xe0 du mod".to_vec();
+            ecrire(&r, id, &asset("b", "texture", "b.jpg", &format!("base:{cible}")), &[("b.jpg", jpeg)]);
+        };
+        photo("a", "brique");
+        photo("b", "brique");
+        photo("c", "absente");
+        let mods = lire(&r, &["a".into(), "b".into()], image_du_depot()).unwrap();
+        assert!(photos(&[], Path::new("/s")).is_empty());
+        assert_eq!(photos(&mods, Path::new("/s")), Photos::from([("brique".into(), r.join("b/assets/b.jpg"))]));
+        assert!(lire(&r, &["c".into()], image_du_depot()).is_err());
     }
 
     /// Une source externe se télécharge comme un asset du manifeste, sous `mods/<mod>/`.

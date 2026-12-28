@@ -1,10 +1,10 @@
 # beta1-assets
 
-Assets tiers de [La Bataille de France](https://labatailledefrance.fr), jeu vidéo open source de reconquête de la France face aux zombies : modèles 3D, textures, sons et polices. **Le dépôt ne contient aucun asset** : seulement leur manifeste ([manifeste.toml](manifeste.toml) : URL, taille, SHA-256, licence, auteur), figé comme un lockfile, et l'outil `assets`, qui les télécharge, les vérifie et les convertit dans les formats du jeu (Blender pour les maillages, Rust pour le reste).
+Assets tiers de [La Bataille de France](https://labatailledefrance.fr), jeu vidéo open source de reconquête de la France face aux zombies : modèles 3D, sons et polices ; et matières des murs, des toits et des sols, que l'outil calcule. **Le dépôt ne contient aucun asset tiers** : seulement leur manifeste ([manifeste.toml](manifeste.toml) : URL, taille, SHA-256, licence, auteur), figé comme un lockfile, et l'outil `assets`, qui les télécharge, les vérifie et les convertit dans les formats du jeu (Blender pour les maillages, Rust pour le reste).
 
 Un **mod** peut apporter ses propres modèles, icônes, sons et textures, déclarés dans son `assets.toml` : l'outil les convertit et les publie avec ceux du jeu (voir [Assets d'un mod](#assets-dun-mod)).
 
-L'[inventaire](inventaire.toml) liste tout ce dont le jeu a besoin, un asset par ligne, avec son état : intégré, en attendant (bouche-trou tiers), ou provisoire. Un son, une icône, une planche d'effet ou une texture qui manque a un **provisoire** fait par le projet, que son damier magenta signale s'il se voit ; le vrai asset trouvé le remplace. Les modèles n'en ont pas : ceux qu'aucune source ne donne sont modélisés par les scripts de [blender/](blender).
+L'[inventaire](inventaire.toml) liste tout ce dont le jeu a besoin, un asset par ligne, avec son état : intégré, en attendant (bouche-trou tiers), ou provisoire. Un son, une icône ou une planche d'effet qui manque a un **provisoire** fait par le projet, que son damier magenta signale s'il se voit ; le vrai asset trouvé le remplace. Les modèles n'en ont pas : ceux qu'aucune source ne donne sont modélisés par les scripts de [blender/](blender).
 
 Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/labatailledefrance/beta1-helm)) lance `assets publier` ; le résultat est servi sur le web, et le [client](https://github.com/labatailledefrance/beta1-client) le télécharge.
 
@@ -21,8 +21,8 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 │   ├── telechargement.rs  téléchargement vérifié (HTTPS, API de Sketchfab), archives zip
 │   ├── inventaire.rs      validation de l'inventaire
 │   ├── mods.rs            assets des mods : lecture, conversion, place dans la publication
-│   ├── conversion/        textures et sons en Rust, appel de Blender pour les maillages ;
-│   │                      provisoires/ : sons, icônes, effets et textures provisoires
+│   ├── conversion/        matières et sons en Rust, appel de Blender pour les maillages ;
+│   │                      provisoires/ : sons, icônes et effets provisoires
 │   │                      surfaces/ : matières des murs, des toits, des sols et des chaussées, calculées
 │   └── publication.rs     publication complète, servie aux joueurs
 ├── blender/               scripts Blender : véhicules, personnages animés, matériel militaire,
@@ -70,7 +70,7 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 
 Règles pour contribuer :
 
-- Licences acceptées : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, CC-BY-NC-4.0, OFL-1.1**. `cargo test` refuse toute autre licence, un hôte de téléchargement inconnu (HTTPS seul : Poly Pizza, Poly Haven, OpenGameArt, GitHub ; Sketchfab par son API) et un ATTRIBUTIONS.md qui n'est pas à jour.
+- Licences acceptées : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, CC-BY-NC-4.0, OFL-1.1**. `cargo test` refuse toute autre licence, un hôte de téléchargement inconnu (HTTPS seul : Poly Pizza, OpenGameArt, GitHub ; Sketchfab par son API) et un ATTRIBUTIONS.md qui n'est pas à jour.
 - Modèles 3D faits par IA acceptés, aux mêmes conditions de licence et de qualité que les autres ; le dire dans la PR.
 - Ajouter un asset : un `[[asset]]` dans `manifeste.toml` (champs décrits en tête du fichier), avec la taille et le SHA-256 donnés par `assets empreinte`, puis `assets attributions --ecrire`, `cargo test` et une PR, relue comme un ajout de dépendance.
 - Remplacer un provisoire : sa ligne de `inventaire.toml` passe à `integre` et sa recette est retirée ; `cargo test` vérifie que les deux concordent.
@@ -104,7 +104,7 @@ licence = "CC0-1.0"
 | `personnage` | `.vat`, écrit par les scripts de [blender/](blender) | `<mod>:<id>` |
 | `icone` | PNG de 256 pixels de côté au plus | `<categorie>/<objet>`, celui de l'objet du catalogue |
 | `son` | WAV 16 ou 24 bits | celui que le client demande (`tir-<arme>`, `moteur-camion`…) |
-| `texture` | JPEG carré | `remplace` désigne la photo de `base` à remplacer (`assets liste`) |
+| `texture` | JPEG carré, qui se répète sans couture ; l'outil en tire la couleur et le relief | `remplace` désigne la matière de `base` à remplacer (`base:brique` ; les autres : `assets liste`) |
 
 Un nom d'icône ou de son déjà pris demande `remplace`. Un mod ne remplace que les assets d'un mod dont il dépend (`mod.toml`).
 
@@ -115,7 +115,7 @@ Prérequis : Rust par [rustup](https://rustup.rs) (la version fixée par `rust-t
 ```sh
 cargo build --release                    # target/release/assets
 cargo test                               # dont la validation du manifeste
-essais/conversion.sh telecharger essai   # entrées des textures, sons et polices
+essais/conversion.sh telecharger essai   # entrées des sons et des polices
 essais/conversion.sh verifier essai      # conversion sans Blender, empreintes comparées à essais/
 docker build -t beta1-assets .           # images de base sur dhi.io (docker login dhi.io)
 ```
@@ -124,4 +124,4 @@ La CI lance l'essai de conversion à chaque PR. Après fusion, elle publie l'ima
 
 ## Licence
 
-Code et scripts sous AGPL-3.0-or-later ([LICENSE](LICENSE)). Chaque asset tiers garde sa licence, citée dans [ATTRIBUTIONS.md](ATTRIBUTIONS.md) ; les assets produits par le projet (modèles de `blender/` sans source, arbres, effets et provisoires) sont sous CC-BY-SA-4.0. Contribuer : [CONTRIBUTING.md](https://github.com/labatailledefrance/.github/blob/main/CONTRIBUTING.md).
+Code et scripts sous AGPL-3.0-or-later ([LICENSE](LICENSE)). Chaque asset tiers garde sa licence, citée dans [ATTRIBUTIONS.md](ATTRIBUTIONS.md) ; les assets produits par le projet (modèles de `blender/` sans source, arbres, matières, effets et provisoires) sont sous CC-BY-SA-4.0. Contribuer : [CONTRIBUTING.md](https://github.com/labatailledefrance/.github/blob/main/CONTRIBUTING.md).

@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
-# Essai de conversion, sans Blender : télécharge les seules entrées des
-# textures, sons et police (Poly Pizza refuse les IP de datacenter, dont la
-# CI), les convertit, puis compare les empreintes à essais/sorties.sha256. Les sons et la police sont identiques
-# octet pour octet à ceux de P-26 ; textures.p24t est figé ici.
+# Essai de conversion, sans Blender : télécharge les seules entrées des sons et
+# des polices (Poly Pizza refuse les IP de datacenter, dont la CI), les
+# convertit, calcule les matières, puis compare les empreintes à
+# essais/sorties.sha256.
 #   essais/conversion.sh telecharger <dossier>
 #   essais/conversion.sh verifier <dossier>
 set -euo pipefail

@@ -15,8 +15,8 @@ jobs:
     uses: labatailledefrance/.github/.github/workflows/rust.yml@90d53ce5557b07ad1d86e7457011395e288af0cc # v2.9.0
     permissions:
       contents: read
-  # Téléchargement réel (hors Sketchfab) et conversion des textures, sons et
-  # police, empreintes comparées à essais/sorties.sha256. Les entrées sont
+  # Téléchargement réel (hors Sketchfab) et conversion des sons et des polices,
+  # matières calculées, empreintes comparées à essais/sorties.sha256. Les entrées sont
   # gardées en cache, clé = manifeste et script : les hôtes ne sont sollicités
   # qu'au changement du manifeste. Sans cache de compilation (cache-poisoning) :
   # le cache ne contient que des données, revérifiées par leur SHA-256.

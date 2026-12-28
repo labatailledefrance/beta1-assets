@@ -21,10 +21,10 @@ pub const MANIFESTE: &str = include_str!("../manifeste.toml");
 pub const AUTORISATION: &str = "LicenseRef-autorisation-auteur";
 
 /// Hôtes de téléchargement autorisés (HTTPS seul).
-pub const HOTES: [&str; 4] = ["static.poly.pizza", "dl.polyhaven.org", "opengameart.org", "raw.githubusercontent.com"];
+pub const HOTES: [&str; 3] = ["static.poly.pizza", "opengameart.org", "raw.githubusercontent.com"];
 
 /// Hôtes des pages de présentation (citées dans les crédits).
-pub const HOTES_PAGES: [&str; 5] = ["sketchfab.com", "poly.pizza", "polyhaven.com", "opengameart.org", "github.com"];
+pub const HOTES_PAGES: [&str; 4] = ["sketchfab.com", "poly.pizza", "opengameart.org", "github.com"];
 
 /// Taille maximale d'un fichier ou d'une entrée extraite : un serveur ou une
 /// archive ne remplit pas le disque.

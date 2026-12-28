@@ -1,13 +1,13 @@
 //! Provisoires faits en Rust, depuis l'inventaire (`inventaire.toml`) : sons,
-//! icônes, planches d'effets et textures du monde de chaque asset provisoire.
-//! Les modèles n'en ont pas : ils sont faits pour de bon (`blender/`).
+//! icônes et planches d'effets de chaque asset provisoire. Les modèles et les
+//! matières n'en ont pas : ils sont faits pour de bon (`blender/`, `surfaces/`).
 //!
 //! Tous sont faits par le projet, sans IA (CC-BY-SA-4.0) ; les sons tirés des
 //! enregistrements CC0 du manifeste gardent leur source aux crédits. Chacun se
-//! signale : damier magenta des icônes, des effets et des textures.
+//! signale : damier magenta des icônes et des effets.
 //!
 //! Sorties : `sons/<id>.wav`, `icones/<categorie>/<id>.png`,
-//! `modeles/effets-provisoires.p24t`, `modeles/textures-provisoires.p24t`.
+//! `modeles/effets-provisoires.p24t`.
 
 pub mod effets;
 pub mod icones;
@@ -17,14 +17,10 @@ pub mod sons;
 use std::fs;
 use std::path::Path;
 
-use crate::inventaire::{Etat, Inventaire};
+use crate::inventaire::Inventaire;
 
 /// Magenta des damiers.
 pub const MAGENTA: [u8; 3] = [190, 50, 170];
-
-/// Côté d'une texture provisoire (px) et cases du damier par côté.
-pub const COTE_TEXTURE: usize = 256;
-const CASES_TEXTURE: usize = 8;
 
 /// Ajoute à `o` l'image RGBA carrée `px` de côté `cote` et ses mipmaps
 /// (moyenne de 2 × 2 pixels), jusqu'à 1 px : le format P24T.
@@ -51,31 +47,6 @@ pub fn mipmaps(cote: usize, px: &[u8], o: &mut Vec<u8>) {
     }
 }
 
-/// Le fichier P24T des textures provisoires : un damier de la teinte et magenta
-/// par texture, ou rien s'il n'y en a pas.
-pub fn textures(inv: &Inventaire) -> Option<Vec<u8>> {
-    let teintes: Vec<[u8; 3]> =
-        inv.textures.iter().filter(|t| t.etat == Etat::Provisoire).filter_map(|t| t.teinte).collect();
-    if teintes.is_empty() {
-        return None;
-    }
-    let mut o = b"P24T".to_vec();
-    o.extend((COTE_TEXTURE as u32).to_le_bytes());
-    o.extend((teintes.len() as u32).to_le_bytes());
-    let case = COTE_TEXTURE / CASES_TEXTURE;
-    for t in teintes {
-        let mut px = vec![255u8; COTE_TEXTURE * COTE_TEXTURE * 4];
-        for y in 0..COTE_TEXTURE {
-            for x in 0..COTE_TEXTURE {
-                let c = if (x / case + y / case).is_multiple_of(2) { t } else { MAGENTA };
-                px[(y * COTE_TEXTURE + x) * 4..][..3].copy_from_slice(&c);
-            }
-        }
-        mipmaps(COTE_TEXTURE, &px, &mut o);
-    }
-    Some(o)
-}
-
 /// Fait tous les provisoires Rust de l'inventaire sous `sortie` ; rend le nombre de fichiers.
 pub fn convertir(racine: &Path, sortie: &Path, inv: &Inventaire) -> Result<usize, String> {
     let ecrire = |chemin: &Path, octets: &[u8]| -> Result<(), String> {
@@ -90,16 +61,13 @@ pub fn convertir(racine: &Path, sortie: &Path, inv: &Inventaire) -> Result<usize
         ecrire(&sortie.join("modeles/effets-provisoires.p24t"), &o)?;
         n += 1;
     }
-    if let Some(o) = textures(inv) {
-        ecrire(&sortie.join("modeles/textures-provisoires.p24t"), &o)?;
-        n += 1;
-    }
     Ok(n)
 }
 
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::inventaire::Etat;
 
     #[test]
     fn mipmaps_jusqu_a_un_pixel() {
@@ -107,15 +75,6 @@ mod tests {
         mipmaps(4, &[100; 64], &mut o);
         assert_eq!(o.len(), (16 + 4 + 1) * 4);
         assert!(o.iter().all(|&x| x == 100));
-    }
-
-    #[test]
-    fn textures_de_l_inventaire() {
-        let inv = Inventaire::charger().unwrap_or_else(|e| panic!("{}", e.join("\n")));
-        let n = inv.textures.iter().filter(|t| t.etat == Etat::Provisoire).count();
-        let o = textures(&inv).unwrap_or_default();
-        let niveau: usize = (0..=8).map(|k| (COTE_TEXTURE >> k).pow(2) * 4).sum();
-        assert_eq!(o.len(), 12 + n * niveau);
     }
 
     #[test]

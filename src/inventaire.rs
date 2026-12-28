@@ -3,9 +3,9 @@
 //! La liste complète de ce que le jeu affiche ou fait entendre, un asset par
 //! ligne, avec son état : intégré, en attendant (bouche-trou tiers), provisoire
 //! (fait par le projet en attendant le vrai), ou manquant (animations). Les
-//! provisoires des sons, des icônes, des effets et des textures sont faits depuis
-//! cette liste ([`crate::conversion::provisoires`]) ; les modèles et les personnages
-//! par les scripts Blender, que les tests confrontent à la liste.
+//! provisoires des sons, des icônes et des effets sont faits depuis cette liste
+//! ([`crate::conversion::provisoires`]) ; les modèles et les personnages par les
+//! scripts Blender, que les tests confrontent à la liste.
 
 use std::collections::HashSet;
 
@@ -54,7 +54,7 @@ pub struct Modele {
     pub etat: Etat,
 }
 
-/// Personnage, animation, effet intégré, police : sans paramètre.
+/// Personnage, animation, police, matière : sans paramètre.
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Simple {
@@ -145,17 +145,6 @@ pub struct Effet {
 
 #[derive(Debug, Clone, Deserialize)]
 #[serde(deny_unknown_fields)]
-pub struct Texture {
-    pub id: String,
-    pub titre: String,
-    pub priorite: u8,
-    pub etat: Etat,
-    #[serde(default)]
-    pub teinte: Option<[u8; 3]>,
-}
-
-#[derive(Debug, Clone, Deserialize)]
-#[serde(deny_unknown_fields)]
 pub struct Inventaire {
     pub modeles: Vec<Modele>,
     pub personnages: Vec<Simple>,
@@ -163,7 +152,7 @@ pub struct Inventaire {
     pub sons: Vec<Son>,
     pub icones: Vec<Icone>,
     pub effets: Vec<Effet>,
-    pub textures: Vec<Texture>,
+    pub textures: Vec<Simple>,
     pub polices: Vec<Simple>,
 }
 
@@ -228,15 +217,17 @@ impl Inventaire {
     fn lignes(&self) -> Vec<(&'static str, &str, &str, u8, Etat)> {
         let mut l = Vec::new();
         l.extend(self.modeles.iter().map(|a| ("modèle", a.id.as_str(), a.titre.as_str(), a.priorite, a.etat)));
-        for (sorte, v) in
-            [("personnage", &self.personnages), ("animation", &self.animations), ("police", &self.polices)]
-        {
+        for (sorte, v) in [
+            ("personnage", &self.personnages),
+            ("animation", &self.animations),
+            ("police", &self.polices),
+            ("texture", &self.textures),
+        ] {
             l.extend(v.iter().map(|a| (sorte, a.id.as_str(), a.titre.as_str(), a.priorite, a.etat)));
         }
         l.extend(self.sons.iter().map(|a| ("son", a.id.as_str(), a.titre.as_str(), a.priorite, a.etat)));
         l.extend(self.icones.iter().map(|a| ("icône", a.id.as_str(), a.titre.as_str(), a.priorite, a.etat)));
         l.extend(self.effets.iter().map(|a| ("effet", a.id.as_str(), a.titre.as_str(), a.priorite, a.etat)));
-        l.extend(self.textures.iter().map(|a| ("texture", a.id.as_str(), a.titre.as_str(), a.priorite, a.etat)));
         l
     }
 
@@ -311,8 +302,8 @@ impl Inventaire {
             }
         }
         for t in &self.textures {
-            if (t.etat == Etat::Provisoire) != t.teinte.is_some() {
-                e.push(format!("texture {} : une teinte pour un provisoire, et seulement pour lui", t.id));
+            if t.etat == Etat::Provisoire {
+                e.push(format!("texture {} : pas de provisoire pour une matière (conversion/surfaces/)", t.id));
             }
         }
         e
