@@ -540,7 +540,8 @@ mod tests {
         assert!(loin.len() > pres.len());
         let aigus = |v: &[f64]| {
             let e = |v: &[f64]| v.iter().map(|x| x * x).sum::<f64>();
-            e(&passe_haut(v, 0.3)) / e(v)
+            // Deux fois : une seule laisse passer trop de grave pour comparer.
+            e(&passe_haut(&passe_haut(v, 0.3), 0.3)) / e(v)
         };
         assert!(aigus(&loin) < 0.1 * aigus(&pres));
     }
