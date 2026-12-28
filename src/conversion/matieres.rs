@@ -440,7 +440,7 @@ fn dessinees() -> [(Couche, Relief); DESSINEES] {
 }
 
 /// Niveau suivant (côté moitié) : moyenne de quatre pixels.
-fn moitie<const N: usize>(v: &[[f32; N]], cote: usize) -> Vec<[f32; N]> {
+pub(super) fn moitie<const N: usize>(v: &[[f32; N]], cote: usize) -> Vec<[f32; N]> {
     let c = cote / 2;
     (0..c * c)
         .map(|k| {
@@ -452,13 +452,13 @@ fn moitie<const N: usize>(v: &[[f32; N]], cote: usize) -> Vec<[f32; N]> {
 }
 
 /// Ajoute une image compressée en blocs.
-fn blocs(format: Format, rgba: &[u8], cote: usize, o: &mut Vec<u8>) {
+pub(super) fn blocs(format: Format, rgba: &[u8], cote: usize, o: &mut Vec<u8>) {
     let debut = o.len();
     o.resize(debut + format.compressed_size(cote, cote), 0);
     format.compress(rgba, cote, cote, Params::default(), &mut o[debut..]);
 }
 
-fn octet(x: f32) -> u8 {
+pub(super) fn octet(x: f32) -> u8 {
     (x.clamp(0.0, 1.0) * 255.0 + 0.5) as u8
 }
 
@@ -475,7 +475,7 @@ fn force_opacite(v: &[[f32; 4]], voulue: f32) -> f32 {
 }
 
 /// Tous les niveaux d'une couche de couleur, sRGB ; `ajouree` : avec son opacité.
-fn niveaux_couleur(c: &Couche, ajouree: bool, o: &mut Vec<u8>) {
+pub(super) fn niveaux_couleur(c: &Couche, ajouree: bool, o: &mut Vec<u8>) {
     let format = if ajouree { Format::Bc3 } else { Format::Bc1 };
     let pleins = c.iter().filter(|t| t[3] > 0.5).count() as f32 / c.len() as f32;
     let (mut v, mut cote) = (c.clone(), COTE);
@@ -509,7 +509,7 @@ fn niveaux_relief(r: &Relief, o: &mut Vec<u8>) {
 }
 
 /// Couches ajourées, dans l'ordre de [`AJOUREES`].
-fn ajourees(racine: &Path) -> Result<[Couche; AJOUREES], String> {
+pub(super) fn ajourees(racine: &Path) -> Result<[Couche; AJOUREES], String> {
     let mut polices = Vec::new();
     for (id, nom) in POLICES {
         let chemin = racine.join(id).join(nom);

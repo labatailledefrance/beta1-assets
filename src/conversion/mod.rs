@@ -6,7 +6,8 @@
 //!   texturés en `vehicules/<nom>.p24v` (un fichier par modèle), constructions en
 //!   `constructions.p24v` et, modélisées par `blender/constructions.py` sans source, en
 //!   `constructions-projet.p24v` (Blender, scripts de `blender/`), `textures.p24t`, matières des
-//!   bâtiments vus de près en `matieres.p24m` ; véhicules militaires et civils, hélicoptères,
+//!   bâtiments vus de près en `matieres.p24m`, matières des murs, des toits, des sols et des
+//!   chaussées calculées sans source en `surfaces.p24s` ; véhicules militaires et civils, hélicoptères,
 //!   avions et drones à hélices, trains, frégates, patrouilleurs, vedettes, cargos et munitions en
 //!   vol, armes et outils portés vus seuls, monuments, modélisés par `blender/terrestres.py`,
 //!   `civils.py`, `helicos.py`, `avions.py`, `trains.py`, `flotte.py`, `munitions.py`, `armement.py`
@@ -28,6 +29,7 @@ pub mod mt;
 pub mod provisoires;
 pub mod rendus;
 pub mod sons;
+pub mod surfaces;
 pub mod textures;
 pub mod wav;
 
@@ -234,6 +236,13 @@ pub fn convertir(
     println!("grain des bâtiments : {} couches", textures::BATIMENTS.len());
     ecrire(&modeles.join("matieres.p24m"), &matieres::convertir(photos)?)?;
     println!("matières des bâtiments : {} opaques, {} ajourées", matieres::OPAQUES, matieres::AJOUREES);
+    ecrire(&modeles.join("surfaces.p24s"), &surfaces::convertir(racine)?)?;
+    println!(
+        "surfaces : {} opaques, {} ajourées ({})",
+        surfaces::OPAQUES,
+        matieres::AJOUREES,
+        surfaces::noms().join(", ")
+    );
     ecrire(&modeles.join("sol.p24t"), &textures::convertir_sol(photos)?)?;
     println!("grain du sol : {} couches", textures::SOL.len());
     let s = sons::convertir(racine, &sortie.join("sons"))?;
