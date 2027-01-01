@@ -271,7 +271,9 @@ mod tests {
     use crate::verification::tests::dossier;
 
     fn image_du_depot() -> Image {
-        let refus = |e: Vec<String>| panic!("{}", e.join("\n"));
+        fn refus<T>(e: Vec<String>) -> T {
+            panic!("{}", e.join("\n"))
+        }
         image(&Inventaire::charger().unwrap_or_else(refus), &Films::charger().unwrap_or_else(refus))
     }
 
