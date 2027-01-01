@@ -5,6 +5,7 @@
 
 pub mod attributions;
 pub mod conversion;
+pub mod films;
 pub mod inventaire;
 pub mod manifeste;
 pub mod mods;

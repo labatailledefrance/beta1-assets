@@ -1,0 +1,320 @@
+# Films des tutoriels, tournés dans le jeu. Écrit par `assets films DOSSIER --release TAG > films.toml` : ne pas le modifier à
+# la main. Chaque film est un fichier de cette release du dépôt, figé par sa taille et son SHA-256.
+
+release = "tutoriels-1"
+
+[film.approvisionner-1]
+octets = 1066345
+sha256 = "7dcec8ddd1bd155d8c798f4695cf9e0681a10749da5ee10789e715cd4506a02a"
+
+[film.armement-1]
+octets = 711283
+sha256 = "4d2ddde21fb3fbe6071e2134d00f91a5e88782983f9a35975d804affc41ec1cc"
+
+[film.batir-1]
+octets = 1313100
+sha256 = "04d4ef79fc01292fbc24bc601f7957410f91a1ef318e06f570a5cb25252e82f0"
+
+[film.besoins-1]
+octets = 761431
+sha256 = "a5b36fe5d237bac7feb708c93d1b6083dcc1defe5e14a138e70e9e5fa25cc8e7"
+
+[film.besoins-2]
+octets = 877810
+sha256 = "fbea2a49f3dc44628a2d576ad3941f2489a6603ee691a7667c4408f92fe0b0b5"
+
+[film.carburant-1]
+octets = 783406
+sha256 = "b09c92e7106d436d1efcdb9de38a671cc46a041f44dfc24c39af5a96bac28145"
+
+[film.carte-1]
+octets = 816317
+sha256 = "f10c592a2c0aeff1c341d0cd070a28a170aedd9d5487664b2660c8dc0576518f"
+
+[film.charger-1]
+octets = 1006333
+sha256 = "12c0d66e15ac61ba6386d440b87e4b04de89ddcc999a0b6a1dac50da94af83a5"
+
+[film.choisir-1]
+octets = 810175
+sha256 = "783dd514289afc064da0629e3913ee1128a2234d1295e21dc70c5d053f864ccd"
+
+[film.choisir-2]
+octets = 924944
+sha256 = "7ee5a03c2c1d6db43c463c4bc4aa2b98eeaa05f18b796600d60fc48e10c3b610"
+
+[film.colons-1]
+octets = 497118
+sha256 = "c6a10d2175ec690489ab50710a802f9ceb2377efdbedf992698e9f4b93bad7c6"
+
+[film.construire-1]
+octets = 1233944
+sha256 = "aa200b6b8032fc64003151027faf556a55ee9e6fc3a476bae6a9a08829310d77"
+
+[film.construire-2]
+octets = 1274785
+sha256 = "03b658814573b27e77db0af56920fa639d88723dee21e93b8233ea980069e8e6"
+
+[film.construire-3]
+octets = 1098568
+sha256 = "a4bc56afaf27741ce3a1ff0abcaac1c07a4d1251cae08f7bff0ad23aa0e5bfc5"
+
+[film.controle-1]
+octets = 339254
+sha256 = "cea8ec5ed355bd368eca4d4328358914ac0e0682286c20e9408eec2c9105cc5f"
+
+[film.courant-1]
+octets = 101975
+sha256 = "389dac884ffec8cad77156bd78c506c031579bc502f66132aacafe095192b8f4"
+
+[film.deballer-1]
+octets = 689426
+sha256 = "3981e741334c7ab12073bcb2b6dfe09288029088e5e7ff154eb78e9052f22857"
+
+[film.debarquer-1]
+octets = 668645
+sha256 = "fe9adfc65382a476edc5b5375fc66cb48d92ee2d58d055f2488b87dabf5ddd1c"
+
+[film.debarquer-flotte-1]
+octets = 449150
+sha256 = "9eb6e30caaae8b82f3f7df6b8f59b2331304bdafbf445cb9286215a849adbad7"
+
+[film.debarquer-flotte-2]
+octets = 1042363
+sha256 = "b78ab045930ce67cc6d90ad604adce711f9330316bd73900e8c8051312f670e5"
+
+[film.decharger-1]
+octets = 968308
+sha256 = "d972a5ff14112fcd2493f3cd16bbaf164917649977b9ff2418f064b7bfaa4443"
+
+[film.decoller-1]
+octets = 1205173
+sha256 = "08dacabb54f7339a7388c9fa9255616d488e368997cd9f7e70c8031b200a1b8f"
+
+[film.decontaminer-1]
+octets = 1955783
+sha256 = "57146198aa5a897adf6506a41b24ab6afcf61e8d1c69febfc9e20d00cc263f02"
+
+[film.demonter-1]
+octets = 854145
+sha256 = "f02c28bc39863988b15033825c132ed66411e883806baa2f2a94cc5a86366e19"
+
+[film.depanner-1]
+octets = 1830006
+sha256 = "26c83b840a9c2d6f3d4551deb60880c6b277bab7adcee12112dc308ea7fe8eb2"
+
+[film.detacher-1]
+octets = 991800
+sha256 = "9ef43913fae5468a653aa66079bf286b26afaf41bd5a17d87363521e281c8d7d"
+
+[film.deteler-1]
+octets = 1055634
+sha256 = "0f20481a9e35918d7540b98610023807b1a151096b9e260b8b15336d80af3883"
+
+[film.discuter-1]
+octets = 810902
+sha256 = "a21cb9bfc580a52e679b16424862aef7221aa42bef2297410b334296239fa87d"
+
+[film.dispositions-1]
+octets = 719369
+sha256 = "c9bfa99d252c0d0325700c474b17fe2ea84636cf8baecd08cd7538bb5c9b77a1"
+
+[film.dissuasion-1]
+octets = 770964
+sha256 = "7205c4366ab53b3d8900e7db96050cf4b09d1ed6ce85daa897ba97594e2e3e05"
+
+[film.echelons-1]
+octets = 1062182
+sha256 = "6049750f8905c9c377217e2651100ccc1c9373b32c0bbd1e11bda06bbb67e8e0"
+
+[film.emballer-1]
+octets = 960597
+sha256 = "6eb2052a6c6a38be25d6b90b27bbe27454f5b3fb18420b41c52313a2e55c1d23"
+
+[film.embarquer-1]
+octets = 1413960
+sha256 = "44686dc8ac26731f6179a7dfc3b087ac32761ee577243cad42856bf2c5ffb4e4"
+
+[film.encyclopedie-1]
+octets = 709813
+sha256 = "2d7984887a093b818eb1e041471f19c97a53167c1579192bf86145e08f1f6f8f"
+
+[film.entrer-1]
+octets = 1233962
+sha256 = "4d56534ae5d776c30b0d61d5cd0ae5677212856b9d0102bf03e9f6232d087157"
+
+[film.entrer-2]
+octets = 659895
+sha256 = "f3a9a6a6b77e5606bd3eab081b95a9d8b8700905e11958280b378bf13bcb41e1"
+
+[film.eteindre-1]
+octets = 3277466
+sha256 = "a74b2c22b623278d486a95c628da6cad1c1682e9be81eb43b530170bbfae34c7"
+
+[film.exclusif-1]
+octets = 893618
+sha256 = "e82938d86b2eeeffc06a17aeddaa60b17a1fe0c433eee239be9850eb8b9beada"
+
+[film.filtres-1]
+octets = 114703
+sha256 = "8d3b3e7a40983f3bd80014659f7589ca8c1937f5b69a32a016e440cb4e09da57"
+
+[film.frapper-1]
+octets = 739246
+sha256 = "c856e5daadc996edfa06a0350aa548b41af983e583f3e636a233be465fae52a2"
+
+[film.fret-1]
+octets = 256158
+sha256 = "0540410ac9d45cc8e00f6896c8419bcc17f185d626058e7fd692e4bf81dc3cb0"
+
+[film.incinerer-1]
+octets = 987268
+sha256 = "c9455a199233e5fd5668f98b0ac2349ea654b9bc7b1d7166b67f315e92f79299"
+
+[film.instruire-1]
+octets = 775065
+sha256 = "6989a372b6fc1229e550ff937afdd7f12fabf810a20bc944c78f8fb9d6b7429a"
+
+[film.journal-1]
+octets = 789291
+sha256 = "1bbe078893da633e14c708da74e85b83c84685cd75abaf826fed840ddfb74de8"
+
+[film.largage-navette-1]
+octets = 880169
+sha256 = "5cb306a7fcaa4d45613f2bf2a966b59333f530207d94387006bdc4bf29bf00b6"
+
+[film.larguer-1]
+octets = 795840
+sha256 = "782060a91e9f529971693917b5303ddd1b4239bce501ed83534c281fbbe1648b"
+
+[film.lieux-1]
+octets = 768668
+sha256 = "369c2f95db308b0d69f0bf20d6922e334f9fdabdc124bc330b27f35f833fc92f"
+
+[film.logistique-1]
+octets = 757801
+sha256 = "a9bb97bbf88fa2dee0c90257b382bf63ddc55e6079ac6e515c7768b3ef2b4d02"
+
+[film.mission-de-feu-1]
+octets = 1506127
+sha256 = "fc2436570551b1a14d14ad9b5593b4f5dce1515b780331574c83b401013ba63f"
+
+[film.mission-de-feu-2]
+octets = 1715540
+sha256 = "d84e246325202b0450a35df842c4eb678d613e4bd8c595f7328e547888e732ad"
+
+[film.monter-1]
+octets = 1669368
+sha256 = "59e39a5d1612a89db46db0c90b3a217c4a79e703820035c93886b06d9a485063"
+
+[film.navette-1]
+octets = 1209801
+sha256 = "6b2d422fae3c971e20e1a226382ea9714ed67025c82619c86c51024715953895"
+
+[film.organigramme-1]
+octets = 805169
+sha256 = "0b71068b3c54a6b9857c5127927706f69b2aff7f23b866ef6132103c2cee5202"
+
+[film.patrouiller-1]
+octets = 812922
+sha256 = "318e2bd9800d26df57c5ae7101cdd518fcb142d2a63d74c1f88dbaa2d9e57ef7"
+
+[film.plans-1]
+octets = 1681200
+sha256 = "00fe9bf93ffa1247f21c400c136e16d0940aa0ba2156c3cad4be5197676d749f"
+
+[film.points-de-passage-1]
+octets = 1203554
+sha256 = "e82b894ac9d4771b7617c57f2cd54b45a18efca5298bd16814bcf7a026f94cd8"
+
+[film.points-de-passage-2]
+octets = 1535974
+sha256 = "54ecc077e1590739ff48fd21b2568d42fac84de6700fdbf7438b8ac05a2b864a"
+
+[film.previsions-1]
+octets = 777108
+sha256 = "5dabc3ca6aa49b14309058586238129430e8333b8b25e425784ffc46930c46ef"
+
+[film.rattacher-1]
+octets = 849480
+sha256 = "625e4a68ead2564b6b57d67b880a8ee2aee6be8172dc8f73505891af041dc34f"
+
+[film.ravitailler-1]
+octets = 1110195
+sha256 = "5ce5c3794f8fd2a2052cc10bd9a084418aa0b071769ecdceddb1deb0d4aee252"
+
+[film.regler-le-tir-1]
+octets = 926259
+sha256 = "c1a31ea1971f4038346e70cbd2e6a5f7122f388c0fdf1dde5cbebc53cffb6d51"
+
+[film.regler-le-tir-2]
+octets = 912406
+sha256 = "1ca49e42ee5d689fe13cad5df205925a7acb078dfbe8756659eeba9386a1f943"
+
+[film.rejoindre-1]
+octets = 1249914
+sha256 = "e6fd62298fb8c3048679d2957afa72ece5114d8fec2120ec27203eced1b2d8de"
+
+[film.rembarquer-1]
+octets = 515344
+sha256 = "4018ba4ef2792a86855ea23553d17269090539846ded5fa8b862f640f354991c"
+
+[film.remettre-1]
+octets = 2522050
+sha256 = "861b04b750006652b880ba6e2da61e70167728fbc06c78dc6ebbbce02a65fcf1"
+
+[film.se-poser-1]
+octets = 917683
+sha256 = "8fe1d8d137573dd729beb318110957e9dbbb68291ab5fcb33a6e2009be7d5045"
+
+[film.se-poser-2]
+octets = 743539
+sha256 = "59926aac25a0d6d616fa81232045cb182750fad880bbabe9c3fb3704d4f16457"
+
+[film.securiser-1]
+octets = 1473537
+sha256 = "1e2def9c50596960924f8a3a7eaca0b440993e8b8b75c66d510d74eef1ec23e4"
+
+[film.signaler-1]
+octets = 833794
+sha256 = "cf75622af83ba91d26e5a4a8e5fdde831f94e46202583e0e88388336b5c7011e"
+
+[film.soigner-1]
+octets = 958473
+sha256 = "2f301eae0f3ecd4cac734cc2a164d819b857311df41af71c6d8ca190547a891b"
+
+[film.stocks-plage-1]
+octets = 700424
+sha256 = "90fb5f327079b258fc0c76d15a61ba585685d97ceb71ade645373b7646b66b5f"
+
+[film.tenir-1]
+octets = 951212
+sha256 = "180b5e8366e49241ca2fc1208ad1fa2c39cef5e24e12159881e5c094b1ed64aa"
+
+[film.tour-de-guet-1]
+octets = 1798843
+sha256 = "01a3345f4696c330e9f5c8dc1ad5c60b9763a516989da842338add15cf46c1c6"
+
+[film.transvaser-1]
+octets = 835760
+sha256 = "fd88b42c4f03d1132e7f8331277c68f2dee0673ec84837698e66aa21c95703d9"
+
+[film.vue-1]
+octets = 1016167
+sha256 = "bba4a9494bf8e5b77bcbb9cf995ec7aa910d20c3f93d55d43e728249a0e8a31c"
+
+[film.vue-2]
+octets = 1758825
+sha256 = "6ca02e566e270125d5fa27eb158137e499b15b7ac39e3da96c6f1775825fd01f"
+
+[film.vue-3]
+octets = 699889
+sha256 = "ee913679b0ce3abfcac0a1e5222fb7fb84c13ff40ac6f03057daf11778c06bdc"
+
+[film.zombies-1]
+octets = 3745788
+sha256 = "0900667dd0026c89d30902a0457e404ae16a0b125c46d4c04f20d510b54fee4e"
+
+[film.zombies-2]
+octets = 2515616
+sha256 = "374462576cd6bb4faf5557a1ae92838e50b2c1bbed6bf322e679f6c65d6b5da3"

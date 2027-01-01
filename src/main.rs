@@ -5,6 +5,7 @@ use std::path::PathBuf;
 use std::process::ExitCode;
 use std::time::Duration;
 
+use beta1_assets::films::{self, Films};
 use beta1_assets::inventaire::Inventaire;
 use beta1_assets::{attributions, conversion, manifeste, mods, publication, telechargement, verification};
 use clap::{Args, Parser, Subcommand};
@@ -57,6 +58,13 @@ enum Commande {
     Publier(Publier),
     /// Affiche ce que produit l'image : la table `[image]` de l'`assets.toml` du mod `base`.
     Liste,
+    /// Affiche la table `films.toml` des films (`.ivf`) d'un dossier.
+    Films {
+        dossier: PathBuf,
+        /// Tag de la release de ce dépôt qui porte ces fichiers.
+        #[arg(long)]
+        release: String,
+    },
     /// Attend qu'un fichier existe (initContainer : marqueur COMPLET d'une publication).
     Attendre {
         #[arg(long)]
@@ -102,16 +110,17 @@ struct Publier {
 }
 
 /// Produit la publication, si elle n'est pas déjà complète, puis retire les anciennes ; rend ce qui a été fait.
-fn publier(o: &Publier, assets: &[manifeste::Asset]) -> Result<String, String> {
+fn publier(o: &Publier, assets: &[manifeste::Asset], films: &Films) -> Result<String, String> {
     let inventaire = Inventaire::charger().map_err(|e| e.join("\n"))?;
-    let mods = mods::lire(&o.dossier_mods, &o.mods, mods::image(&inventaire))?;
+    let mods = mods::lire(&o.dossier_mods, &o.mods, mods::image(&inventaire, films))?;
     let empreinte = mods::empreinte(&mods)?;
     // Cache des rendus à côté du dossier des publications, sur le même volume (liens
     // physiques), hors de ce que sert le nginx des données.
     let cache = o.sortie.parent().map_or_else(|| o.sortie.join("_rendus"), |p| p.join("rendus"));
     let b = conversion::Blender { executable: o.blender.clone(), scripts: o.scripts.clone(), cache: Some(cache) };
     let etat = publication::publier(&o.sortie, &o.publication, |travail| {
-        let a_recevoir: Vec<manifeste::Asset> = assets.iter().cloned().chain(mods::sources(&mods)).collect();
+        let a_recevoir: Vec<manifeste::Asset> =
+            assets.iter().cloned().chain(films.source()).chain(mods::sources(&mods)).collect();
         let options = telechargement::Options::nouvelles(o.sources.clone());
         let bilan = telechargement::telecharger(&a_recevoir, &options);
         if !bilan.echecs.is_empty() {
@@ -119,6 +128,7 @@ fn publier(o: &Publier, assets: &[manifeste::Asset]) -> Result<String, String> {
             return Err(format!("{} fichiers manquants : {}", liste.len(), liste.join(", ")));
         }
         conversion::convertir(assets, &o.sources, &mods::photos(&mods, &o.sources), travail, Some(&b))?;
+        println!("tutoriels : {} films", films.poser(&o.sources, travail)?);
         if !mods.is_empty() {
             println!("mods : {} assets", mods::poser(&mods, &o.sources, travail, &b)?);
             let credits = attributions::generer(assets)
@@ -141,6 +151,20 @@ fn publier(o: &Publier, assets: &[manifeste::Asset]) -> Result<String, String> {
     Ok(if etat == publication::Etat::DejaComplete { "déjà complète" } else { "complète" }.to_owned())
 }
 
+/// Affiche ce qu'une commande rend, ou son erreur.
+fn afficher(r: Result<String, String>) -> ExitCode {
+    match r {
+        Ok(texte) => {
+            print!("{texte}");
+            ExitCode::SUCCESS
+        }
+        Err(e) => {
+            eprintln!("{e}");
+            ExitCode::FAILURE
+        }
+    }
+}
+
 fn main() -> ExitCode {
     let cli = Cli::parse();
     if let Commande::Attendre { fichier, intervalle } = &cli.commande {
@@ -148,19 +172,14 @@ fn main() -> ExitCode {
         return ExitCode::SUCCESS;
     }
     if let Commande::Empreinte { fichier } = &cli.commande {
-        return match verification::empreinte(fichier) {
-            Ok((sha256, octets)) => {
-                println!("octets = {octets}\nsha256 = \"{sha256}\"");
-                ExitCode::SUCCESS
-            }
-            Err(e) => {
-                eprintln!("{}: {e}", fichier.display());
-                ExitCode::FAILURE
-            }
-        };
+        let lue = verification::empreinte(fichier).map_err(|e| format!("{}: {e}", fichier.display()));
+        return afficher(lue.map(|(sha256, octets)| format!("octets = {octets}\nsha256 = \"{sha256}\"\n")));
     }
-    let assets = match manifeste::charger() {
-        Ok(a) => a,
+    if let Commande::Films { dossier, release } = &cli.commande {
+        return afficher(films::table(dossier, release));
+    }
+    let (assets, films) = match manifeste::charger().and_then(|a| Ok((a, Films::charger()?))) {
+        Ok(lus) => lus,
         Err(erreurs) => {
             for e in erreurs {
                 eprintln!("manifeste : {e}");
@@ -170,6 +189,7 @@ fn main() -> ExitCode {
     };
     match cli.commande {
         Commande::Verifier { racine } => {
+            let assets: Vec<manifeste::Asset> = assets.into_iter().chain(films.source()).collect();
             let n: usize = assets.iter().map(|a| a.fichier.len()).sum();
             println!("manifeste valide : {} assets, {n} fichiers", assets.len());
             let Some(racine) = racine else { return ExitCode::SUCCESS };
@@ -189,6 +209,7 @@ fn main() -> ExitCode {
             if echecs == 0 { ExitCode::SUCCESS } else { ExitCode::FAILURE }
         }
         Commande::Telecharger { racine, seulement } => {
+            let assets: Vec<manifeste::Asset> = assets.into_iter().chain(films.source()).collect();
             let inconnus: Vec<&String> = seulement.iter().filter(|s| !assets.iter().any(|a| &a.id == *s)).collect();
             if !inconnus.is_empty() {
                 eprintln!("assets inconnus : {inconnus:?}");
@@ -216,26 +237,15 @@ fn main() -> ExitCode {
                 }
             }
         }
-        Commande::Publier(o) => match publier(&o, &assets) {
-            Ok(fait) => {
-                println!("publication {} {fait}", o.publication);
-                ExitCode::SUCCESS
-            }
-            Err(e) => {
-                eprintln!("publication {} : {e}", o.publication);
-                ExitCode::FAILURE
-            }
-        },
-        Commande::Liste => match Inventaire::charger() {
-            Ok(i) => {
-                print!("{}", mods::liste(&mods::image(&i)));
-                ExitCode::SUCCESS
-            }
-            Err(e) => {
-                eprintln!("inventaire : {}", e.join("\n"));
-                ExitCode::FAILURE
-            }
-        },
+        Commande::Publier(o) => {
+            let nom = format!("publication {}", o.publication);
+            let fait = publier(&o, &assets, &films);
+            afficher(fait.map(|f| format!("{nom} {f}\n")).map_err(|e| format!("{nom} : {e}")))
+        }
+        Commande::Liste => {
+            let inventaire = Inventaire::charger().map_err(|e| format!("inventaire : {}", e.join("\n")));
+            afficher(inventaire.map(|i| mods::liste(&mods::image(&i, &films))))
+        }
         Commande::Attributions { ecrire } => {
             let texte = attributions::generer(&assets);
             match ecrire {
@@ -252,6 +262,6 @@ fn main() -> ExitCode {
                 },
             }
         }
-        Commande::Empreinte { .. } | Commande::Attendre { .. } => ExitCode::SUCCESS,
+        Commande::Empreinte { .. } | Commande::Films { .. } | Commande::Attendre { .. } => ExitCode::SUCCESS,
     }
 }

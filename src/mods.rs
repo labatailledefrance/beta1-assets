@@ -16,6 +16,7 @@ use sha2::{Digest, Sha256};
 
 use crate::conversion::surfaces::{self, Photos};
 use crate::conversion::{Blender, rendus, sons};
+use crate::films::Films;
 use crate::inventaire::{CategorieModele, Inventaire};
 use crate::manifeste::{Asset as Oeuvre, Fichier};
 use crate::verification;
@@ -43,7 +44,7 @@ pub fn tous(mods: &[Mod]) -> impl Iterator<Item = (&Mod, &Asset)> {
 }
 
 /// Ce que l'image produit, pour l'`assets.toml` de `base` (`assets liste`).
-pub fn image(inventaire: &Inventaire) -> Image {
+pub fn image(inventaire: &Inventaire, films: &Films) -> Image {
     let modeles = |choix: fn(CategorieModele) -> bool| {
         inventaire.modeles.iter().filter(|m| choix(m.categorie)).map(|m| m.id.clone()).collect()
     };
@@ -60,6 +61,7 @@ pub fn image(inventaire: &Inventaire) -> Image {
         personnages: inventaire.personnages.iter().map(|p| p.id.clone()).collect(),
         icones: sorties("icones/", ".png"),
         sons: sorties("sons/", ".wav"),
+        films: films.noms(),
         textures: surfaces::noms().into_iter().map(str::to_owned).collect(),
     }
 }
@@ -73,6 +75,7 @@ pub fn liste(i: &Image) -> String {
         ("personnages", &i.personnages),
         ("icones", &i.icones),
         ("sons", &i.sons),
+        ("films", &i.films),
         ("textures", &i.textures),
     ] {
         let mut v = valeurs.clone();
@@ -194,7 +197,7 @@ pub fn poser(mods: &[Mod], racine: &Path, sortie: &Path, blender: &Blender) -> R
                 modele(blender, version.as_deref().unwrap_or_default(), (&id, a.genre), &source, &but)
                     .map_err(refus)?;
             }
-            Place::Personnage => rendus::lier_fichier(&source, &but)?,
+            Place::Personnage | Place::Film => rendus::lier_fichier(&source, &but)?,
             Place::Icone => {
                 let png = fs::read(&source).map_err(|e| refus(e.to_string()))?;
                 icone(&png).map_err(refus)?;
@@ -268,7 +271,8 @@ mod tests {
     use crate::verification::tests::dossier;
 
     fn image_du_depot() -> Image {
-        image(&Inventaire::charger().unwrap_or_else(|e| panic!("{}", e.join("\n"))))
+        let refus = |e: Vec<String>| panic!("{}", e.join("\n"));
+        image(&Inventaire::charger().unwrap_or_else(refus), &Films::charger().unwrap_or_else(refus))
     }
 
     /// Un mod sous `racine`, d'un `assets.toml` et de ses fichiers.
@@ -324,19 +328,27 @@ mod tests {
         let son = wav::encoder(&[0, 1000, -8000, 0], 44_100);
         let texte = asset("ressources/ciment", "icone", "ciment.png", "")
             + &asset("ressources/acier", "icone", "acier.png", "base:ressources/acier")
-            + &asset("tir-canon-bunker", "son", "tir.wav", "base:tir-canon-20");
-        ecrire(&r, "bunker", &texte, &[("ciment.png", png(64)), ("acier.png", png(32)), ("tir.wav", son.clone())]);
+            + &asset("tir-canon-bunker", "son", "tir.wav", "base:tir-canon-20")
+            + &asset("tenir-1", "film", "tenir.ivf", "");
+        let film = [&b"DKIF\0\0\x20\0AV01"[..], &[0; 40]].concat();
+        ecrire(
+            &r,
+            "bunker",
+            &texte,
+            &[("ciment.png", png(64)), ("acier.png", png(32)), ("tir.wav", son.clone()), ("tenir.ivf", film.clone())],
+        );
         let mods = lire(&r, &["base".into(), "bunker".into()], image_du_depot()).unwrap();
         // Ce qu'avait `base` : retiré, pas récrit (ce pourrait être un lien vers le cache).
         fs::create_dir_all(s.join("sons")).unwrap();
         fs::write(s.join("cache.wav"), b"base").unwrap();
         fs::hard_link(s.join("cache.wav"), s.join("sons/tir-canon-20.wav")).unwrap();
         let b = Blender { executable: "absent".into(), scripts: "absent".into(), cache: None };
-        assert_eq!(poser(&mods, Path::new("/absent"), &s, &b), Ok(3), "sans modèle : sans Blender");
+        assert_eq!(poser(&mods, Path::new("/absent"), &s, &b), Ok(4), "sans modèle : sans Blender");
         assert_eq!(fs::read(s.join("icones/ressources/ciment.png")).unwrap(), png(64));
         assert_eq!(fs::read(s.join("icones/ressources/acier.png")).unwrap(), png(32));
         assert_eq!(fs::read(s.join("sons/tir-canon-bunker.wav")).unwrap(), son, "déjà au format du jeu");
         assert_eq!(fs::read(s.join("sons/tir-canon-20.wav")).unwrap(), son);
+        assert_eq!(fs::read(s.join("tutoriels/bunker/tenir-1.ivf")).unwrap(), film);
         assert_eq!(fs::read(s.join("cache.wav")).unwrap(), b"base");
         // L'empreinte suit les fichiers.
         let avant = empreinte(&mods).unwrap();

@@ -23,8 +23,8 @@ serde = { version = "=1.0.230", features = ["derive"] }
 # Manifeste.
 toml = { version = "=1.2.3", default-features = false, features = ["parse", "serde"] }
 # Mods d'un opérateur : même lecture de mod.toml et d'assets.toml que le serveur, mêmes chemins que le client.
-beta1-common = { version = "=0.149.0", git = "https://github.com/labatailledefrance/beta1-common", tag = "v0.149.0" }
-beta1-mods = { version = "=0.149.0", git = "https://github.com/labatailledefrance/beta1-common", tag = "v0.149.0" }
+beta1-common = { version = "=0.178.0", git = "https://github.com/labatailledefrance/beta1-common", tag = "v0.178.0" }
+beta1-mods = { version = "=0.178.0", git = "https://github.com/labatailledefrance/beta1-common", tag = "v0.178.0" }
 # En-tête JSON des fichiers GLB.
 serde_json = "=1.0.157"
 # Photos que des mods donnent aux matières (JPEG), en Rust pur.

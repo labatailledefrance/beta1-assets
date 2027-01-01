@@ -13,11 +13,13 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 ```text
 .
 ├── manifeste.toml         polices : URL, taille, SHA-256, licence, auteur, modifications
+├── films.toml             films des tutoriels : release du dépôt qui les porte, taille, SHA-256
 ├── inventaire.toml        tous les assets du jeu, leur état ; recettes des sons, et des icônes et effets provisoires
 ├── ATTRIBUTIONS.md        crédits, générés depuis le manifeste
 ├── src/
 │   ├── main.rs            outil assets et ses sous-commandes
 │   ├── manifeste.rs       validation du manifeste : licences, hôtes, noms de fichiers
+│   ├── films.rs           films des tutoriels : table, téléchargement, place dans la publication
 │   ├── telechargement.rs  téléchargement vérifié (HTTPS)
 │   ├── inventaire.rs      validation de l'inventaire
 │   ├── mods.rs            assets des mods : lecture, conversion, place dans la publication
@@ -46,6 +48,7 @@ Sur le serveur du jeu, le chart Helm `game` ([beta1-helm](https://github.com/lab
 | `convertir --racine DIR --sortie DIR` | convertit les fichiers téléchargés en assets du jeu (`modeles/`, `sons/`, `icones/`, `polices/`, `ATTRIBUTIONS.md`) et fait les provisoires |
 | `publier --sources DIR --sortie DIR --publication ID` | télécharge et convertit dans `<sortie>/<publication>/`, marqué `COMPLET` à la fin ; sort aussitôt si la publication est déjà complète |
 | `liste` | affiche les noms de tout ce que l'image produit : la table `[image]` de l'`assets.toml` du mod `base` |
+| `films DOSSIER --release TAG` | affiche la table `films.toml` des films (`.ivf`, AV1) d'un dossier, que porte la release `TAG` de ce dépôt |
 | `attendre --fichier FICHIER` | attend qu'un fichier existe (le marqueur `COMPLET` d'une publication) |
 | `attributions [--ecrire [FICHIER]]` | affiche ATTRIBUTIONS.md, ou l'écrit |
 | `empreinte FICHIER` | taille et SHA-256 d'un fichier, à inscrire au manifeste |
@@ -68,6 +71,7 @@ Règles pour contribuer :
 - Un asset du jeu est fait par un script de ce dépôt : ni modèle, ni son, ni texture pris ailleurs. Modèles faits par IA acceptés, jugés comme les autres ; le dire dans la PR.
 - Seule une police peut venir d'ailleurs, sous l'une de ces licences : **CC0-1.0, CC-BY-3.0, CC-BY-4.0, CC-BY-NC-4.0, OFL-1.1**. `cargo test` refuse toute autre licence, un hôte de téléchargement inconnu (HTTPS seul, GitHub à un commit fixé) et un ATTRIBUTIONS.md qui n'est pas à jour.
 - Ajouter une police : un `[[asset]]` dans `manifeste.toml` (champs décrits en tête du fichier), avec la taille et le SHA-256 donnés par `assets empreinte`, puis `assets attributions --ecrire`, `cargo test` et une PR, relue comme un ajout de dépendance.
+- Changer les films des tutoriels : les joindre à une release de ce dépôt, un fichier par film, puis `assets films DOSSIER --release TAG > films.toml`, et reporter `assets liste` dans l'`assets.toml` du mod `base` du serveur.
 - Remplacer un provisoire : sa ligne de `inventaire.toml` passe à `integre` et sa recette est retirée (un son garde la sienne, qui le fait) ; `cargo test` vérifie que les deux concordent.
 
 ## Assets d'un mod
@@ -99,6 +103,7 @@ licence = "CC0-1.0"
 | `personnage` | `.vat`, écrit par les scripts de [blender/](blender) | `<mod>:<id>` |
 | `icone` | PNG de 256 pixels de côté au plus | `<categorie>/<objet>`, celui de l'objet du catalogue |
 | `son` | WAV 16 ou 24 bits | celui que le client demande (`tir-<arme>`, `moteur-camion`…) |
+| `film` | IVF, AV1 8 bits 4:2:0 de 1280 × 720 pixels au plus : le film d'une étape de tutoriel | `<mod>:<id>` |
 | `texture` | JPEG carré, qui se répète sans couture ; l'outil en tire la couleur et le relief | `remplace` désigne la matière de `base` à remplacer (`base:brique` ; les autres : `assets liste`) |
 
 Un nom d'icône ou de son déjà pris demande `remplace`. Un mod ne remplace que les assets d'un mod dont il dépend (`mod.toml`).

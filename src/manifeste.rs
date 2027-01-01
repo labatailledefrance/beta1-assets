@@ -196,7 +196,8 @@ fn segment(s: &str) -> Result<(), String> {
     if ok { Ok(()) } else { Err(format!("invalide : {s:?}")) }
 }
 
-fn hexa(s: &str, n: usize) -> bool {
+/// `n` chiffres hexadécimaux, en minuscules.
+pub fn hexa(s: &str, n: usize) -> bool {
     s.len() == n && s.bytes().all(|o| matches!(o, b'0'..=b'9' | b'a'..=b'f'))
 }
 
